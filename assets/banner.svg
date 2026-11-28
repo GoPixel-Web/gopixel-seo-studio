@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-labelledby="title desc">
+  <title id="title">GoPixel SEO Studio</title>
+  <desc id="desc">Modular WordPress SEO suite with 25 modules, 35 schema types, a 14-point site audit and AI-search visibility tools.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#060b16"/>
+      <stop offset="0.55" stop-color="#0b1426"/>
+      <stop offset="1" stop-color="#101b33"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#4338ca"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#818cf8"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4f46e5" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#4f46e5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#243452" stroke-width="1" opacity="0.42"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#020617" flood-opacity="0.7"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="500" fill="url(#bg)"/>
+  <rect width="1600" height="500" fill="url(#grid)"/>
+  <circle cx="1380" cy="40" r="360" fill="url(#glowA)"/>
+  <circle cx="90" cy="500" r="330" fill="url(#glowB)"/>
+
+  <!-- Brand mark -->
+  <rect x="96" y="86" width="74" height="74" rx="20" fill="url(#mark)" filter="url(#shadow)"/>
+  <rect x="116" y="126" width="8" height="16" rx="4" fill="#ffffff" opacity="0.82"/>
+  <rect x="130" y="114" width="8" height="28" rx="4" fill="#ffffff" opacity="0.92"/>
+  <rect x="144" y="100" width="8" height="42" rx="4" fill="#ffffff"/>
+  <circle cx="154" cy="101" r="4" fill="#6ee7b7"/>
+
+  <text x="194" y="119" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="31" font-weight="600" fill="#9fb0c9" letter-spacing="0.5">GoPixel</text>
+  <text x="190" y="188" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="72" font-weight="800" fill="#f8fafc" letter-spacing="1.5">SEO STUDIO</text>
+
+  <!-- Beta pill -->
+  <rect x="192" y="211" width="224" height="34" rx="17" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-opacity="0.45"/>
+  <circle cx="212" cy="228" r="5" fill="#fbbf24"/>
+  <text x="226" y="234" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#fbbf24" letter-spacing="1.6">v4.0.8 · PUBLIC BETA</text>
+
+  <text x="96" y="306" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="23" fill="#a9b7cc">Modular WordPress SEO for the AI-search era.</text>
+  <text x="96" y="339" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="17" fill="#71829c">25 modules · 35 schema types · 14-point site audit · 15-point content score</text>
+
+  <!-- Metrics -->
+  <line x1="96" y1="376" x2="940" y2="376" stroke="#22314c" stroke-width="1"/>
+  <text x="96" y="414" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#64748b" letter-spacing="2">BUILT FOR</text>
+  <text x="96" y="446" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#dbe4f2">WordPress 6.0+</text>
+  <text x="270" y="446" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#dbe4f2">PHP 7.4+</text>
+  <text x="404" y="446" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#dbe4f2">GPLv2+</text>
+  <text x="520" y="446" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#dbe4f2">gopixel.in</text>
+
+  <!-- Dashboard card -->
+  <g filter="url(#shadow)">
+    <rect x="1036" y="70" width="474" height="360" rx="24" fill="#0c1628" stroke="#2b3b58"/>
+    <rect x="1036" y="70" width="474" height="52" rx="24" fill="#111f38"/>
+    <rect x="1036" y="98" width="474" height="24" fill="#111f38"/>
+    <circle cx="1064" cy="96" r="5" fill="#f87171"/>
+    <circle cx="1082" cy="96" r="5" fill="#fbbf24"/>
+    <circle cx="1100" cy="96" r="5" fill="#34d399"/>
+    <text x="1120" y="101" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#7d8faa" letter-spacing="0.6">SEO OVERVIEW</text>
+
+    <!-- Score ring -->
+    <circle cx="1136" cy="203" r="47" fill="none" stroke="#22324d" stroke-width="11"/>
+    <circle cx="1136" cy="203" r="47" fill="none" stroke="url(#bar)" stroke-width="11" stroke-linecap="round" stroke-dasharray="253 296" transform="rotate(-90 1136 203)"/>
+    <text x="1136" y="199" text-anchor="middle" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="32" font-weight="800" fill="#f8fafc">86</text>
+    <text x="1136" y="220" text-anchor="middle" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1">CONTENT</text>
+
+    <text x="1204" y="183" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#e2e8f0">Content score</text>
+    <rect x="1204" y="196" width="74" height="22" rx="11" fill="#34d399" fill-opacity="0.12"/>
+    <text x="1216" y="211" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#34d399">EXCELLENT</text>
+    <text x="1204" y="238" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="12" fill="#7d8faa">15 checks passed on save</text>
+
+    <!-- Module bars -->
+    <text x="1072" y="292" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="12" fill="#8fa0ba">Schema coverage</text>
+    <rect x="1210" y="283" width="244" height="9" rx="4.5" fill="#1b2a44"/>
+    <rect x="1210" y="283" width="216" height="9" rx="4.5" fill="#818cf8"/>
+    <text x="1462" y="292" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#a5b4fc">88%</text>
+
+    <text x="1072" y="326" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="12" fill="#8fa0ba">Image ALT coverage</text>
+    <rect x="1210" y="317" width="244" height="9" rx="4.5" fill="#1b2a44"/>
+    <rect x="1210" y="317" width="190" height="9" rx="4.5" fill="#34d399"/>
+    <text x="1462" y="326" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#6ee7b7">77%</text>
+
+    <text x="1072" y="360" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="12" fill="#8fa0ba">Internal links</text>
+    <rect x="1210" y="351" width="244" height="9" rx="4.5" fill="#1b2a44"/>
+    <rect x="1210" y="351" width="228" height="9" rx="4.5" fill="#fbbf24"/>
+    <text x="1462" y="360" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#fcd34d">92%</text>
+
+    <line x1="1072" y1="389" x2="1474" y2="389" stroke="#22324d"/>
+    <text x="1072" y="413" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="11" fill="#64748b">STAGING RECOMMENDED</text>
+    <circle cx="1452" cy="409" r="4" fill="#fbbf24"/>
+    <text x="1462" y="413" text-anchor="end" font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="11" fill="#64748b">BETA</text>
+  </g>
+</svg>

@@ -1,0 +1,403 @@
+<div align="center">
+  <img src="assets/banner.svg" alt="GoPixel SEO Studio — modular WordPress SEO for the AI-search era" width="100%" />
+</div>
+
+<h1 align="center">GoPixel SEO Studio</h1>
+
+<p align="center">
+  <strong>A modular WordPress SEO suite for the AI-search era.</strong><br />
+  25 modules · 35 schema types · 14-point site audit · 15-point content score
+</p>
+
+<p align="center">
+  <a href="gopixel-seo-studio.zip"><img src="https://img.shields.io/badge/version-4.0.8-4f46e5?style=for-the-badge" alt="Version 4.0.8" /></a>
+  <a href="#beta-limitations"><img src="https://img.shields.io/badge/status-public%20beta-f59e0b?style=for-the-badge" alt="Public beta" /></a>
+  <a href="https://wordpress.org/"><img src="https://img.shields.io/badge/WordPress-6.0%2B-21759b?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress 6.0+" /></a>
+  <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-7.4%2B-777bb4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 7.4+" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-34d399?style=for-the-badge" alt="GPL-2.0-or-later" /></a>
+</p>
+
+<p align="center">
+  <a href="gopixel-seo-studio.zip"><img src="https://img.shields.io/badge/Download-GoPixel_SEO_Studio_4.0.8-4f46e5?style=for-the-badge&logo=wordpress&logoColor=white" alt="Download GoPixel SEO Studio 4.0.8" /></a>
+  &nbsp;
+  <a href="GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf"><img src="https://img.shields.io/badge/Read-Launch_Guide-0f172a?style=for-the-badge" alt="Read the launch guide" /></a>
+</p>
+
+> **Public beta — not for production.** GoPixel SEO Studio 4.0.8 is an early public beta. Test it on a staging copy of your site, keep a verified backup you can restore, and review every change before enabling it on a live site. Beta software can contain defects that affect indexing, redirects or stored data; there is no rollback guarantee.
+
+---
+
+## What is GoPixel SEO Studio?
+
+GoPixel SEO Studio is a self-hosted WordPress SEO plugin that puts technical SEO, content optimization, structured data and AI-search visibility in one modular control panel. Every dashboard module can be switched off, so a site only loads the features it actually uses.
+
+The 4.0.8 beta ships **25 dashboard modules**, **35 Schema.org JSON-LD types**, a **14-check site-wide audit**, and a **15-check per-post content analysis**. It is built for publishers, agencies and site owners who want a focused alternative to bloated all-in-one SEO suites — without handing their content to a hosted SEO platform.
+
+**Built by [GoPixel](https://gopixel.in). Lead developer: Kiran Mishra.**
+
+### At a glance
+
+| | |
+| --- | --- |
+| **Version** | 4.0.8 — public beta |
+| **Dashboard modules** | 25 (plus the always-available robots.txt manager) |
+| **Schema types** | 35 JSON-LD types |
+| **Audits** | 14 site-wide checks · 15 per-post checks |
+| **WordPress** | 6.0 or newer — tested through 6.7 |
+| **PHP** | 7.4 or newer |
+| **License** | GPL-2.0-or-later |
+| **Package** | [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip) |
+| **Launch guide** | [`GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf`](GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf) |
+
+---
+
+## Why this plugin is different
+
+**Modular by design.** Every dashboard module has its own toggle. Turn off WooCommerce SEO on a blog, or disable local SEO on a SaaS site; the admin pages and frontend output go away with it.
+
+**Content scoring while you write.** The editor sidebar analyzes the post as you work — title, description, headings, keyword use, links, images, readability and schema — and returns a 0–100 score with concrete fixes.
+
+**Built for answer engines.** AI Visibility audits the signals that help ChatGPT, Perplexity, Gemini, Claude and Google AI Overviews understand and cite a site, and gives you direct control over AI crawler directives and `llms.txt`.
+
+**Your data stays in WordPress.** No account, no cloud dashboard, no per-page API metering for the core SEO features. The Studio app is a local generator for the plugin package; the installed plugin runs on your server.
+
+**No forced content rewriting.** The plugin measures and suggests. It does not silently rewrite your posts, change URLs, or replace your editorial workflow.
+
+---
+
+## Quick start
+
+### Install the beta
+
+1. Download [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip).
+2. In WordPress, go to **Plugins → Add New → Upload Plugin** and upload the ZIP.
+3. Click **Install Now**, then **Activate Plugin**.
+4. Open **GoPixel SEO Studio** in the WordPress sidebar and enable the modules you need.
+5. Go to **Settings → Permalinks** and click **Save Changes** once to register the sitemap, feed and redirect routes.
+6. Open the front end and confirm the modules you enabled are working before touching a production site.
+
+A fresh 4.0.8 install enables the ten core modules: SEO Analyzer, 404 Monitor, Redirections, Schema, LLMs.txt, Image SEO, Instant Indexing, XML Sitemap, Webmaster Tools and the robots.txt manager. Everything else is opt-in.
+
+### Verify the install
+
+| Check | Expected result |
+| --- | --- |
+| `/sitemap_index.xml` | XML sitemap index, `200 OK` |
+| `/llms.txt` | Markdown index, `200 OK` (module enabled) |
+| `/news-sitemap.xml` | News sitemap (module enabled) |
+| `/video-sitemap.xml` | Video sitemap (module enabled) |
+| `/web-story-sitemap.xml` | Web Stories sitemap (module enabled) |
+| `/feed/podcast/` | Podcast RSS feed (module enabled) |
+| **GoPixel SEO → SEO Analyzer** | Site audit runs and stores a report |
+
+> If a route returns `404`, re-save **Settings → Permalinks**. The plugin registers rewrite rules on activation, but a permalink flush is the reliable fix after moving a site or restoring a backup.
+
+### Run the Studio app
+
+The Studio app is the local React/Vite interface used to configure, preview and package the WordPress plugin. It is **not** required on the WordPress server.
+
+```bash
+git clone https://github.com/GoPixel-Web/gopixel-seo-studio.git
+cd gopixel-seo-studio
+bun install
+cp .env.example .env    # optional: add your Gemini API key for AI features
+bun run dev
+```
+
+Open **http://localhost:3000**. The app runs without a Gemini key; AI-assisted features stay disabled until `GEMINI_API_KEY` is set in `.env`.
+
+```bash
+bun run lint     # TypeScript check (tsc --noEmit)
+bun run build    # Vite client build + bundled Express server in dist/
+bun run start    # serve the production build
+```
+
+Use `npm` instead of `bun` if you prefer; the scripts are the same. The repository ships a `bun.lock`, so Bun is the reproducible default.
+
+---
+
+## Feature highlights
+
+### 🔍 Technical SEO
+
+A 14-point site-wide audit, a 404 monitor that logs hits and referrers, exact-match redirects with hit counters, IndexNow submission, XML sitemaps, webmaster verification and a virtual `robots.txt` manager.
+
+### ✍️ Content optimization
+
+A 15-point analysis covering title and description length, keyword placement and density, heading structure, internal and external links, image ALT text, readability, canonical URL, robots directives and schema. Scores appear in the editor and in the posts list.
+
+### 🤖 AI-search visibility
+
+A deterministic six-check GEO audit, controls for five major AI crawlers, `llms.txt` and `llms-full.txt` generation, and discovery links that help answer engines find your content. No AI provider is called for the local audit.
+
+### 🧩 Structured data
+
+35 Schema.org JSON-LD types with a connected `WebSite` / `Organization` / `BreadcrumbList` graph, plus dedicated Product, LocalBusiness, Podcast, FAQ, HowTo and article markup.
+
+### 🚀 Publishing workflows
+
+Table of contents, author box, related-link shortcodes, image SEO, local SEO, Google Web Stories metadata, news and video sitemaps, and a podcast RSS feed.
+
+### 🔁 Migration and cleanup
+
+One-click import from Rank Math, Yoast SEO and All in One SEO for supported fields, plus an optional uninstall cleanup setting that is **off by default**.
+
+---
+
+## All 25 modules
+
+Downtime is the enemy of SEO. Every module is independently switchable, so an unused integration cannot add admin clutter or frontend output.
+
+### AI, audits & core SEO
+
+| # | Module | What it does |
+| --- | --- | --- |
+| 1 | **AI Visibility** | Six-check citation-readiness audit for ChatGPT, Perplexity, Gemini, Claude and Google AI Overviews; allow/block `GPTBot`, `OAI-SearchBot`, `PerplexityBot`, `ClaudeBot` and `Google-Extended`; AI discovery links. |
+| 2 | **SEO Analyzer** | 14-point site-wide audit with weighted scores, stored reports and prioritised fixes. |
+| 3 | **LLMs.txt** | Publishes `/llms.txt` and `/llms-full.txt` with curated site context for language models. |
+| 4 | **Link Counter** | Counts internal outbound, external outbound and incoming links across published posts and pages; surfaces orphan content. |
+| 5 | **Image SEO** | Flags missing ALT text, applies ALT/title templates on upload, and controls native lazy loading. |
+| 6 | **Table of Contents** | `[gopixel_toc]` shortcode with H2–H4 depth, ordered/unordered lists, optional title and custom class. |
+| 7 | **Author Box** | `[gopixel_author_box]` with bio, social profiles, archive link and optional `Person` schema. |
+| 8 | **Smart Interlinking** | `[gopixel_related_links]` renders contextually related posts; it does not inject links automatically. |
+| 9 | **Local SEO** | Business profile, address, geo coordinates, opening hours, map and social links; outputs `LocalBusiness` or `Restaurant` schema. |
+| 10 | **Schema Builder** | 35 JSON-LD types with a connected `WebSite` / `Organization` / `BreadcrumbList` graph and per-post schema selection. |
+
+### Sitemaps, feeds & discovery
+
+| # | Module | What it does |
+| --- | --- | --- |
+| 11 | **XML Sitemap** | Sitemap index plus posts, pages and categories, with a 100-post cap per sitemap and automatic search-engine pings. |
+| 12 | **News Sitemap** | Google News sitemap for the last 48 hours with publication name, language, genres and stock tickers. |
+| 13 | **Video Sitemap** | Discovers YouTube, Vimeo, Wistia and direct MP4 embeds and adds video metadata. |
+| 14 | **Google Web Stories** | Publisher metadata, OpenGraph tags, canonicals and a dedicated `/web-story-sitemap.xml` for the `web-story` post type. |
+| 15 | **Podcast** | `/feed/podcast/` RSS with episode audio, duration and artwork, plus `PodcastSeries` and `PodcastEpisode` schema. |
+| 16 | **Instant Indexing** | IndexNow submission on publish and on demand, with key-file generation and an HTTP response log. |
+| 17 | **Webmaster Tools** | Verification codes for Google, Bing, Baidu, Yandex and Pinterest, including pasted meta-tag extraction. |
+| 18 | **Analytics & GSC** | GA4 `gtag` injection, IP anonymisation, administrator exclusion and an on-demand sitemap ping to Google and Bing. |
+
+> **Note:** the Analytics module does **not** display Search Console reports. It provides GA4 tracking and manual sitemap pings only.
+
+### Commerce, community & integrations
+
+| # | Module | What it does |
+| --- | --- | --- |
+| 19 | **WooCommerce** | Product and Offer schema with price, currency, availability, brand and reviews; product OpenGraph tags; optional `noindex` for out-of-stock products. |
+| 20 | **ACF** | Scans ACF fields for content analysis, resolves `%acf(field_name)%` variables and supports image sitemaps. |
+| 21 | **AMP** | Keeps canonical URLs, robots directives, OpenGraph tags and schema consistent on AMP endpoints. |
+| 22 | **bbPress** | Adds `QAPage` and `DiscussionForumPosting` schema, improves forum canonical handling and `noindex`es thin replies. |
+| 23 | **BuddyPress** | Profiles and groups get `Person` / `ProfilePage` schema and SEO metadata; the activity stream is `noindex`. |
+| 24 | **Redirections** | Exact-match `301`, `302`, `307`, `410` and `451` rules with hit counters, plus automatic redirects when a post slug changes. |
+| 25 | **404 Monitor** | Logs 404 URLs with hit counts and referrers, and turns any logged URL into a redirect in one click. |
+
+### Also included
+
+- **robots.txt manager** — virtual `robots.txt` editing through the `robots_txt` filter. It never reads or writes `.htaccess`.
+- **Breadcrumbs** — `[gopixel_breadcrumbs]` shortcode and `BreadcrumbList` JSON-LD.
+- **Elementor integration** — shows the content score inside the Elementor editor.
+- **Gutenberg sidebar** — SEO title, description, canonical, robots, social tags and five common schema types.
+- **Rank Math / Yoast / AIOSEO importer** — copies supported fields without deleting source data.
+- **Uninstall cleanup** — optional, disabled by default.
+
+---
+
+## Shortcodes
+
+| Shortcode | Module | Purpose |
+| --- | --- | --- |
+| `[gopixel_toc]` | Table of Contents | In-post table of contents |
+| `[gopixel_author_box]` | Author Box | Author bio and social links |
+| `[gopixel_related_links]` | Smart Interlinking | Related posts by shared categories/tags |
+| `[gopixel_local_seo]` | Local SEO | Renders the business details card |
+| `[gopixel_breadcrumbs]` | Core | Breadcrumb trail |
+
+---
+
+## Architecture
+
+This repository contains two deliverables:
+
+1. **The installable plugin** — [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip), a conventional WordPress plugin with an admin UI, editor integrations and frontend modules.
+2. **The Studio generator app** — a React/Vite interface that assembles, previews and packages the plugin.
+
+```text
+.
+├── assets/banner.svg                 Repository artwork
+├── public/                           Static app assets
+├── src/
+│   ├── App.tsx                       Studio application entry
+│   ├── components/                   Studio UI (dashboard, editor, download modal)
+│   └── utils/
+│       ├── wpPlugin/                 PHP source of truth (TypeScript template strings)
+│       │   ├── mainPlugin.ts         Plugin bootstrap + version constant
+│       │   ├── adminClass.ts         Menu, module cards, SEO columns
+│       │   ├── analyzerClass.ts      Per-post checks
+│       │   ├── seoAnalyzerClass.ts   Site-wide checks
+│       │   └── readmeText.ts         Generated WordPress readme/changelog
+│       └── wordpressPluginFiles.ts   ZIP assembly
+├── server.ts                         Express server + optional Gemini API
+├── gopixel-seo-studio.zip            Current 4.0.8 beta package
+└── GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf
+```
+
+### Source of truth
+
+**The generated PHP lives only inside the TypeScript template strings under `src/utils/wpPlugin/*.ts`.** Do not unzip the package, edit its PHP, and re-zip it: the next Studio build will overwrite your changes. Edit the TypeScript template, then rebuild and re-test the package.
+
+Because the PHP is inside template literals, a literal backtick in PHP or readme text must be escaped as `` \` ``. An unescaped backtick ends the template early and breaks the build.
+
+### How the plugin runs
+
+- `mainPlugin.ts` defines the plugin header, `GOPIXEL_SEO_VERSION` and the bootstrap.
+- `adminClass.ts` registers the dashboard and conditionally adds submenus only for enabled modules.
+- Frontend classes hook into WordPress only when their module is active.
+- The robots.txt manager is bootstrapped separately and is not one of the 25 cards.
+- Uninstall cleanup is opt-in; by default, deactivating or uninstalling leaves SEO data in place.
+
+---
+
+## Development
+
+### Requirements
+
+- Node.js 20+ or Bun 1.2+
+- PHP 7.4+ with the `php` binary on `PATH` (for linting generated plugin files)
+- WordPress 6.0+ on PHP 7.4+ for integration testing
+
+### Install and run
+
+```bash
+bun install
+cp .env.example .env
+bun run dev
+```
+
+The Studio app starts at **http://localhost:3000**. See [`.env.example`](.env.example) for the optional Gemini key.
+
+### Build and package
+
+```bash
+bun run lint
+bun run build
+```
+
+The Studio's **Download Plugin (.zip)** button produces the installable package. The release ZIP in this repository is the current tested artifact and must not be regenerated for documentation-only changes.
+
+### Testing checklist for plugin changes
+
+- Run `bun run lint` and `bun run build`.
+- Generate a fresh ZIP from the Studio.
+- Unzip into a disposable WordPress install; activate with `WP_DEBUG` enabled.
+- Check the PHP error log for notices and warnings.
+- Exercise the changed module on the front end and in wp-admin.
+- Confirm disabled modules add no menus or frontend output.
+- Re-save permalinks after route changes.
+- Test with a non-administrator role and confirm capability checks.
+- Never test unreleased changes on a production site.
+
+Release/versioning rules live in [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+---
+
+## Beta limitations
+
+Read this before enabling the plugin on any site you care about.
+
+| Area | 4.0.8 status |
+| --- | --- |
+| **Production use** | Not supported. Use a staging site and a verified restorable backup. |
+| **Rollback** | No automatic rollback. Disabling a module stops its output, but it does not undo redirects, meta changes or imported data. |
+| **`.htaccess` editor** | Not implemented. The plugin only manages a virtual `robots.txt`; WordPress core owns `.htaccess`. Legacy copy in the generated plugin readme still mentions an `.htaccess` editor. |
+| **CAPTCHA** | Not implemented in 4.0.8, despite legacy marketing copy in the generated readme. |
+| **Empty-taxonomy `noindex`** | The `noindex_empty_taxonomies` setting is stored but not applied to frontend output. |
+| **Gutenberg schema picker** | The sidebar exposes five common types: Article, NewsArticle, Product, FAQ and HowTo. Use the Schema Builder for the full 35-type library. |
+| **Migration** | Copies supported fields only. Regex and conditional redirects are not migrated; review every imported record. |
+| **Search Console** | No Search Console reporting or OAuth connection. Analytics covers GA4 tracking and manual sitemap pings. |
+| **AI features** | AI-assisted keyword suggestions send the entered topic/context to Google Gemini. Do not submit confidential material. |
+| **Data changes** | Importing and redirect changes write to the database. Back up first; there is no undo. |
+
+If any of these gaps block your use case, open an issue rather than assuming the feature is present.
+
+---
+
+## Documentation
+
+| Document | What is inside |
+| --- | --- |
+| [**Beta launch guide (PDF)**](GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf) | 11-page overview: install, module map, configuration, testing and launch checklist. |
+| [**CHANGELOG.md**](CHANGELOG.md) | Full release history from 4.0.0 to 4.0.8. |
+| [**CONTRIBUTING.md**](CONTRIBUTING.md) | Development setup, generated-PHP rules, release checklist and PR expectations. |
+| [**SECURITY.md**](SECURITY.md) | Supported versions and private vulnerability reporting. |
+| [**AGENTS.md**](AGENTS.md) | Internal version-bump and ZIP-build procedure. |
+| [**Plugin readme**](src/utils/wpPlugin/readmeText.ts) | The WordPress-facing readme generated into the package. |
+
+### Public endpoints
+
+| Endpoint | Provided by |
+| --- | --- |
+| `/sitemap_index.xml` | XML Sitemap |
+| `/news-sitemap.xml` | News Sitemap |
+| `/video-sitemap.xml` | Video Sitemap |
+| `/web-story-sitemap.xml` | Google Web Stories |
+| `/feed/podcast/` | Podcast (slug configurable) |
+| `/llms.txt` · `/llms-full.txt` | LLMs.txt |
+| `/{indexnow-key}.txt` | Instant Indexing |
+| `/robots.txt` | robots.txt manager (virtual filter) |
+
+Rewrite rules are registered on activation. Re-save **Settings → Permalinks** after activation, migration or restore if an endpoint 404s.
+
+---
+
+## Changelog highlights
+
+### 4.0.8
+
+- One-click migration from Rank Math SEO, Yoast SEO and All in One SEO for titles, descriptions, focus keywords, canonicals, robots directives, social tags, schema type, title separator, webmaster codes and exact-match redirects. Source data is copied, never deleted.
+- Optional **Delete all data on uninstall** setting, off by default.
+
+### 4.0.7
+
+- Fresh installs now enable a focused ten-module core set; the rest are opt-in.
+- Existing all-on installs migrate once to the recommended set without losing custom toggles.
+
+### 4.0.0
+
+- Modular dashboard with dynamic admin submenus.
+- AI Visibility, SEO Analyzer, Link Counter, News Sitemap, Podcast, ACF, AMP, bbPress, BuddyPress and Web Stories modules.
+- Schema Builder expanded to 35 types.
+
+See [**CHANGELOG.md**](CHANGELOG.md) for 4.0.1–4.0.7 fixes, including the 4.0.1 security hardening and the 4.0.5 sitemap response fix.
+
+---
+
+## Support
+
+- **Bug reports and feature requests:** [GitHub Issues](https://github.com/GoPixel-Web/gopixel-seo-studio/issues)
+- **Security vulnerabilities:** use [private vulnerability reporting](https://github.com/GoPixel-Web/gopixel-seo-studio/security/advisories/new) — never a public issue. See [SECURITY.md](SECURITY.md).
+- **Product and company:** [gopixel.in](https://gopixel.in)
+
+When reporting a bug, include the plugin version, WordPress and PHP versions, active theme, the modules enabled, exact reproduction steps, and the relevant PHP or browser console error. Remove personal data and license keys from logs.
+
+This is a public beta maintained around other work. There is no guaranteed response time or support SLA.
+
+---
+
+## Contributing
+
+Contributions are welcome, especially reproducible bug reports, compatibility testing and documentation fixes. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. All contributions are accepted under GPL-2.0-or-later.
+
+---
+
+## License
+
+GoPixel SEO Studio is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License, version 2 or (at your option) any later version**. It is distributed in the hope that it will be useful, but **without any warranty**, including without the implied warranty of merchantability or fitness for a particular purpose.
+
+See [LICENSE](LICENSE) for the complete GPLv2 text, or <https://www.gnu.org/licenses/gpl-2.0.html>.
+
+---
+
+<p align="center">
+  <strong>GoPixel SEO Studio 4.0.8 · Public Beta</strong><br />
+  Built by <a href="https://gopixel.in">GoPixel</a> · Lead developer Kiran Mishra<br />
+  <sub>Test on staging. Keep a backup. Ship carefully.</sub>
+</p>

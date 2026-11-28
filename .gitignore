@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Builds and caches
+build/
+dist/
+server.js
+coverage/
+.vite/
+.cache/
+*.tsbuildinfo
+
+# Local WordPress test install
+.local-wp/
+
+# Agent / tool state
+.freebuff/
+.aistudio/
+
+# Environment files
+.env*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# Old full-source snapshots (the current 4.0.8 package is tracked)
+GoPixel-pro-seo-suite-*.zip

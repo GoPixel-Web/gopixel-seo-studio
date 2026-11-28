@@ -1,0 +1,120 @@
+name: Bug report
+description: Report a reproducible defect in the plugin or the Studio app.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing the beta. Please reproduce on a staging site and remove personal data, credentials and customer content from logs or screenshots.
+
+        **Do not report security vulnerabilities here.** Use the private advisory link in [SECURITY.md](https://github.com/GoPixel-Web/gopixel-seo-studio/blob/main/SECURITY.md).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where did the problem occur?
+      options:
+        - WordPress plugin — admin
+        - WordPress plugin — editor / Gutenberg
+        - WordPress plugin — frontend output
+        - WordPress plugin — sitemap or feed
+        - WordPress plugin — redirect or 404 handling
+        - WordPress plugin — schema
+        - WordPress plugin — migration
+        - WordPress plugin — WooCommerce / bbPress / BuddyPress
+        - Studio app
+        - Build, install or packaging
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      description: Find it on the GoPixel SEO dashboard or in the plugin header.
+      placeholder: "4.0.8"
+    validations:
+      required: true
+
+  - type: input
+    id: wordpress-version
+    attributes:
+      label: WordPress and PHP versions
+      placeholder: "WordPress 6.7.1, PHP 8.2"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Host and theme
+      description: Hosting provider or local environment, plus the active theme.
+      placeholder: "LocalWP, Twenty Twenty-Five"
+    validations:
+      required: false
+
+  - type: textarea
+    id: modules
+    attributes:
+      label: Enabled modules
+      description: List the GoPixel modules that were active, or paste the module settings.
+      placeholder: "SEO Analyzer, Schema, XML Sitemap, Redirections"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start from a clean state and list each action.
+      placeholder: |
+        1. Activate the plugin.
+        2. Enable the Schema module.
+        3. Publish a post with an FAQ block.
+        4. Inspect the page source.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: "The FAQPage JSON-LD contains both questions."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exact error text if there is one.
+      placeholder: "Only the first question appears. No PHP notice is logged."
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Paste the PHP error log excerpt or browser console output. Remove secrets and personal data.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Before submitting
+      options:
+        - label: I tested on staging or a disposable install, not a live production site.
+          required: true
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true
+        - label: I removed credentials, customer data and personal information from this report.
+          required: true

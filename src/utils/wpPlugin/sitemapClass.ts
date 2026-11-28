@@ -1,0 +1,117 @@
+export const SITEMAP_PHP = `<?php
+/**
+ * GoPixel SEO Studio XML Sitemap Generator
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+if (!class_exists('GoPixel_Sitemap')) {
+
+    class GoPixel_Sitemap {
+
+        public static function init() {
+            add_action('init', array(__CLASS__, 'add_rewrite_rules'));
+            add_filter('query_vars', array(__CLASS__, 'register_query_vars'));
+            add_action('template_redirect', array(__CLASS__, 'render_sitemap'));
+        }
+
+        public static function add_rewrite_rules() {
+            add_rewrite_rule('^sitemap_index\\.xml$', 'index.php?gopixel_sitemap=index', 'top');
+            add_rewrite_rule('^([a-z0-9_-]+)-sitemap\\.xml$', 'index.php?gopixel_sitemap=$matches[1]', 'top');
+        }
+
+        public static function register_query_vars($vars) {
+            $vars[] = 'gopixel_sitemap';
+            return $vars;
+        }
+
+        public static function render_sitemap() {
+            $sitemap = get_query_var('gopixel_sitemap');
+            if (empty($sitemap) && isset($_GET['sitemap']) && $_GET['sitemap'] == '1') {
+                $sitemap = isset($_GET['type']) ? sanitize_key($_GET['type']) : 'index';
+            }
+
+            if (empty($sitemap)) {
+                return;
+            }
+
+            header('Content-Type: text/xml; charset=utf-8');
+            header('X-Robots-Tag: noindex, follow', true);
+
+            if ($sitemap === 'index') {
+                self::render_sitemap_index();
+            } else {
+                self::render_sub_sitemap($sitemap);
+            }
+            exit;
+        }
+
+        private static function render_sitemap_index() {
+            echo '<?xml version="1.0" encoding="UTF-8"?>' . "\\n";
+            echo '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\\n";
+
+            $types = array('post', 'page', 'category');
+            foreach ($types as $type) {
+                echo '  <sitemap>' . "\\n";
+                echo '    <loc>' . esc_url(home_url('/' . $type . '-sitemap.xml')) . '</loc>' . "\\n";
+                echo '    <lastmod>' . esc_html(date('Y-m-d\\TH:i:s+00:00')) . '</lastmod>' . "\\n";
+                echo '  </sitemap>' . "\\n";
+            }
+
+            echo '</sitemapindex>';
+        }
+
+        private static function render_sub_sitemap($type) {
+            echo '<?xml version="1.0" encoding="UTF-8"?>' . "\\n";
+            echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\\n";
+
+            if ($type === 'category') {
+                $categories = get_categories(array('hide_empty' => true));
+                foreach ($categories as $cat) {
+                    echo '  <url>' . "\\n";
+                    echo '    <loc>' . esc_url(get_category_link($cat->term_id)) . '</loc>' . "\\n";
+                    echo '    <changefreq>weekly</changefreq>' . "\\n";
+                    echo '    <priority>0.6</priority>' . "\\n";
+                    echo '  </url>' . "\\n";
+                }
+            } else {
+                $post_type = ($type === 'page') ? 'page' : 'post';
+                $query = new WP_Query(array(
+                    'post_type' => $post_type,
+                    'post_status' => 'publish',
+                    'posts_per_page' => 100,
+                    'orderby' => 'modified',
+                    'order' => 'DESC',
+                ));
+
+                while ($query->have_posts()) {
+                    $query->the_post();
+                    $post_id = get_the_ID();
+
+                    // Check if post is marked noindex
+                    $robots = get_post_meta($post_id, '_gopixel_robots_index', true);
+                    if ($robots === 'noindex') {
+                        continue;
+                    }
+
+                    $loc = get_permalink($post_id);
+                    $lastmod = get_the_modified_date('Y-m-d\\TH:i:s+00:00', $post_id);
+
+                    echo '  <url>' . "\\n";
+                    echo '    <loc>' . esc_url($loc) . '</loc>' . "\\n";
+                    echo '    <lastmod>' . esc_html($lastmod) . '</lastmod>' . "\\n";
+                    echo '    <changefreq>' . ($post_type === 'page' ? 'monthly' : 'weekly') . '</changefreq>' . "\\n";
+                    echo '    <priority>' . ($post_type === 'page' ? '0.8' : '0.7') . '</priority>' . "\\n";
+                    echo '  </url>' . "\\n";
+                }
+                wp_reset_postdata();
+            }
+
+            echo '</urlset>';
+        }
+
+    }
+}
+`;

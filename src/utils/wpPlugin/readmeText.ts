@@ -1,0 +1,96 @@
+export const README_TXT = `=== GoPixel SEO Studio ===
+Contributors: gopixel, kiranmishra
+Tags: seo, ai visibility, llms.txt, schema, sitemap, news sitemap, video sitemap, podcast, redirections, 404 monitor, woocommerce, acf, amp, bbpress, buddypress, web stories
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 7.4
+Stable tag: 4.0.8
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Author: GoPixel (Developer: Kiran Mishra)
+Author URI: https://gopixel.in
+
+Enterprise modular WordPress SEO suite by GoPixel. Features toggleable module cards with dynamic WP Admin submenus, AI Visibility & GEO Audits, 14-point Site-Wide SEO Analyzer, 35 Schema.org JSON-LD types, News/Video/Web Stories Sitemaps, Podcast RSS, Link Counter, LLMs.txt, 404 Monitor, Redirections, Instant Indexing, Image SEO, WooCommerce, ACF, AMP, bbPress, and BuddyPress support.
+
+== Description ==
+
+GoPixel SEO Studio 4.0 is engineered by GoPixel (Developer: Kiran Mishra) with a zero-bloat modular architecture. Toggle any module card on or off from the GoPixel SEO Dashboard to dynamically load only the hooks and WordPress Admin submenus you need.
+
+=== 18 Enterprise Modules & Integrations ===
+* **AI Visibility (GEO)**: Built-in AI citation readiness audit plus GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended robots.txt access controls.
+* **Site-Wide SEO Analyzer**: 14-point technical, basic SEO, performance, security, and AI readiness scanner inside WordPress Admin.
+* **404 Monitor**: Throttled 404 logging with referers, hit counts, and 1-click 301 redirect creation.
+* **Redirections Manager**: 301, 302, 307, 410, and 451 redirects with exact URL matching plus automatic slug-change redirects.
+* **Complete Schema (Structured Data)**: 35 Schema.org JSON-LD types including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement.
+* **LLMs Txt**: Serves clean Markdown \`/llms.txt\` and \`/llms-full.txt\` indexes for AI models.
+* **Link Counter**: Tracks internal outbound, external outbound, and incoming internal links per post with orphan page filtering and a WP Posts admin column.
+* **Image SEO**: Automated missing ALT & Title attribute injection with dynamic variables (\`%title%\`, \`%filename%\`, \`%sitename%\`, \`%focuskw%\`), casing transforms, and native \`loading="lazy"\`.
+* **Instant Indexing**: IndexNow auto-ping (Bing, Yandex, Naver) with the provider's real HTTP response recorded in the submission log.
+* **XML & News Sitemap**: Full \`/sitemap_index.xml\` plus Google News compliant \`/news-sitemap.xml\` with 48-hour sliding window and genres.
+* **Video Sitemap**: Auto-detects YouTube, Vimeo, Wistia, and HTML5 MP4 videos to build \`/video-sitemap.xml\` and \`VideoObject\` Schema.
+* **Google Web Stories**: Dedicated \`web-story\` CPT meta/OpenGraph hooks, AMP Story safe validation, and \`/web-story-sitemap.xml\`.
+* **Podcast**: Apple Podcasts & Spotify compliant \`/feed/podcast\` RSS feed with \`itunes:*\` tags plus \`PodcastSeries\` and \`PodcastEpisode\` JSON-LD.
+* **ACF (Advanced Custom Fields)**: Scans WYSIWYG, Repeater, Flexible Content, and Image fields into SEO scoring, sitemaps, and \`%acf(field)%\` variables.
+* **AMP Support**: Official AMP and AMPforWP canonical, meta, OpenGraph, and single-schema parity hooks.
+* **bbPress Support**: Forum and Topic meta templates, \`DiscussionForumPosting\` / \`QAPage\` Schema, and thin reply noindex rules.
+* **BuddyPress Support**: Member Profile & Group SEO titles, \`ProfilePage\` / \`Person\` Schema, and activity stream noindex controls.
+* **WooCommerce SEO**: Product & Offer JSON-LD with Brand, AggregateRating, and optional noindex for out-of-stock products.
+
+=== Additional Built-In Core Modules ===
+* Local SEO & Knowledge Graph (\`[gopixel_local_seo]\`)
+* Table of Contents (\`[gopixel_toc]\`)
+* Author Box & E-E-A-T (\`[gopixel_author_box]\`)
+* Smart Interlinking (\`[gopixel_related_links]\`)
+* Breadcrumbs (\`[gopixel_breadcrumbs]\`)
+* Google Analytics 4 & Search Console, Webmaster Verification, Virtual robots.txt & .htaccess Editor, and Anti-Spam CAPTCHA (reCAPTCHA, hCaptcha, Turnstile).
+
+== Installation ==
+
+1. Download \`gopixel-seo-studio.zip\`.
+2. In your WordPress Admin Dashboard, navigate to **Plugins > Add New > Upload Plugin**.
+3. Upload \`gopixel-seo-studio.zip\` and click **Install Now**, then **Activate Plugin**.
+4. Open **GoPixel SEO Studio** in the WordPress sidebar to toggle your desired modules on or off.
+5. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
+
+== Changelog ==
+
+= 4.0.8 =
+* Added: one-click migration from Rank Math SEO, Yoast SEO and All in One SEO, including post titles, descriptions, focus keywords, canonical URLs, robots directives, social tags, schema type, title separator, webmaster verification codes and exact-match redirects. Source data is copied, never deleted.
+* Added: optional "Delete all data on uninstall" setting under General Settings, off by default. When enabled, uninstalling removes GoPixel options, SEO metadata, redirects, logs and reports without touching other plugins.
+
+= 4.0.7 =
+* Changed: fresh installs now enable only the core SEO modules (XML sitemap, Schema, SEO Analyzer, 404 Monitor, Redirections, Image SEO, Instant Indexing, LLMs.txt, Webmaster Tools and robots.txt management). News/Video/Web Story sitemaps, Podcast, WooCommerce, ACF, AMP, bbPress, BuddyPress, AI Visibility, Local SEO, TOC, Author Box, Interlinking, Analytics and Link Counter are opt-in.
+* Fixed: sites still on the previous all-on default set are migrated once to the recommended set; custom module toggles are preserved.
+* Fixed: inactive module cards now use a dashed border, muted icon and grey status pill so they no longer look active.
+
+= 4.0.5 =
+* Fixed: sitemap, news/video/web-story sitemaps and llms.txt now answer 200 directly instead of redirecting to a trailing-slash URL first.
+* Changed: the SEO analyzer ignores shortcode tags from Divi, WPBakery, Beaver Builder and SiteOrigin, so builder attributes no longer skew word count or keyword density.
+
+= 4.0.3 =
+* Changed: redesigned the Dashboard module cards with per-category accent colours, gradient icon tiles, hover lift and glow, and clearer active/inactive states.
+
+= 4.0.2 =
+* Changed: webmaster verification fields now accept a pasted meta tag with either quote style, extracted by one regex instead of an 18-line parser.
+* Changed: the SEO analyzer no longer credits the \`[rank_math_toc\` shortcode as a table of contents.
+
+= 4.0.1 =
+* Security: sanitized and unslashed every admin POST field before use, and normalized the admin save handlers.
+* Fixed: settings saves now redirect back to the admin page and keep their success/error notices visible.
+* Fixed: redirection targets starting with \`//\` are rejected to close a protocol-relative open redirect.
+* Fixed: adding an invalid redirection target now reports an error instead of a false success message.
+* Changed: editor and admin CSS/JS class names renamed from \`rm-*\` to \`gopixel-*\`.
+
+= 4.0.0 =
+* Added modular toggleable dashboard with dynamic WordPress Admin submenus.
+* Added AI Visibility, SEO Analyzer, Link Counter, News Sitemap, Podcast, ACF, AMP, bbPress, BuddyPress, and Google Web Stories modules.
+* Expanded Schema Builder to 35 Schema.org JSON-LD types.
+* Upgraded Image SEO, Instant Indexing, Video Sitemap, 404 Monitor, and Redirections.
+
+== Credits ==
+
+* **Plugin Name**: GoPixel SEO Studio
+* **Author**: GoPixel
+* **Official Website**: https://gopixel.in
+* **Lead Developer**: Kiran Mishra
+`;

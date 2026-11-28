@@ -1,0 +1,6 @@
+{
+  "name": "GoPixel SEO Studio",
+  "description": "GoPixel SEO Studio WordPress plugin by GoPixel (Developer: Kiran Mishra, https://gopixel.in) featuring Local SEO, Table of Contents, Author Box, Smart Interlinking, Gutenberg editor integration, real-time SEO scoring, and schema generator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

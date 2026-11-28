@@ -1,0 +1,727 @@
+export const MAIN_PLUGIN_PHP = `<?php
+/**
+ * Plugin Name:       GoPixel SEO Studio
+ * Plugin URI:        https://gopixel.in
+ * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 28 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 35+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
+ * Version:           4.0.8
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
+ * Author:            GoPixel (Developer: Kiran Mishra)
+ * Author URI:        https://gopixel.in
+ * License:           GPL v2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       gopixel-seo-studio
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+if (!defined('GOPIXEL_SEO_VERSION')) {
+    define('GOPIXEL_SEO_VERSION', '4.0.8');
+}
+if (!defined('GOPIXEL_SEO_FILE')) {
+    define('GOPIXEL_SEO_FILE', __FILE__);
+}
+if (!defined('GOPIXEL_SEO_PATH')) {
+    define('GOPIXEL_SEO_PATH', plugin_dir_path(__FILE__));
+}
+if (!defined('GOPIXEL_SEO_URL')) {
+    define('GOPIXEL_SEO_URL', plugin_dir_url(__FILE__));
+}
+
+/**
+ * Encodes data for output inside a <script type="application/ld+json"> element.
+ *
+ * JSON_HEX_TAG keeps "<" and ">" escaped, so a value containing "</script>"
+ * cannot close the script element and have the rest of the payload parsed as HTML.
+ *
+ * @param mixed $data   Data to encode.
+ * @param bool  $pretty Pretty-print the output.
+ * @return string
+ */
+if (!function_exists('gopixel_json_ld_encode')) {
+    function gopixel_json_ld_encode($data, $pretty = true) {
+        $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
+        if ($pretty) {
+            $flags |= JSON_PRETTY_PRINT;
+        }
+        return wp_json_encode($data, $flags);
+    }
+}
+
+// Autoload all GoPixel SEO Studio modules
+$gopixel_includes = array(
+    'includes/class-gopixel-analyzer.php',
+    'includes/class-gopixel-frontend.php',
+    'includes/class-gopixel-schema.php',
+    'includes/class-gopixel-sitemap.php',
+    'includes/class-gopixel-breadcrumbs.php',
+    'includes/class-gopixel-redirections.php',
+    'includes/class-gopixel-image-seo.php',
+    'includes/class-gopixel-instant-indexing.php',
+    'includes/class-gopixel-admin.php',
+    'includes/class-gopixel-admin-pages.php',
+    'includes/class-gopixel-migrator.php',
+    'includes/class-gopixel-rest-api.php',
+    // Feature Modules
+    'includes/class-gopixel-local-seo.php',
+    'includes/class-gopixel-toc.php',
+    'includes/class-gopixel-author-box.php',
+    'includes/class-gopixel-interlinking.php',
+    'includes/class-gopixel-elementor.php',
+    'includes/class-gopixel-llms-txt.php',
+    'includes/class-gopixel-webmaster.php',
+    'includes/class-gopixel-file-editor.php',
+    'includes/class-gopixel-video-sitemap.php',
+    'includes/class-gopixel-woocommerce.php',
+    'includes/class-gopixel-analytics.php',
+    // v4.0 Enterprise Modules
+    'includes/class-gopixel-ai-visibility.php',
+    'includes/class-gopixel-seo-analyzer.php',
+    'includes/class-gopixel-link-counter.php',
+    'includes/class-gopixel-news-sitemap.php',
+    'includes/class-gopixel-podcast.php',
+    'includes/class-gopixel-acf.php',
+    'includes/class-gopixel-amp.php',
+    'includes/class-gopixel-bbpress.php',
+    'includes/class-gopixel-buddypress.php',
+    'includes/class-gopixel-web-stories.php',
+);
+
+foreach ($gopixel_includes as $inc) {
+    $inc_path = GOPIXEL_SEO_PATH . $inc;
+    if (file_exists($inc_path)) {
+        require_once $inc_path;
+    }
+}
+
+// Activation hook
+register_activation_hook(__FILE__, 'gopixel_seo_studio_activation');
+function gopixel_seo_studio_activation() {
+    $existing = get_option('gopixel_seo_options');
+    if (!is_array($existing)) {
+        update_option('gopixel_seo_options', array(
+            'gemini_api_key'            => '',
+            'enable_content_ai'         => true,
+            'default_schema_type'       => 'Article',
+            'auto_generate_slug'        => true,
+            'noindex_empty_taxonomies'  => true,
+            'auto_image_alt'            => true,
+            'auto_image_title'          => true,
+            'indexnow_api_key'          => wp_generate_password(32, false),
+            'title_separator'           => '-',
+            'google_site_verification'  => '',
+            'bing_site_verification'    => '',
+        ));
+    }
+
+    if (!is_array(get_option('gopixel_active_modules'))) {
+        update_option('gopixel_active_modules', GoPixel_SEO_Studio_Plugin::get_default_modules());
+    }
+
+    // Migrate and retire the legacy option name written by early 4.0 builds.
+    $legacy_options = get_option('rank_math_pro_ai_options');
+    if (is_array($legacy_options)) {
+        $current_options = get_option('gopixel_seo_options');
+        if (!is_array($current_options) || empty($current_options)) {
+            update_option('gopixel_seo_options', $legacy_options);
+        }
+        delete_option('rank_math_pro_ai_options');
+    }
+
+    gopixel_seo_studio_migrate_stored_data();
+
+    flush_rewrite_rules();
+}
+
+/**
+ * One-time migration for sites that stored SEO data under the plugin's earlier
+ * meta and option names. Runs from the activation hook and on the first admin
+ * request after an in-place update.
+ */
+if (!function_exists('gopixel_seo_studio_migrate_stored_data')) {
+    function gopixel_seo_studio_migrate_stored_data() {
+        global $wpdb;
+
+        if (!get_option('gopixel_meta_keys_migrated')) {
+            $wpdb->query(
+                "UPDATE {$wpdb->postmeta} SET meta_key = REPLACE(meta_key, '_rank_math_', '_gopixel_') WHERE meta_key LIKE '\\_rank\\_math\\_%'"
+            );
+            $wpdb->query(
+                "UPDATE {$wpdb->termmeta} SET meta_key = REPLACE(meta_key, '_rank_math_', '_gopixel_') WHERE meta_key LIKE '\\_rank\\_math\\_%'"
+            );
+            update_option('gopixel_meta_keys_migrated', 1);
+        }
+
+        if (!get_option('gopixel_legacy_options_migrated')) {
+            $legacy_renamed_options = array(
+                'rank_math_pro_404_logs'       => 'gopixel_404_logs',
+                'rank_math_404_logs'           => 'gopixel_404_logs',
+                'rank_math_pro_redirections'   => 'gopixel_redirections',
+                'rank_math_instant_index_logs' => 'gopixel_index_logs',
+                'gopixel_llms_options'         => 'gopixel_llms_txt_options',
+            );
+            foreach ($legacy_renamed_options as $old_option => $new_option) {
+                $legacy_value = get_option($old_option);
+                if (false !== $legacy_value) {
+                    if (false === get_option($new_option)) {
+                        update_option($new_option, $legacy_value);
+                    }
+                    delete_option($old_option);
+                }
+            }
+            update_option('gopixel_legacy_options_migrated', 1);
+        }
+    }
+}
+add_action('admin_init', 'gopixel_seo_studio_migrate_stored_data');
+
+/**
+ * Earlier 4.0 builds enabled almost every module on activation. Move sites
+ * that still have that untouched set to the focused recommended defaults;
+ * sites with custom toggles are left exactly as they are.
+ */
+if (!function_exists('gopixel_seo_studio_migrate_module_defaults')) {
+    function gopixel_seo_studio_migrate_module_defaults() {
+        if (get_option('gopixel_module_defaults_migrated')) {
+            return;
+        }
+
+        $saved = get_option('gopixel_active_modules');
+        $legacy_defaults = array(
+            'ai_visibility'    => true,
+            'seo_analyzer'     => true,
+            'monitor_404'      => true,
+            'redirections'     => true,
+            'schema'           => true,
+            'llms_txt'         => true,
+            'link_counter'     => true,
+            'image_seo'        => true,
+            'instant_indexing' => true,
+            'sitemap'          => true,
+            'news_sitemap'     => true,
+            'video_sitemap'    => true,
+            'web_stories'      => true,
+            'podcast'          => true,
+            'acf'              => true,
+            'amp'              => true,
+            'bbpress'          => false,
+            'buddypress'       => false,
+            'woocommerce'      => true,
+            'local_seo'        => true,
+            'toc'              => true,
+            'author_box'       => true,
+            'interlinking'     => true,
+            'analytics'        => true,
+            'webmaster'        => true,
+            'file_editor'      => true,
+        );
+
+        if (
+            is_array($saved)
+            && !empty($saved)
+            && wp_parse_args($saved, $legacy_defaults) == $legacy_defaults
+        ) {
+            update_option('gopixel_active_modules', GoPixel_SEO_Studio_Plugin::get_default_modules());
+        }
+
+        update_option('gopixel_module_defaults_migrated', 1);
+    }
+}
+add_action('admin_init', 'gopixel_seo_studio_migrate_module_defaults');
+
+register_deactivation_hook(__FILE__, 'gopixel_seo_studio_deactivation');
+function gopixel_seo_studio_deactivation() {
+    flush_rewrite_rules();
+}
+
+if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
+
+    class GoPixel_SEO_Studio_Plugin {
+
+        private static $instance = null;
+
+        public static function get_instance() {
+            if (null === self::$instance) {
+                self::$instance = new self();
+            }
+            return self::$instance;
+        }
+
+        /**
+         * Recommended starting set: core SEO only. Site-specific and
+         * integration modules stay off until the site owner enables them.
+         */
+        public static function get_default_modules() {
+            return array(
+                'ai_visibility'    => false,
+                'seo_analyzer'     => true,
+                'monitor_404'      => true,
+                'redirections'     => true,
+                'schema'           => true,
+                'llms_txt'         => true,
+                'link_counter'     => false,
+                'image_seo'        => true,
+                'instant_indexing' => true,
+                'sitemap'          => true,
+                'news_sitemap'     => false,
+                'video_sitemap'    => false,
+                'web_stories'      => false,
+                'podcast'          => false,
+                'acf'              => false,
+                'amp'              => false,
+                'bbpress'          => false,
+                'buddypress'       => false,
+                'woocommerce'      => false,
+                'local_seo'        => false,
+                'toc'              => false,
+                'author_box'       => false,
+                'interlinking'     => false,
+                'analytics'        => false,
+                'webmaster'        => true,
+                'file_editor'      => true,
+            );
+        }
+
+        public static function get_active_modules() {
+            $saved = get_option('gopixel_active_modules', array());
+            if (!is_array($saved)) {
+                $saved = array();
+            }
+            return wp_parse_args($saved, self::get_default_modules());
+        }
+
+        public static function is_module_active($slug) {
+            $modules = self::get_active_modules();
+            return !empty($modules[$slug]);
+        }
+
+        /**
+         * GoPixel serves sitemaps and llms.txt from virtual routes. WordPress'
+         * canonical redirect treats them as 404s and appends a trailing slash,
+         * which made every sitemap URL answer 301 before serving the XML. Skip
+         * canonicalisation while one of those query vars is present.
+         */
+        public function skip_canonical_for_virtual_routes($redirect_url) {
+            $virtual_routes = array(
+                'gopixel_sitemap',
+                'gopixel_news_sitemap',
+                'gopixel_webstory_sitemap',
+                'gopixel_llms_txt',
+                'gopixel_llms_full_txt',
+            );
+
+            foreach ($virtual_routes as $query_var) {
+                if (get_query_var($query_var)) {
+                    return false;
+                }
+            }
+
+            return $redirect_url;
+        }
+
+        private function __construct() {
+            // Core always-on hooks
+            add_action('init', array($this, 'init_plugin'));
+            add_action('enqueue_block_editor_assets', array($this, 'enqueue_gutenberg_assets'));
+            add_action('add_meta_boxes', array($this, 'register_classic_metabox'));
+            add_action('save_post', array($this, 'save_metabox_data'), 10, 2);
+            add_action('wp_after_insert_post', array($this, 'store_seo_score'), 10, 2);
+            add_action('admin_bar_menu', array($this, 'add_admin_bar_node'), 99);
+            add_filter('redirect_canonical', array($this, 'skip_canonical_for_virtual_routes'));
+
+            // Always-on core classes
+            if (class_exists('GoPixel_Frontend')) {
+                GoPixel_Frontend::init();
+            }
+            if (class_exists('GoPixel_Breadcrumbs')) {
+                GoPixel_Breadcrumbs::init();
+            }
+            if (class_exists('GoPixel_Admin')) {
+                GoPixel_Admin::init();
+            }
+            if (class_exists('GoPixel_Rest_Api')) {
+                GoPixel_Rest_Api::init();
+            }
+            if (class_exists('GoPixel_Elementor')) {
+                GoPixel_Elementor::get_instance();
+            }
+
+            // Conditionally boot toggleable modules
+            if (self::is_module_active('schema') && class_exists('GoPixel_Schema')) {
+                GoPixel_Schema::init();
+            }
+            if (self::is_module_active('sitemap') && class_exists('GoPixel_Sitemap')) {
+                GoPixel_Sitemap::init();
+            }
+            if ((self::is_module_active('redirections') || self::is_module_active('monitor_404')) && class_exists('GoPixel_Redirections')) {
+                GoPixel_Redirections::init();
+            }
+            if (self::is_module_active('image_seo') && class_exists('GoPixel_Image_Seo')) {
+                GoPixel_Image_Seo::init();
+            }
+            if (self::is_module_active('instant_indexing') && class_exists('GoPixel_Instant_Indexing')) {
+                GoPixel_Instant_Indexing::init();
+            }
+            if (self::is_module_active('local_seo') && class_exists('GoPixel_Local_Seo')) {
+                GoPixel_Local_Seo::init();
+            }
+            if (self::is_module_active('toc') && class_exists('GoPixel_TOC')) {
+                GoPixel_TOC::init();
+            }
+            if (self::is_module_active('author_box') && class_exists('GoPixel_Author_Box')) {
+                GoPixel_Author_Box::init();
+            }
+            if (self::is_module_active('interlinking') && class_exists('GoPixel_Interlinking')) {
+                GoPixel_Interlinking::init();
+            }
+            if (self::is_module_active('llms_txt') && class_exists('GoPixel_LLMs_Txt')) {
+                GoPixel_LLMs_Txt::get_instance();
+            }
+            if (self::is_module_active('webmaster') && class_exists('GoPixel_Webmaster_Tools')) {
+                GoPixel_Webmaster_Tools::get_instance();
+            }
+            if (self::is_module_active('file_editor') && class_exists('GoPixel_File_Editor')) {
+                GoPixel_File_Editor::get_instance();
+            }
+            if (self::is_module_active('video_sitemap') && class_exists('GoPixel_Video_Image_Sitemap')) {
+                GoPixel_Video_Image_Sitemap::get_instance();
+            }
+            if (self::is_module_active('woocommerce') && class_exists('GoPixel_WooCommerce')) {
+                GoPixel_WooCommerce::get_instance();
+            }
+            if (self::is_module_active('analytics') && class_exists('GoPixel_Analytics')) {
+                GoPixel_Analytics::get_instance();
+            }
+            if (self::is_module_active('ai_visibility') && class_exists('GoPixel_AI_Visibility')) {
+                GoPixel_AI_Visibility::get_instance();
+            }
+            if (self::is_module_active('seo_analyzer') && class_exists('GoPixel_SEO_Analyzer')) {
+                GoPixel_SEO_Analyzer::get_instance();
+            }
+            if (self::is_module_active('link_counter') && class_exists('GoPixel_Link_Counter')) {
+                GoPixel_Link_Counter::get_instance();
+            }
+            if (self::is_module_active('news_sitemap') && class_exists('GoPixel_News_Sitemap')) {
+                GoPixel_News_Sitemap::get_instance();
+            }
+            if (self::is_module_active('podcast') && class_exists('GoPixel_Podcast')) {
+                GoPixel_Podcast::get_instance();
+            }
+            if (self::is_module_active('acf') && class_exists('GoPixel_ACF')) {
+                GoPixel_ACF::get_instance();
+            }
+            if (self::is_module_active('amp') && class_exists('GoPixel_AMP')) {
+                GoPixel_AMP::get_instance();
+            }
+            if (self::is_module_active('bbpress') && class_exists('GoPixel_bbPress')) {
+                GoPixel_bbPress::get_instance();
+            }
+            if (self::is_module_active('buddypress') && class_exists('GoPixel_BuddyPress')) {
+                GoPixel_BuddyPress::get_instance();
+            }
+            if (self::is_module_active('web_stories') && class_exists('GoPixel_Web_Stories')) {
+                GoPixel_Web_Stories::get_instance();
+            }
+
+            if (class_exists('GoPixel_Migrator')) {
+                GoPixel_Migrator::init();
+            }
+        }
+
+        public function init_plugin() {
+            $this->register_post_meta_fields();
+
+            // Block-editor saves finish after wp_after_insert_post, so hook the REST
+            // completion action for every public type to store the score then.
+            foreach (get_post_types(array('public' => true)) as $type) {
+                add_action('rest_after_insert_' . $type, array($this, 'store_seo_score_from_rest'), 10, 2);
+            }
+        }
+
+        public function store_seo_score_from_rest($post, $request) {
+            if ($post instanceof WP_Post) {
+                $this->store_seo_score($post->ID, $post);
+            }
+        }
+
+        public function register_post_meta_fields() {
+            $meta_keys = array(
+                'gopixel_focus_keyword'      => 'string',
+                'gopixel_secondary_keywords' => 'string',
+                'gopixel_title'              => 'string',
+                'gopixel_description'        => 'string',
+                'gopixel_canonical_url'      => 'string',
+                'gopixel_robots_index'       => 'string',
+                'gopixel_robots_follow'      => 'string',
+                'gopixel_robots_noarchive'   => 'string',
+                'gopixel_robots_nosnippet'   => 'string',
+                'gopixel_schema_type'        => 'string',
+                'gopixel_schema_data'        => 'string',
+                'gopixel_social_title'       => 'string',
+                'gopixel_social_description' => 'string',
+                'gopixel_social_image'       => 'string',
+                'gopixel_seo_score'          => 'integer',
+            );
+
+            $url_keys = array('gopixel_canonical_url', 'gopixel_social_image');
+
+            $post_types = get_post_types(array('public' => true));
+            foreach ($post_types as $pt) {
+                foreach ($meta_keys as $key => $type) {
+                    register_post_meta($pt, '_' . $key, array(
+                        'show_in_rest'      => true,
+                        'single'            => true,
+                        'type'              => $type,
+                        'auth_callback'     => function($allowed, $meta_key, $object_id) {
+                            return current_user_can('edit_post', $object_id);
+                        },
+                        'sanitize_callback' => function($value) use ($key, $type, $url_keys) {
+                            if ('integer' === $type) {
+                                return absint($value);
+                            }
+                            if ('gopixel_schema_data' === $key) {
+                                $decoded = json_decode((string) $value, true);
+                                return (is_array($decoded) && !empty($decoded)) ? wp_json_encode($decoded) : '';
+                            }
+                            if (in_array($key, $url_keys, true)) {
+                                return esc_url_raw((string) $value);
+                            }
+                            return sanitize_text_field((string) $value);
+                        },
+                    ));
+                }
+            }
+        }
+
+        public function enqueue_gutenberg_assets() {
+            $js_file  = 'assets/js/gopixel-seo-gutenberg.js';
+            $css_file = 'assets/css/gopixel-seo-gutenberg.css';
+
+            wp_enqueue_script(
+                'gopixel-seo-gutenberg',
+                GOPIXEL_SEO_URL . $js_file,
+                array('wp-plugins', 'wp-edit-post', 'wp-element', 'wp-components', 'wp-data', 'wp-compose', 'wp-api-fetch'),
+                GOPIXEL_SEO_VERSION,
+                true
+            );
+
+            wp_enqueue_style(
+                'gopixel-seo-style',
+                GOPIXEL_SEO_URL . $css_file,
+                array('wp-components'),
+                GOPIXEL_SEO_VERSION
+            );
+
+            $options = get_option('gopixel_seo_options', array());
+            $has_gemini = is_array($options) && !empty($options['gemini_api_key']);
+
+            wp_localize_script('gopixel-seo-gutenberg', 'gopixelSeoSettings', array(
+                'restUrl'        => esc_url_raw(rest_url('gopixel/v1/')),
+                'nonce'          => wp_create_nonce('wp_rest'),
+                'hasGeminiKey'   => $has_gemini,
+                'pluginUrl'      => GOPIXEL_SEO_URL,
+                'defaultSchema'  => is_array($options) && !empty($options['default_schema_type']) ? $options['default_schema_type'] : 'Article',
+                'siteName'       => get_bloginfo('name'),
+                'siteUrl'        => home_url(),
+                'titleSeparator' => is_array($options) && !empty($options['title_separator']) ? $options['title_separator'] : '-',
+                'pluginTitle'    => 'GoPixel SEO Studio',
+                'authorName'     => get_bloginfo('name'),
+                'authorUrl'      => home_url(),
+            ));
+        }
+
+        public function register_classic_metabox() {
+            $post_types = get_post_types(array('public' => true));
+            foreach ($post_types as $pt) {
+                add_meta_box(
+                    'gopixel_seo_metabox',
+                    __('GoPixel SEO Studio', 'gopixel-seo-studio'),
+                    array($this, 'render_classic_metabox'),
+                    $pt,
+                    'normal',
+                    'high'
+                );
+            }
+        }
+
+        public function render_classic_metabox($post) {
+            wp_nonce_field('gopixel_save_metabox', 'gopixel_metabox_nonce');
+            $focus_kw     = get_post_meta($post->ID, '_gopixel_focus_keyword', true);
+            $title        = get_post_meta($post->ID, '_gopixel_title', true);
+            $description  = get_post_meta($post->ID, '_gopixel_description', true);
+            $canonical    = get_post_meta($post->ID, '_gopixel_canonical_url', true);
+            $schema_type  = get_post_meta($post->ID, '_gopixel_schema_type', true) ?: 'Article';
+            $robots_index = get_post_meta($post->ID, '_gopixel_robots_index', true) ?: 'index';
+            $score        = get_post_meta($post->ID, '_gopixel_seo_score', true);
+            $score        = ($score !== '') ? intval($score) : 0;
+            $score_color  = $score >= 80 ? '#10b981' : ($score >= 50 ? '#f59e0b' : '#ef4444');
+            $schema_types = class_exists('GoPixel_Schema') ? GoPixel_Schema::get_supported_types() : array('Article', 'BlogPosting', 'Product', 'FAQPage');
+            ?>
+            <div id="gopixel-metabox-wrapper" class="gopixel-box" style="padding:16px;background:#f8fafc;border-radius:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="font-weight:bold;font-size:15px;color:#0f172a;">GoPixel SEO Score:</span>
+                        <span style="padding:3px 10px;border-radius:6px;background:<?php echo esc_attr($score_color); ?>;color:#fff;font-weight:bold;font-size:12px;">
+                            <?php echo esc_html($score); ?> / 100
+                        </span>
+                    </div>
+                    <div style="font-size:12px;color:#64748b;">
+                        Shortcodes: <code>[gopixel_toc]</code> | <code>[gopixel_author_box]</code> | <code>[gopixel_local_seo]</code>
+                    </div>
+                </div>
+                <div class="gopixel-metabox-fields" style="display:flex;flex-direction:column;gap:12px;">
+                    <p style="margin:0;">
+                        <label><strong><?php _e('Focus Keyword:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                        <input type="text" name="gopixel_focus_keyword" value="<?php echo esc_attr($focus_kw); ?>" class="large-text" placeholder="e.g., WordPress SEO optimization" />
+                    </p>
+                    <p style="margin:0;">
+                        <label><strong><?php _e('SEO Title:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                        <input type="text" name="gopixel_title" value="<?php echo esc_attr($title); ?>" class="large-text" placeholder="Custom SERP title (supports %acf(field)%)" />
+                    </p>
+                    <p style="margin:0;">
+                        <label><strong><?php _e('Meta Description:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                        <textarea name="gopixel_description" rows="3" class="large-text" placeholder="Compelling 155-character snippet..."><?php echo esc_textarea($description); ?></textarea>
+                    </p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+                        <p style="margin:0;">
+                            <label><strong><?php _e('Schema Type:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <select name="gopixel_schema_type" style="width:100%;">
+                                <?php foreach ($schema_types as $st): ?>
+                                    <option value="<?php echo esc_attr($st); ?>" <?php selected($schema_type, $st); ?>><?php echo esc_html($st); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </p>
+                        <p style="margin:0;">
+                            <label><strong><?php _e('Robots Meta:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <select name="gopixel_robots_index" style="width:100%;">
+                                <option value="index" <?php selected($robots_index, 'index'); ?>>Index (Default)</option>
+                                <option value="noindex" <?php selected($robots_index, 'noindex'); ?>>Noindex</option>
+                            </select>
+                        </p>
+                        <p style="margin:0;">
+                            <label><strong><?php _e('Canonical URL:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <input type="url" name="gopixel_canonical_url" value="<?php echo esc_attr($canonical); ?>" style="width:100%;" placeholder="https://..." />
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <?php
+        }
+
+        public function save_metabox_data($post_id, $post) {
+            if (!isset($_POST['gopixel_metabox_nonce'])) {
+                return;
+            }
+            $nonce = sanitize_text_field(wp_unslash($_POST['gopixel_metabox_nonce']));
+            if (!wp_verify_nonce($nonce, 'gopixel_save_metabox')) {
+                return;
+            }
+            if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+            if (!current_user_can('edit_post', $post_id)) return;
+
+            $fields = array(
+                'gopixel_focus_keyword',
+                'gopixel_title',
+                'gopixel_description',
+                'gopixel_canonical_url',
+                'gopixel_robots_index',
+                'gopixel_schema_type',
+            );
+
+            foreach ($fields as $f) {
+                if (isset($_POST[$f])) {
+                    $raw   = wp_unslash($_POST[$f]);
+                    $value = ('gopixel_canonical_url' === $f) ? esc_url_raw($raw) : sanitize_text_field($raw);
+                    update_post_meta($post_id, '_' . $f, $value);
+                }
+            }
+
+            if (class_exists('GoPixel_Analyzer') && isset($_POST['gopixel_focus_keyword'])) {
+                $kw      = sanitize_text_field($_POST['gopixel_focus_keyword']);
+                $title   = !empty($_POST['gopixel_title']) ? sanitize_text_field($_POST['gopixel_title']) : get_the_title($post_id);
+                $desc    = !empty($_POST['gopixel_description']) ? sanitize_text_field($_POST['gopixel_description']) : '';
+                $slug    = $post->post_name;
+                $content = apply_filters('gopixel_seo_analyze_content', $post->post_content, $post_id);
+
+                $analysis = GoPixel_Analyzer::analyze($content, $kw, $title, $desc, $slug);
+                update_post_meta($post_id, '_gopixel_seo_score', absint($analysis['score']));
+            }
+        }
+
+        /**
+         * Recalculate and store the SEO score on every save, including REST saves
+         * from the block editor. The editor shows a live estimate for guidance only;
+         * the stored value is always produced here from the saved post and meta.
+         */
+        public function store_seo_score($post_id, $post) {
+            if (wp_is_post_revision($post_id) || wp_is_post_autosave($post_id)) {
+                return;
+            }
+            if (empty($post) || empty($post->post_type) || !is_post_type_viewable($post->post_type)) {
+                return;
+            }
+            if (!class_exists('GoPixel_Analyzer')) {
+                return;
+            }
+
+            $kw = (string) get_post_meta($post_id, '_gopixel_focus_keyword', true);
+            if ('' === trim($kw)) {
+                return;
+            }
+
+            $title = (string) get_post_meta($post_id, '_gopixel_title', true);
+            $desc  = (string) get_post_meta($post_id, '_gopixel_description', true);
+            $content = apply_filters('gopixel_seo_analyze_content', $post->post_content, $post_id);
+
+            $analysis = GoPixel_Analyzer::analyze(
+                $content,
+                $kw,
+                '' !== trim($title) ? $title : get_the_title($post_id),
+                $desc,
+                $post->post_name
+            );
+
+            if (isset($analysis['score'])) {
+                update_post_meta($post_id, '_gopixel_seo_score', absint($analysis['score']));
+            }
+        }
+
+        public function add_admin_bar_node($wp_admin_bar) {
+            if (!is_admin() && is_singular()) {
+                global $post;
+                if ($post) {
+                    $score = get_post_meta($post->ID, '_gopixel_seo_score', true);
+                    $score = ($score !== '') ? intval($score) : 0;
+                    $score_color = $score >= 80 ? '#10b981' : ($score >= 50 ? '#f59e0b' : '#ef4444');
+
+                    $wp_admin_bar->add_node(array(
+                        'id'    => 'gopixel-bar-score',
+                        'title' => '<span style="display:inline-block;padding:2px 8px;border-radius:4px;background:' . esc_attr($score_color) . ';color:#fff;font-weight:bold;font-size:11px;">GoPixel SEO: ' . $score . '/100</span>',
+                        'href'  => get_edit_post_link($post->ID),
+                    ));
+                }
+            }
+        }
+    }
+
+    GoPixel_SEO_Studio_Plugin::get_instance();
+}
+
+if (!function_exists('gopixel_the_breadcrumbs')) {
+    function gopixel_the_breadcrumbs() {
+        if (class_exists('GoPixel_Breadcrumbs')) {
+            echo GoPixel_Breadcrumbs::get_html();
+        }
+    }
+}
+if (!function_exists('gopixel_get_breadcrumbs')) {
+    function gopixel_get_breadcrumbs() {
+        if (class_exists('GoPixel_Breadcrumbs')) {
+            return GoPixel_Breadcrumbs::get_html();
+        }
+        return '';
+    }
+}
+`;
