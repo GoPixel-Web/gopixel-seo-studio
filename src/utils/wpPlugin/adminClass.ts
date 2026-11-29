@@ -157,7 +157,16 @@ if (!class_exists('GoPixel_Admin')) {
             // Save General / AI Settings
             if (isset($_POST['gopixel_save_options']) && check_admin_referer('gopixel_options_nonce')) {
                 $opts = get_option('gopixel_seo_options', array());
-                $opts['gemini_api_key'] = (isset($_POST['gemini_api_key']) ? sanitize_text_field(wp_unslash($_POST['gemini_api_key'])) : '');
+                // The field renders masked and empty, so a blank submit means "keep the
+                // stored key" instead of wiping it; removal is an explicit checkbox.
+                $submitted_key = isset($_POST['gemini_api_key']) ? trim(sanitize_text_field(wp_unslash($_POST['gemini_api_key']))) : '';
+                if (isset($_POST['clear_gemini_api_key'])) {
+                    $opts['gemini_api_key'] = '';
+                } elseif ('' !== $submitted_key) {
+                    $opts['gemini_api_key'] = $submitted_key;
+                } elseif (!isset($opts['gemini_api_key'])) {
+                    $opts['gemini_api_key'] = '';
+                }
                 $opts['default_schema_type'] = (isset($_POST['default_schema_type']) ? sanitize_text_field(wp_unslash($_POST['default_schema_type'])) : '');
                 $opts['title_separator'] = (isset($_POST['title_separator']) ? sanitize_text_field(wp_unslash($_POST['title_separator'])) : '');
                 $opts['auto_generate_slug'] = isset($_POST['auto_generate_slug']);
@@ -855,7 +864,19 @@ if (!class_exists('GoPixel_Admin')) {
                         <tr>
                             <th><label><?php _e('Google Gemini API Key', 'gopixel-seo-studio'); ?></label></th>
                             <td>
-                                <input type="password" name="gemini_api_key" value="<?php echo esc_attr(!empty($opts['gemini_api_key']) ? $opts['gemini_api_key'] : ''); ?>" class="large-text" placeholder="AIzaSy..." />
+                                <?php
+                                // Never print the stored key into the page source: show only its
+                                // last four characters and keep it unless a new value is typed.
+                                $saved_key = !empty($opts['gemini_api_key']) ? (string) $opts['gemini_api_key'] : '';
+                                $key_hint  = $saved_key ? sprintf(__('A key ending in %s is saved. Leave this field blank to keep it.', 'gopixel-seo-studio'), substr($saved_key, -4)) : __('AIzaSy...', 'gopixel-seo-studio');
+                                ?>
+                                <input type="password" name="gemini_api_key" value="" autocomplete="new-password" class="large-text" placeholder="<?php echo esc_attr($key_hint); ?>" />
+                                <?php if ($saved_key) : ?>
+                                    <p class="description">
+                                        <code>&bull;&bull;&bull;&bull;&bull;&bull;<?php echo esc_html(substr($saved_key, -4)); ?></code> &nbsp;
+                                        <label><input type="checkbox" name="clear_gemini_api_key" value="1" /> <?php _e('Remove stored key', 'gopixel-seo-studio'); ?></label>
+                                    </p>
+                                <?php endif; ?>
                                 <p class="description"><?php _e('Used for Content AI in Gutenberg. Leave blank to use server environment key.', 'gopixel-seo-studio'); ?></p>
                             </td>
                         </tr>

@@ -132,9 +132,16 @@ if (!class_exists('GoPixel_Schema')) {
             );
 
             // 4. Primary Entity Schema (30+ Schema.org Types)
-            $main_schema = self::build_entity_schema($schema_type, $post);
-            if (!empty($main_schema)) {
-                $schema_graph[] = $main_schema;
+            // WooCommerce already publishes Product JSON-LD on product pages. An
+            // Article entity for the same URL contradicts it, so only an explicitly
+            // chosen non-article type is emitted there.
+            $is_woo_product = ('product' === $post->post_type && function_exists('wc_get_product'));
+            $article_types  = array('Article', 'BlogPosting', 'NewsArticle', 'TechArticle', 'Report', 'ScholarlyArticle');
+            if (!$is_woo_product || !in_array($schema_type, $article_types, true)) {
+                $main_schema = self::build_entity_schema($schema_type, $post);
+                if (!empty($main_schema)) {
+                    $schema_graph[] = $main_schema;
+                }
             }
 
             $payload = array(

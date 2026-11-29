@@ -32,9 +32,8 @@ if (!class_exists('GoPixel_AMP')) {
                 add_action('amp_post_template_head', array($this, 'render_amp_head_meta'), 10);
                 add_action('ampforwp_after_header', array($this, 'render_amp_head_meta'), 10);
             }
-            if (!empty($opts['disable_default_amp_schema'])) {
-                add_filter('amp_post_template_metadata', '__return_empty_array', 99);
-            }
+            // The default AMP plugin schema is left in place: emptying
+            // 'amp_post_template_metadata' removed the metadata AMP itself needs.
         }
 
         public static function get_options() {
@@ -44,7 +43,6 @@ if (!class_exists('GoPixel_AMP')) {
                     'enable_amp_meta'            => true,
                     'inject_schema'              => true,
                     'inject_opengraph'           => true,
-                    'disable_default_amp_schema' => true,
                     'canonical_enforcement'      => true,
                 )
             );

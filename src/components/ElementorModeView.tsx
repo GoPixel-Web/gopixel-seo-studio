@@ -504,9 +504,6 @@ export const ElementorModeView: React.FC<ElementorModeViewProps> = ({
                 <div className="space-y-1 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-slate-900 text-sm">Kiran Mishra</span>
-                    <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                      Verified Author
-                    </span>
                   </div>
                   <p className="text-slate-500">
                     Lead Architect at GoPixel (https://gopixel.in). Specializing in WordPress performance and technical SEO.

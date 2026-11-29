@@ -12,7 +12,6 @@ import {
   Layers,
   Settings,
   FolderTree,
-  Shield,
   FileCode,
   Layout,
   Maximize2,
@@ -84,7 +83,6 @@ const MODULE_ICON_MAP: Record<string, React.ComponentType<{ className?: string }
   analytics: BarChart3,
   webmaster: ShieldCheck,
   file_editor: Terminal,
-  security_captcha: Shield,
   rss_feed: Rss,
 };
 

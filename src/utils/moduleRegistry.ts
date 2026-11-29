@@ -315,17 +315,6 @@ export const MODULE_REGISTRY: ModuleRegistryItem[] = [
     subElements: ['Virtual robots.txt', 'AI Crawler Directives', '.htaccess Rules', 'Security Headers'],
   },
   {
-    id: 'security_captcha',
-    title: 'Anti-Spam & CAPTCHA',
-    shortTitle: 'CAPTCHA',
-    description: 'Protect WordPress login and comment forms with Google reCAPTCHA, hCaptcha, or Cloudflare Turnstile.',
-    category: 'technical',
-    defaultEnabled: false,
-    subTab: 'captcha',
-    wpMenuSlug: 'gopixel-captcha',
-    subElements: ['reCAPTCHA v2/v3', 'Cloudflare Turnstile', 'hCaptcha API', 'Login Protection'],
-  },
-  {
     id: 'rss_feed',
     title: 'RSS Feed Optimizer',
     shortTitle: 'RSS Feed',

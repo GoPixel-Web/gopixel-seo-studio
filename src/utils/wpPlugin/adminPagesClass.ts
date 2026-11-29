@@ -38,7 +38,9 @@ if (!class_exists('GoPixel_Admin_Pages')) {
                 $mods = GoPixel_SEO_Studio_Plugin::get_active_modules();
                 $mods[$slug] = empty($mods[$slug]);
                 update_option('gopixel_active_modules', $mods);
-                flush_rewrite_rules();
+                // The module set was already booted for this request, so a flush here would
+                // persist the old rules. Drop them and let WordPress rebuild on the next load.
+                delete_option('rewrite_rules');
                 add_settings_error('gopixel_messages', 'gopixel_mod_toggled', __('Module state updated. Admin menu refreshed.', 'gopixel-seo-studio'), 'updated');
             }
 
@@ -51,11 +53,11 @@ if (!class_exists('GoPixel_Admin_Pages')) {
                         $defaults[$k] = true;
                     }
                     update_option('gopixel_active_modules', $defaults);
-                    flush_rewrite_rules();
+                    delete_option('rewrite_rules');
                     add_settings_error('gopixel_messages', 'gopixel_mod_all', __('All modules enabled.', 'gopixel-seo-studio'), 'updated');
                 } elseif ($action === 'recommended') {
                     update_option('gopixel_active_modules', $defaults);
-                    flush_rewrite_rules();
+                    delete_option('rewrite_rules');
                     add_settings_error('gopixel_messages', 'gopixel_mod_rec', __('Reset modules to recommended defaults.', 'gopixel-seo-studio'), 'updated');
                 }
             }
@@ -194,7 +196,6 @@ if (!class_exists('GoPixel_Admin_Pages')) {
                     'enable_amp_meta'            => isset($_POST['enable_amp_meta']),
                     'inject_schema'              => isset($_POST['inject_schema']),
                     'inject_opengraph'           => isset($_POST['inject_opengraph']),
-                    'disable_default_amp_schema' => isset($_POST['disable_default_amp_schema']),
                     'canonical_enforcement'      => isset($_POST['canonical_enforcement']),
                 ));
                 add_settings_error('gopixel_messages', 'gopixel_amp_saved', __('AMP compatibility settings saved.', 'gopixel-seo-studio'), 'updated');
@@ -652,8 +653,7 @@ if (!class_exists('GoPixel_Admin_Pages')) {
                             <label style="display:block;margin-bottom:6px;"><input type="checkbox" name="enable_amp_meta" <?php checked(!empty($opts['enable_amp_meta'])); ?> /> Output GoPixel meta description &amp; tags on AMP pages</label>
                             <label style="display:block;margin-bottom:6px;"><input type="checkbox" name="canonical_enforcement" <?php checked(!empty($opts['canonical_enforcement'])); ?> /> Enforce canonical link back to primary HTML page</label>
                             <label style="display:block;margin-bottom:6px;"><input type="checkbox" name="inject_opengraph" <?php checked(!empty($opts['inject_opengraph'])); ?> /> Inject OpenGraph tags in AMP head</label>
-                            <label style="display:block;margin-bottom:6px;"><input type="checkbox" name="inject_schema" <?php checked(!empty($opts['inject_schema'])); ?> /> Inject GoPixel JSON-LD Schema in AMP head</label>
-                            <label style="display:block;"><input type="checkbox" name="disable_default_amp_schema" <?php checked(!empty($opts['disable_default_amp_schema'])); ?> /> Disable duplicate default AMP plugin schema</label>
+                            <label style="display:block;"><input type="checkbox" name="inject_schema" <?php checked(!empty($opts['inject_schema'])); ?> /> Inject GoPixel JSON-LD Schema in AMP head</label>
                         </td></tr>
                     </table>
                     <p class="submit"><input type="submit" name="gopixel_save_amp" class="button button-primary" value="Save AMP Settings" /></p>

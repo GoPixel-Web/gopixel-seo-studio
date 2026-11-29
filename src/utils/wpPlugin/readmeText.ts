@@ -4,7 +4,7 @@ Tags: seo, ai visibility, llms.txt, schema, sitemap, news sitemap, video sitemap
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 4.0.8
+Stable tag: 4.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: GoPixel (Developer: Kiran Mishra)
@@ -42,7 +42,7 @@ GoPixel SEO Studio 4.0 is engineered by GoPixel (Developer: Kiran Mishra) with a
 * Author Box & E-E-A-T (\`[gopixel_author_box]\`)
 * Smart Interlinking (\`[gopixel_related_links]\`)
 * Breadcrumbs (\`[gopixel_breadcrumbs]\`)
-* Google Analytics 4 & Search Console, Webmaster Verification, Virtual robots.txt & .htaccess Editor, and Anti-Spam CAPTCHA (reCAPTCHA, hCaptcha, Turnstile).
+* Google Analytics 4 & Search Console, Webmaster Verification, and Virtual robots.txt & .htaccess Editor.
 
 == Installation ==
 
@@ -53,6 +53,25 @@ GoPixel SEO Studio 4.0 is engineered by GoPixel (Developer: Kiran Mishra) with a
 5. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
 
 == Changelog ==
+
+= 4.0.10 =
+* Fixed: WooCommerce product pages no longer carry an extra Article entity next to WooCommerce's Product schema; the WebSite, Organization and Breadcrumb entities are kept.
+* Fixed: internal search results, 404s, password-protected posts and empty taxonomy archives are now noindexed through WordPress's single robots tag, and per-post robots, noarchive and nosnippet settings feed that same tag instead of printing a second one.
+* Fixed: LocalBusiness JSON-LD is only output on the front page or a page that embeds the Local SEO shortcode, and only when a postal address (street or city) is configured, so name/url-only markup is no longer injected on every URL.
+* Fixed: the author box no longer prints a hard-coded "Verified Author (E-E-A-T)" badge that the plugin cannot verify.
+* Fixed: %acf(field)% and %title% style variables in SEO titles and descriptions now resolve: the ACF resolver is registered on the meta-variable filter and saving through the metabox or the block editor no longer strips the leading %ac.
+* Fixed: WooCommerce products now have their own XML sitemap, listed in the sitemap index, and out-of-stock products are skipped when "Noindex permanently out-of-stock products" is on.
+* Fixed: bbPress forum and topic titles no longer repeat the site name ("Topic | Site - Site").
+* Fixed: IndexNow submissions are validated against the site host and http(s) scheme before being sent, so unrelated URLs cannot make the batch fail.
+* Fixed: AMP pages keep the AMP plugin's own metadata; the option that emptied it (and broke AMP metadata) is gone.
+* Fixed: the Gemini API key is never printed into the settings page HTML; the field shows only the last four characters, an empty submit keeps the stored key, and removal is an explicit checkbox.
+* Changed: the Anti-Spam & CAPTCHA module was advertised in the app but never existed in the plugin, so it has been removed from the module list, the analyzer checks and the readme instead of claiming protection that is not there.
+
+= 4.0.9 =
+* Fixed: the Rank Math migration now copies title, description, canonical, robots, social and schema values into GoPixel keys instead of rewriting Rank Math's own rows. Rank Math data is never renamed or deleted, existing GoPixel values are preserved, and the import runs in batches.
+* Fixed: the AI meta and AI keyword endpoints now call Gemini and return its JSON, or a clear error when no API key is saved or the request fails. Hard-coded sentence templates and invented keyword volumes are gone, and the editor sidebar no longer shows made-up suggestions when the call fails.
+* Fixed: the video, image, news and web story sitemaps are no longer shadowed by the post sitemap route, so each of those URLs serves its own document again.
+* Fixed: exactly one canonical tag is printed per page and none on search or 404 pages; home, archive and paged views now get their own canonical instead of none.
 
 = 4.0.8 =
 * Added: one-click migration from Rank Math SEO, Yoast SEO and All in One SEO, including post titles, descriptions, focus keywords, canonical URLs, robots directives, social tags, schema type, title separator, webmaster verification codes and exact-match redirects. Source data is copied, never deleted.

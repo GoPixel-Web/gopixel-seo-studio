@@ -96,7 +96,12 @@ if (!class_exists('GoPixel_bbPress')) {
             } elseif (function_exists('bbp_is_single_forum') && bbp_is_single_forum()) {
                 $raw = str_replace(array('%title%', '%sitename%'), array(get_the_title(), get_bloginfo('name')), $opts['forum_title_template']);
                 $title_parts['title'] = $raw;
+            } else {
+                return $title_parts;
             }
+            // The template already contains the site name; core would append it again
+            // ("Topic | Site - Site"), so drop its site and tagline parts.
+            unset($title_parts['site'], $title_parts['tagline']);
             return $title_parts;
         }
 

@@ -131,9 +131,6 @@ if (!class_exists('GoPixel_Author_Box')) {
                                     </span>
                                 <?php endif; ?>
                             </div>
-                            <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;">
-                                Verified Author (E-E-A-T)
-                            </span>
                         </div>
 
                         <?php if (!empty($atts['bio'])) : ?>

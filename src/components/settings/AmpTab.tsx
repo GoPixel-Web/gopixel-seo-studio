@@ -51,7 +51,7 @@ export const AmpTab: React.FC<AmpTabProps> = ({ onShowToast }) => {
           {[
             {
               title: 'Official AMP for WordPress Hooks',
-              desc: 'Binds amp_post_template_head and amp_post_template_metadata filters.',
+              desc: 'Binds the amp_post_template_head filter for AMP metadata parity.',
               checked: officialAmp,
               set: setOfficialAmp,
             },

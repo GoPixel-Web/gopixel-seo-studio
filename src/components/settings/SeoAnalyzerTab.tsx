@@ -246,17 +246,6 @@ export const SeoAnalyzerTab: React.FC<SeoAnalyzerTabProps> = ({
         remediation: 'Enforce HTTPS with a 301 redirect in .htaccess and update WordPress Site URL.',
       },
       {
-        id: 'captcha_shield',
-        title: 'Login & Comment Anti-Spam CAPTCHA',
-        category: 'Security',
-        status: on('security_captcha') ? 'passed' : 'warning',
-        summary: on('security_captcha')
-          ? 'reCAPTCHA / hCaptcha / Turnstile protection active on WordPress endpoints.'
-          : 'Anti-Spam CAPTCHA module is currently disabled.',
-        remediation: 'Enable Anti-Spam & CAPTCHA with Cloudflare Turnstile or reCAPTCHA v3.',
-        actionTab: 'captcha',
-      },
-      {
         id: 'wp_version_headers',
         title: 'Security Headers & Directory Listing Guard',
         category: 'Security',

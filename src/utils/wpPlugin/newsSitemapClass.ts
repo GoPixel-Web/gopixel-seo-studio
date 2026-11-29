@@ -93,6 +93,10 @@ if (!class_exists('GoPixel_News_Sitemap')) {
 
             $posts = get_posts($query_args);
 
+            status_header(200);
+            if (isset($GLOBALS['wp_query'])) {
+                $GLOBALS['wp_query']->is_404 = false;
+            }
             header('Content-Type: text/xml; charset=utf-8');
             header('X-Robots-Tag: noindex, follow');
 

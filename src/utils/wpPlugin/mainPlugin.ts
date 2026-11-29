@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 28 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 35+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.0.8
+ * Version:           4.0.10
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.0.8');
+    define('GOPIXEL_SEO_VERSION', '4.0.10');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -127,12 +127,14 @@ function gopixel_seo_studio_activation() {
         if (!is_array($current_options) || empty($current_options)) {
             update_option('gopixel_seo_options', $legacy_options);
         }
-        delete_option('rank_math_pro_ai_options');
+        // Left in place on purpose: the option name is not GoPixel's to delete.
     }
 
     gopixel_seo_studio_migrate_stored_data();
 
-    flush_rewrite_rules();
+    // Modules have not been booted yet in the activation request, so flush would
+    // write rules without their endpoints. Rebuild lazily on the next request.
+    delete_option('rewrite_rules');
 }
 
 /**
@@ -145,12 +147,9 @@ if (!function_exists('gopixel_seo_studio_migrate_stored_data')) {
         global $wpdb;
 
         if (!get_option('gopixel_meta_keys_migrated')) {
-            $wpdb->query(
-                "UPDATE {$wpdb->postmeta} SET meta_key = REPLACE(meta_key, '_rank_math_', '_gopixel_') WHERE meta_key LIKE '\\_rank\\_math\\_%'"
-            );
-            $wpdb->query(
-                "UPDATE {$wpdb->termmeta} SET meta_key = REPLACE(meta_key, '_rank_math_', '_gopixel_') WHERE meta_key LIKE '\\_rank\\_math\\_%'"
-            );
+            // Copy, never rename: Rank Math keeps every row it wrote.
+            gopixel_seo_studio_copy_rank_math_meta($wpdb->postmeta, 'post_id', 'post');
+            gopixel_seo_studio_copy_rank_math_meta($wpdb->termmeta, 'term_id', 'term');
             update_option('gopixel_meta_keys_migrated', 1);
         }
 
@@ -168,13 +167,62 @@ if (!function_exists('gopixel_seo_studio_migrate_stored_data')) {
                     if (false === get_option($new_option)) {
                         update_option($new_option, $legacy_value);
                     }
-                    delete_option($old_option);
+                    // Only retire GoPixel's own early option names. Options owned by
+                    // another plugin (Rank Math) are read and left in place.
+                    if (0 === strpos($old_option, 'gopixel_')) {
+                        delete_option($old_option);
+                    }
                 }
             }
             update_option('gopixel_legacy_options_migrated', 1);
         }
     }
 }
+if (!function_exists('gopixel_seo_studio_copy_rank_math_meta')) {
+    /**
+     * Copies Rank Math meta rows into matching GoPixel keys without touching the
+     * source rows, so Rank Math keeps functioning. Existing GoPixel values win.
+     */
+    function gopixel_seo_studio_copy_rank_math_meta($table, $object_id_column, $object_type) {
+        global $wpdb;
+
+        $batch_size = 500;
+        $last_meta_id = 0;
+
+        do {
+            $rows = $wpdb->get_results($wpdb->prepare(
+                "SELECT meta_id, {$object_id_column} AS object_id, meta_key, meta_value FROM {$table} WHERE meta_key LIKE %s AND meta_id > %d ORDER BY meta_id ASC LIMIT %d",
+                $wpdb->esc_like('_rank_math_') . '%',
+                $last_meta_id,
+                $batch_size
+            ));
+
+            foreach ((array) $rows as $row) {
+                $last_meta_id = (int) $row->meta_id;
+                $new_key = str_replace('_rank_math_', '_gopixel_', $row->meta_key);
+
+                // Check the table directly: the meta cache may predate this import and
+                // would make every re-run look like the copy is still missing.
+                $existing = $wpdb->get_var($wpdb->prepare(
+                    "SELECT meta_id FROM {$table} WHERE {$object_id_column} = %d AND meta_key = %s LIMIT 1",
+                    (int) $row->object_id,
+                    $new_key
+                ));
+                if ($existing) {
+                    continue;
+                }
+
+                $wpdb->insert($table, array(
+                    $object_id_column => (int) $row->object_id,
+                    'meta_key'        => $new_key,
+                    'meta_value'      => $row->meta_value,
+                ));
+                wp_cache_delete((int) $row->object_id, $object_type . '_meta');
+            }
+        } while (count((array) $rows) === $batch_size);
+    }
+}
+
 add_action('admin_init', 'gopixel_seo_studio_migrate_stored_data');
 
 /**
@@ -233,7 +281,7 @@ add_action('admin_init', 'gopixel_seo_studio_migrate_module_defaults');
 
 register_deactivation_hook(__FILE__, 'gopixel_seo_studio_deactivation');
 function gopixel_seo_studio_deactivation() {
-    flush_rewrite_rules();
+    delete_option('rewrite_rules');
 }
 
 if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
@@ -446,6 +494,30 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             }
         }
 
+        /**
+         * sanitize_text_field() removes every percent-encoded byte sequence, which
+         * silently ate the leading %ac of %acf(field)% and %title% dynamic variables.
+         * Shield the tokens while sanitising, then restore them untouched.
+         */
+        public static function sanitize_dynamic_meta($value) {
+            $value = (string) $value;
+
+            $tokens = array();
+            $shielded = preg_replace_callback('/%[a-zA-Z0-9_\\-]+(?:\\([a-zA-Z0-9_\\-]*\\))?%/', function($m) use (&$tokens) {
+                $placeholder = '__GOPIXEL_TOKEN_' . count($tokens) . '__';
+                $tokens[$placeholder] = $m[0];
+                return $placeholder;
+            }, $value);
+
+            $clean = sanitize_text_field((string) $shielded);
+
+            if (!empty($tokens)) {
+                $clean = str_replace(array_keys($tokens), array_values($tokens), $clean);
+            }
+
+            return $clean;
+        }
+
         public function register_post_meta_fields() {
             $meta_keys = array(
                 'gopixel_focus_keyword'      => 'string',
@@ -488,7 +560,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                             if (in_array($key, $url_keys, true)) {
                                 return esc_url_raw((string) $value);
                             }
-                            return sanitize_text_field((string) $value);
+                            return self::sanitize_dynamic_meta((string) $value);
                         },
                     ));
                 }
@@ -634,14 +706,18 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                 if (isset($_POST[$f])) {
                     $raw   = wp_unslash($_POST[$f]);
                     $value = ('gopixel_canonical_url' === $f) ? esc_url_raw($raw) : sanitize_text_field($raw);
+                    if ('gopixel_title' === $f || 'gopixel_description' === $f) {
+                        // Keep %acf(...)% and %title% tokens intact for the frontend.
+                        $value = self::sanitize_dynamic_meta($raw);
+                    }
                     update_post_meta($post_id, '_' . $f, $value);
                 }
             }
 
             if (class_exists('GoPixel_Analyzer') && isset($_POST['gopixel_focus_keyword'])) {
                 $kw      = sanitize_text_field($_POST['gopixel_focus_keyword']);
-                $title   = !empty($_POST['gopixel_title']) ? sanitize_text_field($_POST['gopixel_title']) : get_the_title($post_id);
-                $desc    = !empty($_POST['gopixel_description']) ? sanitize_text_field($_POST['gopixel_description']) : '';
+                $title   = !empty($_POST['gopixel_title']) ? self::sanitize_dynamic_meta(wp_unslash($_POST['gopixel_title'])) : get_the_title($post_id);
+                $desc    = !empty($_POST['gopixel_description']) ? self::sanitize_dynamic_meta(wp_unslash($_POST['gopixel_description'])) : '';
                 $slug    = $post->post_name;
                 $content = apply_filters('gopixel_seo_analyze_content', $post->post_content, $post_id);
 

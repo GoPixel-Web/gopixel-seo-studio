@@ -38,7 +38,6 @@ import {
   Rss,
   Server,
   Layers,
-  Shield,
   RotateCcw,
   CheckSquare,
   Square,
@@ -68,7 +67,6 @@ import { WooCommerceTab } from './settings/WooCommerceTab';
 import { RssFeedTab } from './settings/RssFeedTab';
 import { RedirectionsSettingsTab } from './settings/RedirectionsSettingsTab';
 import { SitemapSettingsTab } from './settings/SitemapSettingsTab';
-import { CaptchaSecurityTab } from './settings/CaptchaSecurityTab';
 import { AiVisibilityTab } from './settings/AiVisibilityTab';
 import { SeoAnalyzerTab } from './settings/SeoAnalyzerTab';
 import { LinkCounterTab } from './settings/LinkCounterTab';
@@ -109,7 +107,6 @@ const MODULE_ICONS: Record<string, React.ComponentType<{ className?: string }>> 
   analytics: BarChart2,
   webmaster: ShieldCheck,
   file_editor: Terminal,
-  security_captcha: Shield,
   rss_feed: Rss,
 };
 
@@ -361,7 +358,7 @@ export const WordPressRankMathSettings: React.FC<WordPressRankMathSettingsProps>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-lg font-bold text-white tracking-tight">GoPixel SEO Studio</h1>
               <span className="text-slate-600">·</span>
-              <span className="text-xs font-mono text-indigo-300">WordPress Plugin v4.0.8</span>
+              <span className="text-xs font-mono text-indigo-300">WordPress Plugin v4.0.10</span>
               <span className="text-slate-600">·</span>
               <span className="text-xs font-mono tabular-nums text-emerald-400">
                 {enabledRegistryModules.length}/{MODULE_REGISTRY.length} Modules Active
@@ -1348,9 +1345,6 @@ export const WordPressRankMathSettings: React.FC<WordPressRankMathSettingsProps>
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <h4 className="font-bold text-white text-sm">{authorBox.authorName}</h4>
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
-                        Verified Author
-                      </span>
                     </div>
                     <p className="text-[11px] text-indigo-300 font-medium">{authorBox.authorTitle}</p>
                     <p className="text-xs text-slate-400 leading-relaxed pt-1">{authorBox.bio}</p>
@@ -1753,7 +1747,6 @@ export const WordPressRankMathSettings: React.FC<WordPressRankMathSettingsProps>
       {activeSubTab === 'monitor-404' && <Monitor404Tab onShowToast={onShowToast} />}
 
       {/* TAB: ANTI-SPAM SECURITY & CAPTCHA */}
-      {activeSubTab === 'captcha' && <CaptchaSecurityTab onShowToast={onShowToast} />}
 
       {/* TAB: WEBMASTER TOOLS */}
       {activeSubTab === 'webmaster' && <WebmasterSettingsTab onShowToast={onShowToast} />}

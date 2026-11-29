@@ -15,6 +15,54 @@ if (!class_exists('GoPixel_Frontend')) {
             add_filter('pre_get_document_title', array(__CLASS__, 'filter_document_title'), 15);
             add_filter('wp_title', array(__CLASS__, 'filter_wp_title'), 15, 2);
             add_action('wp_head', array(__CLASS__, 'output_head_meta'), 1);
+            // GoPixel feeds its robots rules into core's single tag instead of printing
+            // a second one, so search/404/password rules and per-post settings merge.
+            add_filter('wp_robots', array(__CLASS__, 'filter_wp_robots'), 20);
+            // GoPixel prints the only canonical tag; core's rel_canonical would add a
+            // second, conflicting one on every single post.
+            remove_action('wp_head', 'rel_canonical');
+        }
+
+        /**
+         * Single source of truth for the canonical URL. Singular views use the custom
+         * canonical when set (including paged comments), home and archives link to
+         * their own paged URL, and search results / 404s get no canonical at all.
+         */
+        public static function get_canonical_url() {
+            global $post;
+
+            if (is_singular()) {
+                if (!$post) {
+                    return '';
+                }
+
+                $canonical = get_post_meta($post->ID, '_gopixel_canonical_url', true);
+                if (empty($canonical)) {
+                    $canonical = get_permalink($post->ID);
+                }
+                if (empty($canonical)) {
+                    return '';
+                }
+
+                $paged = (int) get_query_var('page');
+                if ($paged > 1) {
+                    $canonical = trailingslashit($canonical) . user_trailingslashit('page/' . $paged);
+                }
+
+                return $canonical;
+            }
+
+            $is_archive = is_category() || is_tag() || is_tax() || is_author() || is_date() || is_post_type_archive();
+
+            if (is_front_page() || is_home() || $is_archive) {
+                $paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'));
+                if ($paged > 1) {
+                    return get_pagenum_link($paged);
+                }
+                return is_front_page() ? home_url('/') : get_pagenum_link(1);
+            }
+
+            return '';
         }
 
         /**
@@ -64,23 +112,14 @@ if (!class_exists('GoPixel_Frontend')) {
                 }
             }
 
-            // 2. Canonical URL (single views only; archives are left to core)
-            $canonical = '';
-            if ($is_singular) {
-                $canonical = get_post_meta($post->ID, '_gopixel_canonical_url', true);
-                if (empty($canonical)) {
-                    $canonical = get_permalink($post->ID);
-                }
-                if (!empty($canonical)) {
-                    echo '<link rel="canonical" href="' . esc_url($canonical) . '">' . "\\n";
-                }
+            // 2. Canonical URL (exactly one per page, for singles, home and archives)
+            $canonical = self::get_canonical_url();
+            if (!empty($canonical)) {
+                echo '<link rel="canonical" href="' . esc_url($canonical) . '">' . "\\n";
             }
 
-            // 3. Robots Meta Tag (single tag per page, also fed by bbPress/BuddyPress)
-            $robots_parts = self::get_robots_parts($is_singular ? $post : null);
-            if (!empty($robots_parts)) {
-                echo '<meta name="robots" content="' . esc_attr(implode(', ', $robots_parts)) . '">' . "\\n";
-            }
+            // 3. Robots: GoPixel contributes to core's single robots tag on the
+            // 'wp_robots' filter, so no second tag is printed here.
 
             // 4. OpenGraph Tags (Facebook, LinkedIn, Pinterest)
             $site_name = get_bloginfo('name');
@@ -134,42 +173,70 @@ if (!class_exists('GoPixel_Frontend')) {
         }
 
         /**
-         * Builds the robots directive list for the current request.
+         * Merges GoPixel's robots rules into core's single robots tag.
          *
-         * Modules that need to force noindex (bbPress replies and profiles,
-         * BuddyPress activity) filter 'gopixel_seo_force_noindex' instead of
-         * printing a second robots tag.
+         * Internal search, 404s, empty archives and password-protected posts are
+         * noindexed here, per-post settings override the defaults, and modules that
+         * need to force noindex (bbPress replies and profiles, BuddyPress activity)
+         * use the 'gopixel_seo_force_noindex' filter instead of a second tag.
          */
-        public static function get_robots_parts($post = null) {
+        public static function filter_wp_robots($robots) {
+            $post = is_singular() ? get_post() : null;
+
             if (apply_filters('gopixel_seo_force_noindex', false, $post)) {
-                return array('noindex', 'follow');
+                unset($robots['index'], $robots['follow'], $robots['nofollow']);
+                $robots['noindex'] = true;
+                $robots['follow'] = true;
+                return $robots;
+            }
+
+            // Search results are never indexable; 404s must not be indexed either.
+            if (is_search() || is_404()) {
+                unset($robots['index'], $robots['follow'], $robots['nofollow']);
+                $robots['noindex'] = true;
+                $robots['follow'] = true;
+                return $robots;
             }
 
             if (!$post) {
-                return array();
+                // Thin taxonomy archives: noindex when the site owner opted in.
+                $options = get_option('gopixel_seo_options', array());
+                $noindex_empty = is_array($options) && !empty($options['noindex_empty_taxonomies']);
+                if ($noindex_empty && (is_category() || is_tag() || is_tax())) {
+                    $found = isset($GLOBALS['wp_query']->found_posts) ? (int) $GLOBALS['wp_query']->found_posts : 0;
+                    if (0 === $found) {
+                        unset($robots['index'], $robots['follow'], $robots['nofollow']);
+                        $robots['noindex'] = true;
+                        $robots['follow'] = true;
+                    }
+                }
+                return $robots;
             }
 
             $robots_index = get_post_meta($post->ID, '_gopixel_robots_index', true) ?: 'index';
             $robots_follow = get_post_meta($post->ID, '_gopixel_robots_follow', true) ?: 'follow';
-            $robots_parts = array($robots_index, $robots_follow);
+
+            unset($robots['index'], $robots['noindex'], $robots['follow'], $robots['nofollow']);
+            $robots[$robots_index === 'noindex' ? 'noindex' : 'index'] = true;
+            $robots[$robots_follow === 'nofollow' ? 'nofollow' : 'follow'] = true;
 
             if ($robots_index === 'index') {
-                $robots_parts[] = 'max-snippet:-1';
-                $robots_parts[] = 'max-image-preview:large';
-                $robots_parts[] = 'max-video-preview:-1';
+                $robots['max-snippet'] = '-1';
+                $robots['max-image-preview'] = 'large';
+                $robots['max-video-preview'] = '-1';
             }
 
             $noarchive = get_post_meta($post->ID, '_gopixel_robots_noarchive', true);
             if ($noarchive === '1' || $noarchive === 'true') {
-                $robots_parts[] = 'noarchive';
+                $robots['noarchive'] = true;
             }
 
             $nosnippet = get_post_meta($post->ID, '_gopixel_robots_nosnippet', true);
             if ($nosnippet === '1' || $nosnippet === 'true') {
-                $robots_parts[] = 'nosnippet';
+                $robots['nosnippet'] = true;
             }
 
-            return $robots_parts;
+            return $robots;
         }
 
         /**

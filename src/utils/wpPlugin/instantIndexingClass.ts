@@ -61,16 +61,36 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
                 return false;
             }
 
-                        $key = self::get_api_key();
+            // IndexNow rejects the whole batch when any URL belongs to another host
+            // (or uses a non-HTTP scheme), so validate before sending.
+            $host  = strtolower((string) parse_url(home_url(), PHP_URL_HOST));
+            $valid = array();
+            foreach ((array) $urls as $url) {
+                $url = esc_url_raw(trim((string) $url));
+                if ('' === $url) {
+                    continue;
+                }
+                $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+                $url_host = strtolower((string) parse_url($url, PHP_URL_HOST));
+                if (!in_array($scheme, array('http', 'https'), true) || $url_host !== $host) {
+                    continue;
+                }
+                $valid[] = $url;
+            }
 
-            $host = parse_url(home_url(), PHP_URL_HOST);
+            $valid = array_values(array_unique($valid));
+            if (empty($valid)) {
+                return false;
+            }
+
+            $key = self::get_api_key();
             $key_location = home_url('/' . $key . '.txt');
 
             $payload = array(
                 'host'        => $host,
                 'key'         => $key,
                 'keyLocation' => $key_location,
-                'urlList'     => array_values($urls),
+                'urlList'     => $valid,
             );
 
             $endpoint = 'https://api.indexnow.org/indexnow';
@@ -99,7 +119,7 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
             }
 
             array_unshift($logs, array(
-                'urls'      => array_values($urls),
+                'urls'      => $valid,
                 'time'      => current_time('mysql'),
                 'status'    => $status,
                 'http_code' => $code,

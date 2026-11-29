@@ -33,6 +33,7 @@ export const GUTENBERG_JS = `/**
         const [checks, setChecks] = useState([]);
         const [isAiLoading, setIsAiLoading] = useState(false);
         const [aiKeywords, setAiKeywords] = useState([]);
+        const [aiError, setAiError] = useState('');
 
         // Sync helper to update post meta
         const updateMeta = (key, val) => {
@@ -111,6 +112,7 @@ export const GUTENBERG_JS = `/**
 
         const handleAiKeywordResearch = () => {
             setIsAiLoading(true);
+            setAiError('');
             const settings = window.gopixelSeoSettings || {};
             fetch((settings.restUrl || '/wp-json/gopixel/v1/') + 'ai/keywords', {
                 method: 'POST',
@@ -118,21 +120,23 @@ export const GUTENBERG_JS = `/**
                     'Content-Type': 'application/json',
                     'X-WP-Nonce': settings.nonce || ''
                 },
-                body: JSON.stringify({ keyword: focusKeyword || postTitle || 'SEO' })
+                body: JSON.stringify({ keyword: focusKeyword })
             })
-            .then(res => res.json())
-            .then(data => {
+            .then(res => res.json().then(body => ({ ok: res.ok, body })))
+            .then(result => {
                 setIsAiLoading(false);
-                if (data && data.keywords) {
-                    setAiKeywords(data.keywords);
+                const body = result.body || {};
+                if (!result.ok || !Array.isArray(body.keywords) || body.keywords.length === 0) {
+                    setAiKeywords([]);
+                    setAiError(body.message || 'AI keyword research is unavailable right now.');
+                    return;
                 }
+                setAiKeywords(body.keywords);
             })
             .catch(() => {
                 setIsAiLoading(false);
-                setAiKeywords([
-                    { keyword: (focusKeyword || 'SEO') + ' tips 2026', intent: 'Informational', volume: '18.4K', difficulty: 'Low' },
-                    { keyword: 'best ' + (focusKeyword || 'SEO') + ' tools', intent: 'Commercial', volume: '11.2K', difficulty: 'Medium' }
-                ]);
+                setAiKeywords([]);
+                setAiError('Could not reach the AI service. Check your connection and try again.');
             });
         };
 
@@ -328,6 +332,7 @@ export const GUTENBERG_JS = `/**
                         isBusy: isAiLoading,
                         onClick: handleAiKeywordResearch
                     }, 'Research Keywords with AI'),
+                    aiError && el('p', { className: 'gopixel-ai-error' }, aiError),
                     aiKeywords.length > 0 && el(
                         'div',
                         { className: 'gopixel-ai-results' },
@@ -336,7 +341,7 @@ export const GUTENBERG_JS = `/**
                                 'div',
                                 { key: idx, className: 'gopixel-ai-kw-card', onClick: () => { setFocusKeyword(k.keyword); updateMeta('gopixel_focus_keyword', k.keyword); } },
                                 el('strong', null, k.keyword),
-                                el('span', { className: 'gopixel-kw-vol' }, k.volume + ' • ' + k.difficulty)
+                                el('span', { className: 'gopixel-kw-vol' }, [k.intent, k.rationale].filter(Boolean).join(' • '))
                             )
                         )
                     )
@@ -353,6 +358,12 @@ export const GUTENBERG_JS = `/**
 `;
 
 export const GUTENBERG_CSS = `/* GoPixel SEO Studio Gutenberg Sidebar Styles */
+.gopixel-seo-gutenberg-panel .gopixel-ai-error {
+    color: #b32d2e;
+    font-size: 12px;
+    margin: 8px 0 0;
+}
+
 .gopixel-seo-gutenberg-panel {
     padding: 12px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;

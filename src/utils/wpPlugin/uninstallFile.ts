@@ -33,8 +33,8 @@ $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %
 $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->termmeta} WHERE meta_key LIKE %s", $gopixel_meta_like));
 $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $gopixel_meta_like));
 
-// Legacy option left by the bundled Rank Math data importer.
-delete_option('rank_math_pro_ai_options');
+// Options in another plugin's namespace (rank_math_*) are never deleted, even
+// when a legacy GoPixel build wrote them.
 
 wp_cache_flush();
 `;

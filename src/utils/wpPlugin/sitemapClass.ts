@@ -19,7 +19,21 @@ if (!class_exists('GoPixel_Sitemap')) {
 
         public static function add_rewrite_rules() {
             add_rewrite_rule('^sitemap_index\\.xml$', 'index.php?gopixel_sitemap=index', 'top');
-            add_rewrite_rule('^([a-z0-9_-]+)-sitemap\\.xml$', 'index.php?gopixel_sitemap=$matches[1]', 'top');
+            // Only the sitemaps this module generates. A catch-all here would shadow the
+            // video, image, news and web story sitemaps and serve the post sitemap instead.
+            add_rewrite_rule('^(post|page|product|category)-sitemap\\.xml$', 'index.php?gopixel_sitemap=$matches[1]', 'top');
+        }
+
+        /**
+         * Post types that get their own sitemap. WooCommerce products are public
+         * posts but were missing from every map, so they get one when Woo is active.
+         */
+        private static function get_sitemap_post_types() {
+            $types = array('post', 'page');
+            if (post_type_exists('product')) {
+                $types[] = 'product';
+            }
+            return $types;
         }
 
         public static function register_query_vars($vars) {
@@ -34,6 +48,11 @@ if (!class_exists('GoPixel_Sitemap')) {
             }
 
             if (empty($sitemap)) {
+                return;
+            }
+
+            if (!in_array($sitemap, array_merge(array('index', 'category'), self::get_sitemap_post_types()), true)) {
+                // Not ours: let the module that owns this URL render it.
                 return;
             }
 
@@ -52,7 +71,7 @@ if (!class_exists('GoPixel_Sitemap')) {
             echo '<?xml version="1.0" encoding="UTF-8"?>' . "\\n";
             echo '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\\n";
 
-            $types = array('post', 'page', 'category');
+            $types = array_merge(self::get_sitemap_post_types(), array('category'));
             foreach ($types as $type) {
                 echo '  <sitemap>' . "\\n";
                 echo '    <loc>' . esc_url(home_url('/' . $type . '-sitemap.xml')) . '</loc>' . "\\n";
@@ -64,6 +83,10 @@ if (!class_exists('GoPixel_Sitemap')) {
         }
 
         private static function render_sub_sitemap($type) {
+            if (!in_array($type, array_merge(array('category'), self::get_sitemap_post_types()), true)) {
+                return;
+            }
+
             echo '<?xml version="1.0" encoding="UTF-8"?>' . "\\n";
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\\n";
 
@@ -77,7 +100,7 @@ if (!class_exists('GoPixel_Sitemap')) {
                     echo '  </url>' . "\\n";
                 }
             } else {
-                $post_type = ($type === 'page') ? 'page' : 'post';
+                $post_type = $type;
                 $query = new WP_Query(array(
                     'post_type' => $post_type,
                     'post_status' => 'publish',
@@ -96,6 +119,17 @@ if (!class_exists('GoPixel_Sitemap')) {
                         continue;
                     }
 
+                    // Out-of-stock products are noindexed by the WooCommerce module.
+                    if ('product' === $type && function_exists('wc_get_product')) {
+                        $woo_opts = get_option('gopixel_woocommerce_options', array());
+                        if (is_array($woo_opts) && !empty($woo_opts['noindex_out_of_stock'])) {
+                            $product = wc_get_product($post_id);
+                            if ($product && !$product->is_in_stock()) {
+                                continue;
+                            }
+                        }
+                    }
+
                     $loc = get_permalink($post_id);
                     $lastmod = get_the_modified_date('Y-m-d\\TH:i:s+00:00', $post_id);
 
@@ -103,7 +137,7 @@ if (!class_exists('GoPixel_Sitemap')) {
                     echo '    <loc>' . esc_url($loc) . '</loc>' . "\\n";
                     echo '    <lastmod>' . esc_html($lastmod) . '</lastmod>' . "\\n";
                     echo '    <changefreq>' . ($post_type === 'page' ? 'monthly' : 'weekly') . '</changefreq>' . "\\n";
-                    echo '    <priority>' . ($post_type === 'page' ? '0.8' : '0.7') . '</priority>' . "\\n";
+                    echo '    <priority>' . ($post_type === 'page' || $post_type === 'product' ? '0.8' : '0.7') . '</priority>' . "\\n";
                     echo '  </url>' . "\\n";
                 }
                 wp_reset_postdata();

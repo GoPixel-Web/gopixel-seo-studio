@@ -59,12 +59,44 @@ if (!class_exists('GoPixel_Local_Seo')) {
         }
 
         /**
+         * Whether the current request is a page that actually represents the business:
+         * the front page, or a singular view embedding one of the Local SEO shortcodes.
+         */
+        private static function is_local_business_view() {
+            if (is_front_page()) {
+                return true;
+            }
+
+            if (!is_singular()) {
+                return false;
+            }
+
+            $post = get_queried_object();
+            if (!$post || empty($post->post_content)) {
+                return false;
+            }
+
+            return has_shortcode($post->post_content, 'gopixel_local_seo')
+                || has_shortcode($post->post_content, 'gopixel_local_business');
+        }
+
+        /**
          * Output LocalBusiness Schema JSON-LD in wp_head
          */
         public function output_local_business_schema() {
-            // Only output on front page, about, or contact pages, or if global output enabled
+            // LocalBusiness describes one business, not every URL on the site: only the
+            // front page or a page that embeds the shortcode qualifies, and only when a
+            // real postal address exists. Name/url-only markup is not valid LocalBusiness.
+            if (!self::is_local_business_view()) {
+                return;
+            }
+
             $options = self::get_options();
             if (empty($options['business_name'])) {
+                return;
+            }
+
+            if (empty($options['street_address']) && empty($options['locality'])) {
                 return;
             }
 

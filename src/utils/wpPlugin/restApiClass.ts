@@ -53,6 +53,86 @@ if (!class_exists('GoPixel_Rest_Api')) {
             ));
         }
 
+        /**
+         * Returns the saved Gemini API key, or an empty string.
+         */
+        private static function get_ai_api_key() {
+            $options = get_option('gopixel_seo_options', array());
+            if (is_array($options) && !empty($options['gemini_api_key'])) {
+                return trim((string) $options['gemini_api_key']);
+            }
+            return '';
+        }
+
+        /**
+         * Sends a prompt to Gemini and returns the decoded JSON reply.
+         * Returns WP_Error when no key is saved, the request fails, or the model
+         * does not answer with JSON. Callers never fall back to invented data.
+         */
+        private static function generate_json($prompt) {
+            $api_key = self::get_ai_api_key();
+            if ('' === $api_key) {
+                return new WP_Error(
+                    'gopixel_ai_no_key',
+                    'No Gemini API key is saved. Add one in GoPixel SEO > Settings before using AI tools.',
+                    array('status' => 400)
+                );
+            }
+
+            $response = wp_remote_post(
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+                array(
+                    'headers' => array(
+                        'Content-Type'   => 'application/json',
+                        'x-goog-api-key' => $api_key,
+                    ),
+                    'body' => wp_json_encode(array(
+                        'contents' => array(array('parts' => array(array('text' => $prompt)))),
+                        'generationConfig' => array(
+                            'responseMimeType' => 'application/json',
+                            'temperature'      => 0.7,
+                            'maxOutputTokens'  => 2048,
+                        ),
+                    )),
+                    'timeout' => 20,
+                )
+            );
+
+            if (is_wp_error($response)) {
+                return new WP_Error('gopixel_ai_request_failed', $response->get_error_message(), array('status' => 502));
+            }
+
+            $code = (int) wp_remote_retrieve_response_code($response);
+            if ($code < 200 || $code >= 300) {
+                return new WP_Error('gopixel_ai_upstream_error', sprintf('Gemini returned HTTP %d.', $code), array('status' => 502));
+            }
+
+            $body = json_decode(wp_remote_retrieve_body($response), true);
+            $text = isset($body['candidates'][0]['content']['parts'][0]['text']) ? (string) $body['candidates'][0]['content']['parts'][0]['text'] : '';
+            $text = trim($text);
+
+            // Some models wrap JSON in a markdown fence; strip it before decoding.
+            $fence = str_repeat(chr(96), 3);
+            if (0 === strpos($text, $fence)) {
+                $text = substr($text, 3);
+                $newline = strpos($text, "\n");
+                if (false !== $newline) {
+                    $text = substr($text, $newline + 1);
+                }
+            }
+            $text = trim($text);
+            if (substr($text, -3) === $fence) {
+                $text = trim(substr($text, 0, -3));
+            }
+
+            $decoded = json_decode($text, true);
+            if (!is_array($decoded)) {
+                return new WP_Error('gopixel_ai_invalid_response', 'Gemini did not return valid JSON.', array('status' => 502));
+            }
+
+            return $decoded;
+        }
+
         public static function handle_analyze($request) {
             $params = $request->get_json_params();
             $content = !empty($params['content']) ? $params['content'] : '';
@@ -71,56 +151,82 @@ if (!class_exists('GoPixel_Rest_Api')) {
 
         public static function handle_ai_keywords($request) {
             $params = $request->get_json_params();
-            $keyword = !empty($params['keyword']) ? sanitize_text_field($params['keyword']) : 'WordPress SEO';
+            $keyword = !empty($params['keyword']) ? sanitize_text_field($params['keyword']) : '';
 
-            $options = get_option('gopixel_seo_options', array());
-            $api_key = is_array($options) && !empty($options['gemini_api_key']) ? $options['gemini_api_key'] : '';
-
-            if (!empty($api_key)) {
-                $prompt = "Generate 4 high-value SEO keyword ideas related to '" . $keyword . "' with search intent and difficulty.";
-                $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-
-                $response = wp_remote_post($url, array(
-                    'headers' => array(
-                        'Content-Type'   => 'application/json',
-                        'x-goog-api-key' => $api_key,
-                    ),
-                    'body' => json_encode(array('contents' => array(array('parts' => array(array('text' => $prompt)))))),
-                    'timeout' => 15
-                ));
-
-                if (!is_wp_error($response)) {
-                    $body = wp_remote_retrieve_body($response);
-                    $data = json_decode($body, true);
-                    // Successfully handled
-                }
+            if ('' === $keyword) {
+                return new WP_Error('gopixel_missing_keyword', 'A focus keyword is required.', array('status' => 400));
             }
 
-            // Intelligent recommendations fallback
-            return rest_ensure_response(array(
-                'keywords' => array(
-                    array('keyword' => $keyword . ' guide', 'intent' => 'Informational', 'volume' => '14.2K', 'difficulty' => 'Medium (38)'),
-                    array('keyword' => 'best ' . $keyword . ' strategies', 'intent' => 'Commercial', 'volume' => '9.8K', 'difficulty' => 'High (62)'),
-                    array('keyword' => 'how to optimize ' . $keyword, 'intent' => 'Informational', 'volume' => '6.1K', 'difficulty' => 'Low (22)'),
-                    array('keyword' => $keyword . ' checklist 2026', 'intent' => 'Informational', 'volume' => '4.7K', 'difficulty' => 'Low (18)'),
-                )
-            ));
+            $prompt = 'Act as an SEO strategist. Suggest 5 keyword ideas related to "' . $keyword . '". '
+                . 'Return JSON only, shaped exactly like '
+                . '{"keywords":[{"keyword":"...","intent":"Informational|Commercial|Transactional|Navigational","rationale":"max 12 words"}]}. '
+                . 'Do not invent search volumes, difficulty scores or other metrics.';
+
+            $ai = self::generate_json($prompt);
+            if (is_wp_error($ai)) {
+                return $ai;
+            }
+
+            $keywords = array();
+            $rows = isset($ai['keywords']) && is_array($ai['keywords']) ? $ai['keywords'] : array();
+
+            foreach ($rows as $row) {
+                if (!is_array($row) || empty($row['keyword'])) {
+                    continue;
+                }
+                $keywords[] = array(
+                    'keyword'   => wp_html_excerpt(sanitize_text_field((string) $row['keyword']), 90, ''),
+                    'intent'    => isset($row['intent']) ? sanitize_text_field((string) $row['intent']) : '',
+                    'rationale' => isset($row['rationale']) ? wp_html_excerpt(sanitize_text_field((string) $row['rationale']), 120, '') : '',
+                );
+            }
+
+            if (empty($keywords)) {
+                return new WP_Error('gopixel_ai_empty_keywords', 'Gemini returned no usable keyword ideas. Try a different keyword.', array('status' => 502));
+            }
+
+            return rest_ensure_response(array('keywords' => array_slice($keywords, 0, 5)));
         }
 
         public static function handle_ai_meta($request) {
             $params = $request->get_json_params();
-            $keyword = !empty($params['keyword']) ? sanitize_text_field($params['keyword']) : 'WordPress SEO';
+            $keyword = !empty($params['keyword']) ? sanitize_text_field($params['keyword']) : '';
+
+            if ('' === $keyword) {
+                return new WP_Error('gopixel_missing_keyword', 'A focus keyword is required.', array('status' => 400));
+            }
+
+            $prompt = 'Act as an SEO copywriter. Focus keyword: "' . $keyword . '". '
+                . 'Return JSON only, shaped exactly like {"titles":["..."],"descriptions":["..."]}. '
+                . 'Write exactly 3 titles of at most 60 characters and 2 meta descriptions of 140 to 155 characters. '
+                . 'No commentary and no markdown.';
+
+            $ai = self::generate_json($prompt);
+            if (is_wp_error($ai)) {
+                return $ai;
+            }
+
+            $titles = array();
+            foreach ((array) (isset($ai['titles']) ? $ai['titles'] : array()) as $title) {
+                if (is_string($title) && '' !== trim($title)) {
+                    $titles[] = wp_html_excerpt(sanitize_text_field($title), 70, '');
+                }
+            }
+
+            $descriptions = array();
+            foreach ((array) (isset($ai['descriptions']) ? $ai['descriptions'] : array()) as $description) {
+                if (is_string($description) && '' !== trim($description)) {
+                    $descriptions[] = wp_html_excerpt(sanitize_text_field($description), 170, '');
+                }
+            }
+
+            if (empty($titles) && empty($descriptions)) {
+                return new WP_Error('gopixel_ai_empty_meta', 'Gemini returned no usable titles or descriptions.', array('status' => 502));
+            }
 
             return rest_ensure_response(array(
-                'titles' => array(
-                    $keyword . ': 7 Proven Strategies to Rank #1 (2026 Guide)',
-                    'How to Master ' . $keyword . ' in 5 Actionable Steps',
-                    'The Ultimate ' . $keyword . ' Blueprint for Maximum Traffic',
-                ),
-                'descriptions' => array(
-                    'Discover how to master ' . $keyword . ' with step-by-step strategies, proven ranking tactics, and schema optimizations. Boost your Google rankings today!',
-                    'Looking for the best guide on ' . $keyword . '? Learn actionable tips, avoid costly SEO mistakes, and achieve top Google rankings fast.',
-                )
+                'titles'       => array_slice($titles, 0, 3),
+                'descriptions' => array_slice($descriptions, 0, 2),
             ));
         }
 

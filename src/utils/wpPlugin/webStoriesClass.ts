@@ -130,6 +130,10 @@ if (!class_exists('GoPixel_Web_Stories')) {
                 'posts_per_page' => max(10, intval($opts['max_stories'])),
             ));
 
+            status_header(200);
+            if (isset($GLOBALS['wp_query'])) {
+                $GLOBALS['wp_query']->is_404 = false;
+            }
             header('Content-Type: text/xml; charset=utf-8');
             header('X-Robots-Tag: noindex, follow');
 

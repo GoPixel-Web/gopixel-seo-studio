@@ -30,6 +30,8 @@ if (!class_exists('GoPixel_ACF')) {
         public function __construct() {
             add_filter('gopixel_seo_analyze_content', array($this, 'append_acf_content'), 10, 2);
             add_filter('gopixel_sitemap_post_images', array($this, 'collect_acf_images'), 10, 2);
+            // Without this registration %acf(field)% is never resolved in titles/descriptions.
+            add_filter('gopixel_seo_meta_variables', array($this, 'replace_acf_variables'), 10, 2);
 
             $opts = self::get_options();
             if (!empty($opts['expose_rest_meta'])) {
