@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="gopixel-seo-studio.zip"><img src="https://img.shields.io/badge/version-4.0.8-4f46e5?style=for-the-badge" alt="Version 4.0.8" /></a>
+  <a href="https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.0.11"><img src="https://img.shields.io/badge/version-4.0.11-4f46e5?style=for-the-badge" alt="Version 4.0.11" /></a>
   <a href="#beta-limitations"><img src="https://img.shields.io/badge/status-public%20beta-f59e0b?style=for-the-badge" alt="Public beta" /></a>
   <a href="https://wordpress.org/"><img src="https://img.shields.io/badge/WordPress-6.0%2B-21759b?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress 6.0+" /></a>
   <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-7.4%2B-777bb4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 7.4+" /></a>
@@ -18,7 +18,9 @@
 </p>
 
 <p align="center">
-  <a href="gopixel-seo-studio.zip"><img src="https://img.shields.io/badge/Download-GoPixel_SEO_Studio_4.0.8-4f46e5?style=for-the-badge&logo=wordpress&logoColor=white" alt="Download GoPixel SEO Studio 4.0.8" /></a>
+  <a href="gopixel-seo-studio.zip"><img src="https://img.shields.io/badge/Download-GoPixel_SEO_Studio_4.0.11-4f46e5?style=for-the-badge&logo=wordpress&logoColor=white" alt="Download GoPixel SEO Studio 4.0.11" /></a>
+  &nbsp;
+  <a href="https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.0.11"><img src="https://img.shields.io/badge/Latest_release-v4.0.11_%28Beta%29-6d28d9?style=for-the-badge" alt="Latest release v4.0.11 (Beta)" /></a>
   &nbsp;
   <a href="GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf"><img src="https://img.shields.io/badge/Read-Launch_Guide-0f172a?style=for-the-badge" alt="Read the launch guide" /></a>
   &nbsp;
@@ -30,7 +32,7 @@
 >
 > TasteWP spins up a disposable WordPress install in your browser. Upload `gopixel-seo-studio.zip`, switch the modules on and test them on a scratch site — no hosting, no database and no risk to a real WordPress install.
 
-> **Public beta — not for production.** GoPixel SEO Studio 4.0.8 is an early public beta. Test it on a staging copy of your site, keep a verified backup you can restore, and review every change before enabling it on a live site. Beta software can contain defects that affect indexing, redirects or stored data; there is no rollback guarantee.
+> **Public beta — not for production.** GoPixel SEO Studio 4.0.11 is an early public beta. Test it on a staging copy of your site, keep a verified backup you can restore, and review every change before enabling it on a live site. Beta software can contain defects that affect indexing, redirects or stored data; there is no rollback guarantee.
 
 ---
 
@@ -46,14 +48,14 @@ The 4.0.8 beta ships **25 dashboard modules**, **35 Schema.org JSON-LD types**, 
 
 | | |
 | --- | --- |
-| **Version** | 4.0.8 — public beta |
+| **Version** | 4.0.11 — public beta |
 | **Dashboard modules** | 25 (plus the always-available robots.txt manager) |
 | **Schema types** | 35 JSON-LD types |
 | **Audits** | 14 site-wide checks · 15 per-post checks |
 | **WordPress** | 6.0 or newer — tested through 6.7 |
 | **PHP** | 7.4 or newer |
 | **License** | GPL-2.0-or-later |
-| **Package** | [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip) |
+| **Package** | [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip) · [v4.0.11 pre-release](https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.0.11) |
 | **Launch guide** | [`GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf`](GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf) |
 | **Free demo site** | [Try it out on your free dummy site](https://tastewp.com/r/0Ju0wOa5) |
 
