@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 28 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 35+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.0.10
+ * Version:           4.0.11
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.0.10');
+    define('GOPIXEL_SEO_VERSION', '4.0.11');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);

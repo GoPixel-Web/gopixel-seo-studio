@@ -333,6 +333,17 @@ export const WordPressAdminShell: React.FC<WordPressAdminShellProps> = ({
                 {!sidebarCollapsed && <span className="truncate">Download Plugin (.zip)</span>}
               </div>
 
+              <a
+                href="https://tastewp.com/r/0Ju0wOa5"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Try it out on your free dummy site (TasteWP)"
+                className="flex items-center gap-3 px-3.5 py-2 hover:bg-[#2c3338] text-amber-300 hover:text-amber-200 cursor-pointer font-semibold whitespace-nowrap"
+              >
+                <ExternalLink className="w-4 h-4 shrink-0 text-amber-300" />
+                {!sidebarCollapsed && <span className="truncate">Try Free Dummy Site</span>}
+              </a>
+
               <div
                 onClick={onOpenReport}
                 className="flex items-center gap-3 px-3.5 py-2 hover:bg-[#2c3338] hover:text-slate-100 cursor-pointer whitespace-nowrap"

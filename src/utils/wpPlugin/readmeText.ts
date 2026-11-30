@@ -4,7 +4,7 @@ Tags: seo, ai visibility, llms.txt, schema, sitemap, news sitemap, video sitemap
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 4.0.10
+Stable tag: 4.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: GoPixel (Developer: Kiran Mishra)
@@ -15,6 +15,10 @@ Enterprise modular WordPress SEO suite by GoPixel. Features toggleable module ca
 == Description ==
 
 GoPixel SEO Studio 4.0 is engineered by GoPixel (Developer: Kiran Mishra) with a zero-bloat modular architecture. Toggle any module card on or off from the GoPixel SEO Dashboard to dynamically load only the hooks and WordPress Admin submenus you need.
+
+**Try it out on your free dummy site:** [Click here => https://tastewp.com](https://tastewp.com/r/0Ju0wOa5)
+
+TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP, activate the plugin and test every module on a scratch site before it goes anywhere near a real WordPress installation.
 
 === 18 Enterprise Modules & Integrations ===
 * **AI Visibility (GEO)**: Built-in AI citation readiness audit plus GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended robots.txt access controls.
@@ -46,13 +50,17 @@ GoPixel SEO Studio 4.0 is engineered by GoPixel (Developer: Kiran Mishra) with a
 
 == Installation ==
 
-1. Download \`gopixel-seo-studio.zip\`.
-2. In your WordPress Admin Dashboard, navigate to **Plugins > Add New > Upload Plugin**.
-3. Upload \`gopixel-seo-studio.zip\` and click **Install Now**, then **Activate Plugin**.
-4. Open **GoPixel SEO Studio** in the WordPress sidebar to toggle your desired modules on or off.
-5. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
+1. Want to try before installing? Launch a free dummy site at https://tastewp.com/r/0Ju0wOa5 and upload the ZIP there.
+2. Download \`gopixel-seo-studio.zip\`.
+3. In your WordPress Admin Dashboard, navigate to **Plugins > Add New > Upload Plugin**.
+4. Upload \`gopixel-seo-studio.zip\` and click **Install Now**, then **Activate Plugin**.
+5. Open **GoPixel SEO Studio** in the WordPress sidebar to toggle your desired modules on or off.
+6. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
 
 == Changelog ==
+
+= 4.0.11 =
+* Added: a "try it out on your free dummy site" link (TasteWP) in the plugin description, the installation steps and the dashboard header, so the plugin can be tested on a disposable WordPress install before it goes near a real site.
 
 = 4.0.10 =
 * Fixed: WooCommerce product pages no longer carry an extra Article entity next to WooCommerce's Product schema; the WebSite, Organization and Breadcrumb entities are kept.
