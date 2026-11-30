@@ -4,13 +4,13 @@ Tags: seo, ai visibility, llms.txt, schema, sitemap, news sitemap, video sitemap
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 4.0.11
+Stable tag: 4.0.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: GoPixel (Developer: Kiran Mishra)
 Author URI: https://gopixel.in
 
-Enterprise modular WordPress SEO suite by GoPixel. Features toggleable module cards with dynamic WP Admin submenus, AI Visibility & GEO Audits, 14-point Site-Wide SEO Analyzer, 35 Schema.org JSON-LD types, News/Video/Web Stories Sitemaps, Podcast RSS, Link Counter, LLMs.txt, 404 Monitor, Redirections, Instant Indexing, Image SEO, WooCommerce, ACF, AMP, bbPress, and BuddyPress support.
+Enterprise modular WordPress SEO suite by GoPixel. Features toggleable module cards with dynamic WP Admin submenus, AI Visibility & GEO Audits, 14-point Site-Wide SEO Analyzer, 48 Schema.org JSON-LD types plus custom JSON-LD, News/Video/Web Stories Sitemaps, Podcast RSS, Link Counter, LLMs.txt, 404 Monitor, Redirections, Instant Indexing, Image SEO, WooCommerce, ACF, AMP, bbPress, and BuddyPress support.
 
 == Description ==
 
@@ -25,7 +25,7 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 * **Site-Wide SEO Analyzer**: 14-point technical, basic SEO, performance, security, and AI readiness scanner inside WordPress Admin.
 * **404 Monitor**: Throttled 404 logging with referers, hit counts, and 1-click 301 redirect creation.
 * **Redirections Manager**: 301, 302, 307, 410, and 451 redirects with exact URL matching plus automatic slug-change redirects.
-* **Complete Schema (Structured Data)**: 35 Schema.org JSON-LD types including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement.
+* **Complete Schema (Structured Data)**: 48 Schema.org JSON-LD types (plus a Custom raw JSON-LD option) including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement.
 * **LLMs Txt**: Serves clean Markdown \`/llms.txt\` and \`/llms-full.txt\` indexes for AI models.
 * **Link Counter**: Tracks internal outbound, external outbound, and incoming internal links per post with orphan page filtering and a WP Posts admin column.
 * **Image SEO**: Automated missing ALT & Title attribute injection with dynamic variables (\`%title%\`, \`%filename%\`, \`%sitename%\`, \`%focuskw%\`), casing transforms, and native \`loading="lazy"\`.
@@ -58,6 +58,13 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 6. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
 
 == Changelog ==
+
+= 4.0.12 =
+* Added: 13 more Schema.org types (Report, ScholarlyArticle, ProductGroup, ItemList, Store, Hotel, ImageObject, CreativeWorkSeries, EducationalOrganization, Festival, SportsEvent, MusicEvent, TouristAttraction), for 48 types in total.
+* Added: a Custom schema type that outputs the raw JSON-LD entered for the post, so any Schema.org type can be used. Invalid JSON falls back to Article and is discarded on save.
+* Added: a GoPixel SEO panel in the Elementor page settings with title, description, focus keyword, canonical, robots, schema type and custom JSON, saved to the same meta keys as the SEO dashboard.
+* Added: a floating GoPixel SEO panel for the Divi, SeedProd, Beaver Builder and Bricks Builder editors with the same fields, AJAX saving and a refreshed score.
+* Added: the Gutenberg sidebar and the classic metabox now list every supported schema type and show a custom JSON-LD box when Custom is selected.
 
 = 4.0.11 =
 * Added: a "try it out on your free dummy site" link (TasteWP) in the plugin description, the installation steps and the dashboard header, so the plugin can be tested on a disposable WordPress install before it goes near a real site.

@@ -27,6 +27,7 @@ export const GUTENBERG_JS = `/**
         const [robotsIndex, setRobotsIndex] = useState(meta._gopixel_robots_index || 'index');
         const [robotsFollow, setRobotsFollow] = useState(meta._gopixel_robots_follow || 'follow');
         const [schemaType, setSchemaType] = useState(meta._gopixel_schema_type || 'Article');
+        const [schemaData, setSchemaData] = useState(meta._gopixel_schema_data || '');
         const [socialTitle, setSocialTitle] = useState(meta._gopixel_social_title || '');
         const [socialDesc, setSocialDesc] = useState(meta._gopixel_social_description || '');
         const [score, setScore] = useState(meta._gopixel_seo_score || 0);
@@ -285,19 +286,29 @@ export const GUTENBERG_JS = `/**
                     el(SelectControl, {
                         label: 'Schema Type',
                         value: schemaType,
-                        options: [
-                            { label: 'Article (Blog Post)', value: 'Article' },
-                            { label: 'NewsArticle', value: 'NewsArticle' },
-                            { label: 'Product (WooCommerce)', value: 'Product' },
-                            { label: 'FAQPage', value: 'FAQ' },
-                            { label: 'HowTo Guide', value: 'HowTo' }
-                        ],
+                        options: (function () {
+                            var available = (window.gopixelSeoSettings && window.gopixelSeoSettings.schemaTypes) ? window.gopixelSeoSettings.schemaTypes : ['Article', 'BlogPosting', 'NewsArticle', 'Product', 'FAQPage', 'HowTo'];
+                            return available.map(function (type) {
+                                return { label: type === 'Custom' ? 'Custom (raw JSON-LD)' : type, value: type };
+                            });
+                        })(),
                         onChange: (val) => {
                             setSchemaType(val);
                             updateMeta('gopixel_schema_type', val);
                         }
                     }),
-                    el('p', { className: 'description' }, 'Generates valid Schema.org JSON-LD code into wp_head automatically.')
+                    el('p', { className: 'description' }, 'Generates valid Schema.org JSON-LD code into wp_head automatically.'),
+                    schemaType === 'Custom' && el(TextareaControl, {
+                        label: 'Custom Schema JSON-LD',
+                        value: schemaData,
+                        rows: 8,
+                        placeholder: '{ "@context": "https://schema.org", "@type": "Thing" }',
+                        help: 'Used only with the Custom schema type. Must be a JSON object; invalid JSON is discarded on save.',
+                        onChange: (val) => {
+                            setSchemaData(val);
+                            updateMeta('gopixel_schema_data', val);
+                        }
+                    })
                 ),
                 // SOCIAL TAB
                 activeTab === 'social' && el(

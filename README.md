@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>A modular WordPress SEO suite for the AI-search era.</strong><br />
-  25 modules · 35 schema types · 14-point site audit · 15-point content score
+  25 modules · 48 schema types · 14-point site audit · 15-point content score
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 
 GoPixel SEO Studio is a self-hosted WordPress SEO plugin that puts technical SEO, content optimization, structured data and AI-search visibility in one modular control panel. Every dashboard module can be switched off, so a site only loads the features it actually uses.
 
-The 4.0.8 beta ships **25 dashboard modules**, **35 Schema.org JSON-LD types**, a **14-check site-wide audit**, and a **15-check per-post content analysis**. It is built for publishers, agencies and site owners who want a focused alternative to bloated all-in-one SEO suites — without handing their content to a hosted SEO platform.
+The 4.0.8 beta ships **25 dashboard modules**, **48 Schema.org JSON-LD types**, a **14-check site-wide audit**, and a **15-check per-post content analysis**. It is built for publishers, agencies and site owners who want a focused alternative to bloated all-in-one SEO suites — without handing their content to a hosted SEO platform.
 
 **Built by [GoPixel](https://gopixel.in). Lead developer: Kiran Mishra.**
 
@@ -50,7 +50,7 @@ The 4.0.8 beta ships **25 dashboard modules**, **35 Schema.org JSON-LD types**, 
 | --- | --- |
 | **Version** | 4.0.11 — public beta |
 | **Dashboard modules** | 25 (plus the always-available robots.txt manager) |
-| **Schema types** | 35 JSON-LD types |
+| **Schema types** | 48 JSON-LD types plus custom raw JSON-LD |
 | **Audits** | 14 site-wide checks · 15 per-post checks |
 | **WordPress** | 6.0 or newer — tested through 6.7 |
 | **PHP** | 7.4 or newer |
@@ -143,7 +143,7 @@ A deterministic six-check GEO audit, controls for five major AI crawlers, `llms.
 
 ### 🧩 Structured data
 
-35 Schema.org JSON-LD types with a connected `WebSite` / `Organization` / `BreadcrumbList` graph, plus dedicated Product, LocalBusiness, Podcast, FAQ, HowTo and article markup.
+48 Schema.org JSON-LD types (plus a Custom raw JSON-LD option) with a connected `WebSite` / `Organization` / `BreadcrumbList` graph, plus dedicated Product, LocalBusiness, Podcast, FAQ, HowTo and article markup.
 
 ### 🚀 Publishing workflows
 
@@ -172,7 +172,7 @@ Downtime is the enemy of SEO. Every module is independently switchable, so an un
 | 7 | **Author Box** | `[gopixel_author_box]` with bio, social profiles, archive link and optional `Person` schema. |
 | 8 | **Smart Interlinking** | `[gopixel_related_links]` renders contextually related posts; it does not inject links automatically. |
 | 9 | **Local SEO** | Business profile, address, geo coordinates, opening hours, map and social links; outputs `LocalBusiness` or `Restaurant` schema. |
-| 10 | **Schema Builder** | 35 JSON-LD types with a connected `WebSite` / `Organization` / `BreadcrumbList` graph and per-post schema selection. |
+| 10 | **Schema Builder** | 48 JSON-LD types plus custom raw JSON-LD with a connected `WebSite` / `Organization` / `BreadcrumbList` graph and per-post schema selection. |
 
 ### Sitemaps, feeds & discovery
 
@@ -205,8 +205,9 @@ Downtime is the enemy of SEO. Every module is independently switchable, so an un
 
 - **robots.txt manager** — virtual `robots.txt` editing through the `robots_txt` filter. It never reads or writes `.htaccess`.
 - **Breadcrumbs** — `[gopixel_breadcrumbs]` shortcode and `BreadcrumbList` JSON-LD.
-- **Elementor integration** — shows the content score inside the Elementor editor.
-- **Gutenberg sidebar** — SEO title, description, canonical, robots, social tags and five common schema types.
+- **Elementor integration** — a GoPixel SEO section in the Elementor page settings with score, title, description, focus keyword, canonical, robots, schema type and custom JSON-LD, saved to the same meta keys as the dashboard.
+- **Divi, SeedProd, Beaver Builder and Bricks Builder** — a floating GoPixel SEO panel in each builder with the same fields and AJAX saving.
+- **Gutenberg sidebar** — SEO title, description, canonical, robots, social tags and every supported schema type.
 - **Rank Math / Yoast / AIOSEO importer** — copies supported fields without deleting source data.
 - **Uninstall cleanup** — optional, disabled by default.
 

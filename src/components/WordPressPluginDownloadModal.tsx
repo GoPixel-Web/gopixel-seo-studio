@@ -69,7 +69,7 @@ export const WordPressPluginDownloadModal: React.FC<WordPressPluginDownloadModal
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white">GoPixel SEO Studio — WordPress Plugin Package</h2>
                 <span className="text-xs font-mono text-emerald-400">
-                  v4.0.11 Ready to Install
+                  v4.0.12 Ready to Install
                 </span>
               </div>
               <p className="text-xs text-slate-400">
@@ -134,13 +134,13 @@ export const WordPressPluginDownloadModal: React.FC<WordPressPluginDownloadModal
               <div className="p-6 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="space-y-2 text-center md:text-left">
                   <div className="text-[11px] font-semibold text-indigo-300">
-                    WordPress 6.0–6.7 · v4.0.11 Modular Architecture · {WORDPRESS_PLUGIN_FILES.length} Packaged Files
+                    WordPress 6.0–6.7 · v4.0.12 Modular Architecture · {WORDPRESS_PLUGIN_FILES.length} Packaged Files
                   </div>
                   <h3 className="text-xl font-bold text-white">
                     gopixel-seo-studio.zip
                   </h3>
                   <p className="text-xs text-slate-300 max-w-lg leading-relaxed">
-                    Production-ready WordPress plugin with toggleable module cards and dynamic WP Admin submenus: AI Visibility, 25-point SEO Analyzer, 35 Schema.org types, News/Video/Web Stories Sitemaps, Podcast RSS, Link Counter, LLMs.txt, 404 Monitor, Redirections, Instant Indexing, Image SEO, WooCommerce, ACF, AMP, bbPress, and BuddyPress.
+                    Production-ready WordPress plugin with toggleable module cards and dynamic WP Admin submenus: AI Visibility, 25-point SEO Analyzer, 48 Schema.org types plus custom JSON-LD, News/Video/Web Stories Sitemaps, Podcast RSS, Link Counter, LLMs.txt, 404 Monitor, Redirections, Instant Indexing, Image SEO, WooCommerce, ACF, AMP, bbPress, and BuddyPress.
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-400">
                     <span className="flex items-center gap-1">

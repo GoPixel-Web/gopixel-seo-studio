@@ -27,7 +27,10 @@ if (!class_exists('GoPixel_Schema')) {
                 'BlogPosting',
                 'NewsArticle',
                 'TechArticle',
+                'Report',
+                'ScholarlyArticle',
                 'Product',
+                'ProductGroup',
                 'Service',
                 'Offer',
                 'SoftwareApplication',
@@ -36,19 +39,28 @@ if (!class_exists('GoPixel_Schema')) {
                 'QAPage',
                 'FactCheck',
                 'DiscussionForumPosting',
+                'ItemList',
                 'LocalBusiness',
                 'Organization',
                 'Restaurant',
+                'Store',
+                'Hotel',
                 'Person',
                 'ProfilePage',
                 'VideoObject',
                 'AudioObject',
+                'ImageObject',
                 'PodcastSeries',
                 'PodcastEpisode',
                 'Book',
                 'Movie',
                 'MusicAlbum',
+                'CreativeWorkSeries',
                 'Event',
+                'Festival',
+                'SportsEvent',
+                'MusicEvent',
+                'TouristAttraction',
                 'Course',
                 'JobPosting',
                 'Recipe',
@@ -58,6 +70,8 @@ if (!class_exists('GoPixel_Schema')) {
                 'RealEstateListing',
                 'Vehicle',
                 'SpecialAnnouncement',
+                'EducationalOrganization',
+                'Custom',
             );
         }
 
@@ -71,21 +85,31 @@ if (!class_exists('GoPixel_Schema')) {
                 return;
             }
 
-            $schema_type = get_post_meta($post->ID, '_gopixel_schema_type', true);
+            $stored_type = get_post_meta($post->ID, '_gopixel_schema_type', true);
+            $schema_type = $stored_type;
             if (empty($schema_type)) {
                 $options = get_option('gopixel_seo_options', array());
                 $schema_type = (is_array($options) && !empty($options['default_schema_type'])) ? $options['default_schema_type'] : 'Article';
             }
 
-            // Custom raw schema JSON override if present
+            // Custom raw schema JSON. Applied when the post opts into the Custom
+            // type, or when it still has raw JSON and no explicit type (legacy).
             $custom_json = get_post_meta($post->ID, '_gopixel_schema_data', true);
-            if (!empty($custom_json)) {
+            $custom_requested = ('Custom' === $schema_type) || ('' === $stored_type && !empty($custom_json));
+            if ($custom_requested && !empty($custom_json)) {
                 $decoded = json_decode($custom_json, true);
-                if (!empty($decoded)) {
+                if (is_array($decoded) && !empty($decoded)) {
+                    if (isset($decoded['@graph']) && !isset($decoded['@context'])) {
+                        $decoded['@context'] = 'https://schema.org';
+                    }
                     echo "\\n<!-- GoPixel SEO Studio Custom Schema JSON-LD -->\\n";
                     echo '<script type="application/ld+json">' . gopixel_json_ld_encode($decoded) . '</script>' . "\\n";
                     return;
                 }
+            }
+            if ('Custom' === $schema_type) {
+                // Empty or invalid raw JSON: fall back to the default Article entity.
+                $schema_type = 'Article';
             }
 
             $schema_graph = array();
@@ -305,6 +329,9 @@ if (!class_exists('GoPixel_Schema')) {
 
                 case 'LocalBusiness':
                 case 'Restaurant':
+                case 'Store':
+                case 'Hotel':
+                case 'EducationalOrganization':
                     return array(
                         '@type'       => $type,
                         '@id'         => $permalink . '#localbusiness',
@@ -379,6 +406,9 @@ if (!class_exists('GoPixel_Schema')) {
                 case 'Book':
                 case 'Movie':
                 case 'MusicAlbum':
+                case 'CreativeWorkSeries':
+                case 'ProductGroup':
+                case 'TouristAttraction':
                 case 'Course':
                 case 'Dataset':
                 case 'MedicalWebPage':
@@ -394,8 +424,11 @@ if (!class_exists('GoPixel_Schema')) {
                     );
 
                 case 'Event':
+                case 'Festival':
+                case 'SportsEvent':
+                case 'MusicEvent':
                     return array(
-                        '@type'       => 'Event',
+                        '@type'       => $type,
                         '@id'         => $permalink . '#event',
                         'name'        => $title,
                         'description' => $desc,
@@ -426,6 +459,37 @@ if (!class_exists('GoPixel_Schema')) {
                         'image'         => $image_url ? array($image_url) : array(),
                     );
 
+                case 'ItemList':
+                    return array(
+                        '@type'           => 'ItemList',
+                        '@id'             => $permalink . '#itemlist',
+                        'name'            => $title,
+                        'description'     => $desc,
+                        'numberOfItems'   => 1,
+                        'itemListElement' => array(
+                            array(
+                                '@type'    => 'ListItem',
+                                'position' => 1,
+                                'name'     => $title,
+                                'url'      => $permalink,
+                            ),
+                        ),
+                    );
+
+                case 'ImageObject':
+                    return array(
+                        '@type'      => 'ImageObject',
+                        '@id'        => $permalink . '#primaryimage',
+                        'contentUrl' => $image_url,
+                        'name'       => $title,
+                        'caption'    => $desc,
+                        'url'        => $permalink,
+                    );
+
+                case 'Custom':
+                    // Raw JSON-LD is emitted in output_schema() instead.
+                    return array();
+
                 case 'Review':
                     return array(
                         '@type'        => 'Review',
@@ -451,7 +515,7 @@ if (!class_exists('GoPixel_Schema')) {
                 case 'BlogPosting':
                 case 'Article':
                 default:
-                    $resolved = in_array($type, array('NewsArticle', 'BlogPosting', 'TechArticle'), true) ? $type : 'Article';
+                    $resolved = in_array($type, array('NewsArticle', 'BlogPosting', 'TechArticle', 'Report', 'ScholarlyArticle'), true) ? $type : 'Article';
                     $article = array(
                         '@type'            => $resolved,
                         '@id'              => $permalink . '#article',

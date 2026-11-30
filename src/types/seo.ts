@@ -78,7 +78,10 @@ export type SchemaType =
   | 'BlogPosting'
   | 'NewsArticle'
   | 'TechArticle'
+  | 'Report'
+  | 'ScholarlyArticle'
   | 'Product'
+  | 'ProductGroup'
   | 'Service'
   | 'Offer'
   | 'FAQPage'
@@ -105,11 +108,22 @@ export type SchemaType =
   | 'Recipe'
   | 'Dataset'
   | 'DiscussionForumPosting'
+  | 'ItemList'
+  | 'Store'
+  | 'Hotel'
+  | 'ImageObject'
+  | 'CreativeWorkSeries'
+  | 'EducationalOrganization'
+  | 'Festival'
+  | 'SportsEvent'
+  | 'MusicEvent'
+  | 'TouristAttraction'
   | 'Review'
   | 'MedicalWebPage'
   | 'RealEstateListing'
   | 'Vehicle'
-  | 'SpecialAnnouncement';
+  | 'SpecialAnnouncement'
+  | 'Custom';
 
 export interface SchemaData {
   schemaType: SchemaType;

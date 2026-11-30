@@ -6,7 +6,8 @@ export type SchemaCategory =
   | 'Knowledge & Q&A'
   | 'Local & Identity'
   | 'Media & Publishing'
-  | 'Events & Verticals';
+  | 'Events & Verticals'
+  | 'Custom';
 
 export interface SchemaFieldDef {
   key: string;
@@ -878,6 +879,360 @@ export const SCHEMA_CATALOG: SchemaTypeDefinition[] = [
       expires: g(v, 'expires', '2026-12-05'),
     }),
   },
+  {
+    type: 'Report',
+    name: 'Report',
+    category: 'Editorial',
+    description: 'Research or investigative report with a report number, summary, and publishing organisation.',
+    richResultEligible: false,
+    fields: [
+      { key: 'headline', label: 'Headline', placeholder: 'WordPress SEO Benchmark 2026', defaultValue: 'WordPress SEO Benchmark 2026', required: true },
+      { key: 'description', label: 'Summary', placeholder: 'Annual benchmark of 2,400 WordPress sites.', defaultValue: 'Annual benchmark of 2,400 WordPress sites covering Core Web Vitals, schema coverage, and AI citation share.', type: 'textarea', required: true },
+      { key: 'reportNumber', label: 'Report Number', placeholder: 'GP-2026-04', defaultValue: 'GP-2026-04' },
+      { key: 'authorName', label: 'Author', placeholder: 'Kiran Mishra', defaultValue: 'Kiran Mishra' },
+      { key: 'datePublished', label: 'Published Date', placeholder: '2026-11-26', defaultValue: '2026-11-26', type: 'date' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'Report',
+      headline: g(v, 'headline', 'WordPress SEO Benchmark 2026'),
+      description: g(v, 'description', 'Annual benchmark of 2,400 WordPress sites.'),
+      reportNumber: g(v, 'reportNumber', 'GP-2026-04'),
+      author: { '@type': 'Person', name: g(v, 'authorName', 'Kiran Mishra') },
+      publisher: { '@type': 'Organization', name: g(v, 'publisherName', 'GoPixel') },
+      datePublished: g(v, 'datePublished', '2026-11-26'),
+    }),
+  },
+  {
+    type: 'ScholarlyArticle',
+    name: 'ScholarlyArticle',
+    category: 'Editorial',
+    description: 'Peer-reviewed paper or academic article with abstract, journal, and DOI identifier.',
+    richResultEligible: false,
+    fields: [
+      { key: 'headline', label: 'Paper Title', placeholder: 'Structured Data Coverage and AI Citation Share', defaultValue: 'Structured Data Coverage and AI Citation Share', required: true },
+      { key: 'abstract', label: 'Abstract', placeholder: 'Short academic summary of the paper.', defaultValue: 'A longitudinal study of 1,200 WordPress sites showing a correlation between complete JSON-LD graphs and higher AI answer citation share.', type: 'textarea', required: true },
+      { key: 'authorName', label: 'Author', placeholder: 'Dr. Anita Rao', defaultValue: 'Dr. Anita Rao' },
+      { key: 'journalName', label: 'Journal / Periodical', placeholder: 'Journal of Web Search', defaultValue: 'Journal of Web Search' },
+      { key: 'identifier', label: 'DOI', placeholder: '10.1000/gopixel.2026.04', defaultValue: '10.1000/gopixel.2026.04' },
+      { key: 'datePublished', label: 'Published Date', placeholder: '2026-11-26', defaultValue: '2026-11-26', type: 'date' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'ScholarlyArticle',
+      headline: g(v, 'headline', 'Structured Data Coverage and AI Citation Share'),
+      abstract: g(v, 'abstract', 'A longitudinal study of 1,200 WordPress sites.'),
+      author: { '@type': 'Person', name: g(v, 'authorName', 'Dr. Anita Rao') },
+      isPartOf: { '@type': 'Periodical', name: g(v, 'journalName', 'Journal of Web Search') },
+      identifier: g(v, 'identifier', '10.1000/gopixel.2026.04'),
+      datePublished: g(v, 'datePublished', '2026-11-26'),
+    }),
+  },
+  {
+    type: 'ProductGroup',
+    name: 'ProductGroup',
+    category: 'Commerce',
+    description: 'Variant group page (sizes, colours) pointing at the shared offer and brand.',
+    richResultEligible: true,
+    fields: [
+      { key: 'name', label: 'Group Name', placeholder: 'GoPixel SEO Studio Licenses', defaultValue: 'GoPixel SEO Studio Licenses', required: true },
+      { key: 'productGroupID', label: 'Group ID', placeholder: 'gopixel-licenses', defaultValue: 'gopixel-licenses' },
+      { key: 'brand', label: 'Brand', placeholder: 'GoPixel', defaultValue: 'GoPixel' },
+      { key: 'variesBy', label: 'Varies By', placeholder: 'https://schema.org/size', defaultValue: 'https://schema.org/size' },
+      { key: 'price', label: 'Starting Price (USD)', placeholder: '79.00', defaultValue: '79.00', type: 'number' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'ProductGroup',
+      name: g(v, 'name', 'GoPixel SEO Studio Licenses'),
+      productGroupID: g(v, 'productGroupID', 'gopixel-licenses'),
+      brand: { '@type': 'Brand', name: g(v, 'brand', 'GoPixel') },
+      variesBy: g(v, 'variesBy', 'https://schema.org/size'),
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'USD',
+        lowPrice: g(v, 'price', '79.00'),
+      },
+    }),
+  },
+  {
+    type: 'ItemList',
+    name: 'ItemList',
+    category: 'Knowledge & Q&A',
+    description: 'Ordered list of items (roundups, best-of lists) with positional entries and URLs.',
+    richResultEligible: true,
+    fields: [
+      { key: 'name', label: 'List Name', placeholder: 'Best WordPress SEO Plugins', defaultValue: 'Best WordPress SEO Plugins', required: true },
+      { key: 'description', label: 'Description', placeholder: 'Short intro for the list.', defaultValue: 'Ten WordPress plugins ranked by schema coverage, sitemap support, and AI visibility features.', type: 'textarea' },
+      { key: 'item1Name', label: 'Item 1 Name', placeholder: 'GoPixel SEO Studio', defaultValue: 'GoPixel SEO Studio' },
+      { key: 'item1Url', label: 'Item 1 URL', placeholder: 'https://gopixel.in/seo-studio', defaultValue: 'https://gopixel.in/seo-studio', type: 'url' },
+      { key: 'item2Name', label: 'Item 2 Name', placeholder: 'GoPixel Schema Pro', defaultValue: 'GoPixel Schema Pro' },
+      { key: 'item2Url', label: 'Item 2 URL', placeholder: 'https://gopixel.in/schema', defaultValue: 'https://gopixel.in/schema', type: 'url' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: g(v, 'name', 'Best WordPress SEO Plugins'),
+      description: g(v, 'description', 'Ten WordPress plugins ranked by schema coverage.'),
+      numberOfItems: 2,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: g(v, 'item1Name', 'GoPixel SEO Studio'),
+          url: g(v, 'item1Url', 'https://gopixel.in/seo-studio'),
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: g(v, 'item2Name', 'GoPixel Schema Pro'),
+          url: g(v, 'item2Url', 'https://gopixel.in/schema'),
+        },
+      ],
+    }),
+  },
+  {
+    type: 'Store',
+    name: 'Store',
+    category: 'Local & Identity',
+    description: 'Retail store location with postal address, opening hours, and price range.',
+    richResultEligible: true,
+    fields: [
+      { key: 'name', label: 'Store Name', placeholder: 'GoPixel Store — Jaipur', defaultValue: 'GoPixel Store — Jaipur', required: true },
+      { key: 'streetAddress', label: 'Street Address', placeholder: '12 MI Road', defaultValue: '12 MI Road' },
+      { key: 'city', label: 'City', placeholder: 'Jaipur', defaultValue: 'Jaipur' },
+      { key: 'telephone', label: 'Phone', placeholder: '+91 141 400 4000', defaultValue: '+91 141 400 4000' },
+      { key: 'priceRange', label: 'Price Range', placeholder: '$$', defaultValue: '$$' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'Store',
+      name: g(v, 'name', 'GoPixel Store — Jaipur'),
+      image: g(v, 'imageUrl', 'https://gopixel.in/assets/store.jpg'),
+      telephone: g(v, 'telephone', '+91 141 400 4000'),
+      priceRange: g(v, 'priceRange', '$$'),
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: g(v, 'streetAddress', '12 MI Road'),
+        addressLocality: g(v, 'city', 'Jaipur'),
+        addressCountry: 'IN',
+      },
+    }),
+  },
+  {
+    type: 'Hotel',
+    name: 'Hotel',
+    category: 'Local & Identity',
+    description: 'Hotel or lodging with address, check-in time, star rating, and contact details.',
+    richResultEligible: true,
+    fields: [
+      { key: 'name', label: 'Hotel Name', placeholder: 'GoPixel Suites', defaultValue: 'GoPixel Suites', required: true },
+      { key: 'streetAddress', label: 'Street Address', placeholder: '44 Marine Drive', defaultValue: '44 Marine Drive' },
+      { key: 'city', label: 'City', placeholder: 'Mumbai', defaultValue: 'Mumbai' },
+      { key: 'checkinTime', label: 'Check-in Time', placeholder: '14:00', defaultValue: '14:00' },
+      { key: 'starRating', label: 'Star Rating (1-5)', placeholder: '4', defaultValue: '4', type: 'number' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'Hotel',
+      name: g(v, 'name', 'GoPixel Suites'),
+      checkinTime: g(v, 'checkinTime', '14:00'),
+      starRating: { '@type': 'Rating', ratingValue: g(v, 'starRating', '4') },
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: g(v, 'streetAddress', '44 Marine Drive'),
+        addressLocality: g(v, 'city', 'Mumbai'),
+        addressCountry: 'IN',
+      },
+    }),
+  },
+  {
+    type: 'ImageObject',
+    name: 'ImageObject',
+    category: 'Media & Publishing',
+    description: 'Standalone image entity with content URL, caption, and dimensions.',
+    richResultEligible: false,
+    fields: [
+      { key: 'name', label: 'Image Name', placeholder: 'GoPixel SEO Dashboard', defaultValue: 'GoPixel SEO Dashboard', required: true },
+      { key: 'contentUrl', label: 'Image URL', placeholder: 'https://gopixel.in/assets/dashboard.png', defaultValue: 'https://gopixel.in/assets/dashboard.png', type: 'url', required: true },
+      { key: 'caption', label: 'Caption', placeholder: 'Module dashboard with 28 toggles.', defaultValue: 'Module dashboard with 28 toggles and live SEO score cards.', type: 'textarea' },
+      { key: 'width', label: 'Width (px)', placeholder: '1600', defaultValue: '1600', type: 'number' },
+      { key: 'height', label: 'Height (px)', placeholder: '900', defaultValue: '900', type: 'number' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'ImageObject',
+      name: g(v, 'name', 'GoPixel SEO Dashboard'),
+      contentUrl: g(v, 'contentUrl', 'https://gopixel.in/assets/dashboard.png'),
+      caption: g(v, 'caption', 'Module dashboard with 28 toggles.'),
+      width: { '@type': 'QuantitativeValue', value: g(v, 'width', '1600'), unitCode: 'E37' },
+      height: { '@type': 'QuantitativeValue', value: g(v, 'height', '900'), unitCode: 'E37' },
+    }),
+  },
+  {
+    type: 'CreativeWorkSeries',
+    name: 'CreativeWorkSeries',
+    category: 'Media & Publishing',
+    description: 'Series of articles, videos, or episodes grouped under one recurring title.',
+    richResultEligible: false,
+    fields: [
+      { key: 'name', label: 'Series Name', placeholder: 'WordPress SEO Deep Dives', defaultValue: 'WordPress SEO Deep Dives', required: true },
+      { key: 'description', label: 'Description', placeholder: 'Monthly technical SEO series.', defaultValue: 'Monthly technical SEO series covering structured data, sitemaps, and AI search readiness.', type: 'textarea' },
+      { key: 'authorName', label: 'Author', placeholder: 'Kiran Mishra', defaultValue: 'Kiran Mishra' },
+      { key: 'startDate', label: 'Start Date', placeholder: '2026-01-10', defaultValue: '2026-01-10', type: 'date' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWorkSeries',
+      name: g(v, 'name', 'WordPress SEO Deep Dives'),
+      description: g(v, 'description', 'Monthly technical SEO series.'),
+      author: { '@type': 'Person', name: g(v, 'authorName', 'Kiran Mishra') },
+      startDate: g(v, 'startDate', '2026-01-10'),
+      issn: g(v, 'issn', '2589-1234'),
+    }),
+  },
+  {
+    type: 'Festival',
+    name: 'Festival',
+    category: 'Events & Verticals',
+    description: 'Festival or multi-day cultural event with schedule and venue.',
+    richResultEligible: true,
+    fields: [
+      { key: 'name', label: 'Festival Name', placeholder: 'Jaipur SEO Summit', defaultValue: 'Jaipur SEO Summit', required: true },
+      { key: 'startDate', label: 'Start Date', placeholder: '2026-12-12', defaultValue: '2026-12-12', type: 'date', required: true },
+      { key: 'endDate', label: 'End Date', placeholder: '2026-12-14', defaultValue: '2026-12-14', type: 'date' },
+      { key: 'locationName', label: 'Venue', placeholder: 'Jaipur Convention Centre', defaultValue: 'Jaipur Convention Centre' },
+      { key: 'price', label: 'Ticket Price (USD)', placeholder: '49.00', defaultValue: '49.00', type: 'number' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'Festival',
+      name: g(v, 'name', 'Jaipur SEO Summit'),
+      startDate: g(v, 'startDate', '2026-12-12'),
+      endDate: g(v, 'endDate', '2026-12-14'),
+      eventStatus: 'https://schema.org/EventScheduled',
+      location: { '@type': 'Place', name: g(v, 'locationName', 'Jaipur Convention Centre') },
+      offers: { '@type': 'Offer', price: g(v, 'price', '49.00'), priceCurrency: 'USD' },
+    }),
+  },
+  {
+    type: 'SportsEvent',
+    name: 'SportsEvent',
+    category: 'Events & Verticals',
+    description: 'Match or race with competing teams, venue, and start time.',
+    richResultEligible: true,
+    fields: [
+      { key: 'name', label: 'Event Name', placeholder: 'GoPixel Cup Final', defaultValue: 'GoPixel Cup Final', required: true },
+      { key: 'startDate', label: 'Start Date', placeholder: '2026-12-20', defaultValue: '2026-12-20', type: 'date', required: true },
+      { key: 'homeTeam', label: 'Home Team', placeholder: 'Jaipur Jaguars', defaultValue: 'Jaipur Jaguars' },
+      { key: 'awayTeam', label: 'Away Team', placeholder: 'Mumbai Merlins', defaultValue: 'Mumbai Merlins' },
+      { key: 'locationName', label: 'Venue', placeholder: 'Sawai Mansingh Stadium', defaultValue: 'Sawai Mansingh Stadium' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'SportsEvent',
+      name: g(v, 'name', 'GoPixel Cup Final'),
+      startDate: g(v, 'startDate', '2026-12-20'),
+      location: { '@type': 'Place', name: g(v, 'locationName', 'Sawai Mansingh Stadium') },
+      competitor: [
+        { '@type': 'SportsTeam', name: g(v, 'homeTeam', 'Jaipur Jaguars') },
+        { '@type': 'SportsTeam', name: g(v, 'awayTeam', 'Mumbai Merlins') },
+      ],
+    }),
+  },
+  {
+    type: 'MusicEvent',
+    name: 'MusicEvent',
+    category: 'Events & Verticals',
+    description: 'Concert or live music performance with performer, venue, and ticket offer.',
+    richResultEligible: true,
+    fields: [
+      { key: 'name', label: 'Concert Name', placeholder: 'GoPixel Live 2026', defaultValue: 'GoPixel Live 2026', required: true },
+      { key: 'startDate', label: 'Start Date', placeholder: '2026-12-28', defaultValue: '2026-12-28', type: 'date', required: true },
+      { key: 'performerName', label: 'Performer', placeholder: 'The Crawlers', defaultValue: 'The Crawlers' },
+      { key: 'locationName', label: 'Venue', placeholder: 'Blue Frog Arena', defaultValue: 'Blue Frog Arena' },
+      { key: 'price', label: 'Ticket Price (USD)', placeholder: '35.00', defaultValue: '35.00', type: 'number' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'MusicEvent',
+      name: g(v, 'name', 'GoPixel Live 2026'),
+      startDate: g(v, 'startDate', '2026-12-28'),
+      performer: { '@type': 'MusicGroup', name: g(v, 'performerName', 'The Crawlers') },
+      location: { '@type': 'Place', name: g(v, 'locationName', 'Blue Frog Arena') },
+      offers: { '@type': 'Offer', price: g(v, 'price', '35.00'), priceCurrency: 'USD' },
+    }),
+  },
+  {
+    type: 'TouristAttraction',
+    name: 'TouristAttraction',
+    category: 'Events & Verticals',
+    description: 'Landmark or attraction page with address, accessibility, and free-entry flag.',
+    richResultEligible: false,
+    fields: [
+      { key: 'name', label: 'Attraction Name', placeholder: 'Amber Fort', defaultValue: 'Amber Fort', required: true },
+      { key: 'description', label: 'Description', placeholder: 'Hilltop fort with mirrored halls.', defaultValue: 'Hilltop fort with mirrored halls, courtyards, and sunset views over Maota Lake.', type: 'textarea' },
+      { key: 'streetAddress', label: 'Address', placeholder: 'Devisinghpura, Amer', defaultValue: 'Devisinghpura, Amer' },
+      { key: 'isAccessibleForFree', label: 'Free Entry', placeholder: 'false', defaultValue: 'false' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'TouristAttraction',
+      name: g(v, 'name', 'Amber Fort'),
+      description: g(v, 'description', 'Hilltop fort with mirrored halls.'),
+      isAccessibleForFree: g(v, 'isAccessibleForFree', 'false') === 'true',
+      address: { '@type': 'PostalAddress', streetAddress: g(v, 'streetAddress', 'Devisinghpura, Amer'), addressCountry: 'IN' },
+    }),
+  },
+  {
+    type: 'EducationalOrganization',
+    name: 'EducationalOrganization',
+    category: 'Local & Identity',
+    description: 'School, college, or training institute with address and website.',
+    richResultEligible: false,
+    fields: [
+      { key: 'name', label: 'Institution Name', placeholder: 'GoPixel Academy', defaultValue: 'GoPixel Academy', required: true },
+      { key: 'description', label: 'Description', placeholder: 'Hands-on SEO training institute.', defaultValue: 'Hands-on technical SEO training with live audits, schema labs, and analytics workshops.', type: 'textarea' },
+      { key: 'streetAddress', label: 'Address', placeholder: '9 C-Scheme', defaultValue: '9 C-Scheme' },
+      { key: 'city', label: 'City', placeholder: 'Jaipur', defaultValue: 'Jaipur' },
+      { key: 'url', label: 'Website', placeholder: 'https://gopixel.in/academy', defaultValue: 'https://gopixel.in/academy', type: 'url' },
+    ],
+    buildJsonLd: (v) => ({
+      '@context': 'https://schema.org',
+      '@type': 'EducationalOrganization',
+      name: g(v, 'name', 'GoPixel Academy'),
+      description: g(v, 'description', 'Hands-on technical SEO training.'),
+      url: g(v, 'url', 'https://gopixel.in/academy'),
+      address: { '@type': 'PostalAddress', streetAddress: g(v, 'streetAddress', '9 C-Scheme'), addressLocality: g(v, 'city', 'Jaipur'), addressCountry: 'IN' },
+    }),
+  },
+  {
+    type: 'Custom',
+    name: 'Custom Schema (raw JSON-LD)',
+    category: 'Custom',
+    description: 'Paste your own JSON-LD object. Emitted exactly as written, with no field mapping.',
+    richResultEligible: false,
+    fields: [
+      {
+        key: 'customJson',
+        label: 'Custom JSON-LD',
+        placeholder: '{ "@context": "https://schema.org", "@type": "Thing" }',
+        defaultValue: '{\n  "@context": "https://schema.org",\n  "@type": "Thing",\n  "name": "Your entity name",\n  "description": "Describe the entity."\n}',
+        type: 'textarea',
+        required: true,
+      },
+    ],
+    buildJsonLd: (v) => {
+      const invalid = { '@context': 'https://schema.org', '@type': 'Thing', name: 'Invalid JSON-LD — expecting a JSON object' };
+      try {
+        const parsed = JSON.parse(v.customJson || '{}');
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+        return invalid;
+      } catch {
+        return invalid;
+      }
+    },
+  },
 ];
 
 export const SCHEMA_CATEGORIES: SchemaCategory[] = [
@@ -887,6 +1242,7 @@ export const SCHEMA_CATEGORIES: SchemaCategory[] = [
   'Local & Identity',
   'Media & Publishing',
   'Events & Verticals',
+  'Custom',
 ];
 
 export function getSchemaDef(type: string): SchemaTypeDefinition {

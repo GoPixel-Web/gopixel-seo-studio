@@ -2,8 +2,8 @@ export const MAIN_PLUGIN_PHP = `<?php
 /**
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
- * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 28 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 35+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.0.11
+ * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 28 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
+ * Version:           4.0.12
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.0.11');
+    define('GOPIXEL_SEO_VERSION', '4.0.12');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -70,6 +70,7 @@ $gopixel_includes = array(
     'includes/class-gopixel-author-box.php',
     'includes/class-gopixel-interlinking.php',
     'includes/class-gopixel-elementor.php',
+    'includes/class-gopixel-builder-seo.php',
     'includes/class-gopixel-llms-txt.php',
     'includes/class-gopixel-webmaster.php',
     'includes/class-gopixel-file-editor.php',
@@ -395,6 +396,9 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             if (class_exists('GoPixel_Elementor')) {
                 GoPixel_Elementor::get_instance();
             }
+            if (class_exists('GoPixel_Builder_SEO')) {
+                GoPixel_Builder_SEO::get_instance();
+            }
 
             // Conditionally boot toggleable modules
             if (self::is_module_active('schema') && class_exists('GoPixel_Schema')) {
@@ -601,6 +605,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                 'pluginTitle'    => 'GoPixel SEO Studio',
                 'authorName'     => get_bloginfo('name'),
                 'authorUrl'      => home_url(),
+                'schemaTypes'    => class_exists('GoPixel_Schema') ? GoPixel_Schema::get_supported_types() : array('Article', 'BlogPosting', 'NewsArticle', 'Product', 'FAQPage', 'HowTo'),
             ));
         }
 
@@ -625,6 +630,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             $description  = get_post_meta($post->ID, '_gopixel_description', true);
             $canonical    = get_post_meta($post->ID, '_gopixel_canonical_url', true);
             $schema_type  = get_post_meta($post->ID, '_gopixel_schema_type', true) ?: 'Article';
+            $schema_data  = get_post_meta($post->ID, '_gopixel_schema_data', true);
             $robots_index = get_post_meta($post->ID, '_gopixel_robots_index', true) ?: 'index';
             $score        = get_post_meta($post->ID, '_gopixel_seo_score', true);
             $score        = ($score !== '') ? intval($score) : 0;
@@ -677,6 +683,11 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                             <input type="url" name="gopixel_canonical_url" value="<?php echo esc_attr($canonical); ?>" style="width:100%;" placeholder="https://..." />
                         </p>
                     </div>
+                    <p style="margin:0;">
+                        <label><strong><?php _e('Custom Schema JSON-LD:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                        <textarea name="gopixel_schema_data" rows="5" class="large-text code" style="font-family:monospace;" placeholder='{ "@context": "https://schema.org", "@type": "Thing" }'><?php echo esc_textarea($schema_data); ?></textarea>
+                        <span class="description"><?php _e('Used only when Schema Type is set to Custom. Enter a valid JSON-LD object; invalid JSON is discarded on save.', 'gopixel-seo-studio'); ?></span>
+                    </p>
                 </div>
             </div>
             <?php
@@ -700,12 +711,21 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                 'gopixel_canonical_url',
                 'gopixel_robots_index',
                 'gopixel_schema_type',
+                'gopixel_schema_data',
             );
 
             foreach ($fields as $f) {
                 if (isset($_POST[$f])) {
-                    $raw   = wp_unslash($_POST[$f]);
-                    $value = ('gopixel_canonical_url' === $f) ? esc_url_raw($raw) : sanitize_text_field($raw);
+                    $raw = wp_unslash($_POST[$f]);
+                    if ('gopixel_schema_data' === $f) {
+                        // Raw JSON-LD: only array/object payloads are kept.
+                        $decoded = json_decode($raw, true);
+                        $value   = (is_array($decoded) && !empty($decoded)) ? wp_json_encode($decoded) : '';
+                    } elseif ('gopixel_canonical_url' === $f) {
+                        $value = esc_url_raw($raw);
+                    } else {
+                        $value = sanitize_text_field($raw);
+                    }
                     if ('gopixel_title' === $f || 'gopixel_description' === $f) {
                         // Keep %acf(...)% and %title% tokens intact for the frontend.
                         $value = self::sanitize_dynamic_meta($raw);

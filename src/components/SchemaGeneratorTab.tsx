@@ -108,7 +108,7 @@ export const SchemaGeneratorTab: React.FC<SchemaGeneratorTabProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search 30+ Schema.org types..."
+              placeholder="Search 48+ Schema.org types..."
               className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
             />
           </div>

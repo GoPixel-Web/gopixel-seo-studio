@@ -4,6 +4,16 @@ All notable changes to GoPixel SEO Studio are documented here.
 
 The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published; there are no sections for them.
 
+## [4.0.12]
+
+### Added
+
+- 13 more Schema.org types (Report, ScholarlyArticle, ProductGroup, ItemList, Store, Hotel, ImageObject, CreativeWorkSeries, EducationalOrganization, Festival, SportsEvent, MusicEvent, TouristAttraction), for 48 types in total.
+- A **Custom** schema type that outputs raw JSON-LD entered for the post, for any Schema.org type outside the catalog. Invalid JSON falls back to `Article` and is discarded on save.
+- A GoPixel SEO section in the **Elementor** page settings (score, title, description, focus keyword, canonical, robots, schema type, custom JSON-LD) synced to the shared post meta.
+- A floating GoPixel SEO panel in the **Divi, SeedProd, Beaver Builder and Bricks Builder** editors with the same fields and AJAX saving.
+- The Gutenberg sidebar and the classic metabox now list every supported schema type and show a custom JSON-LD box for the Custom type.
+
 ## [4.0.8] — Public beta
 
 ### Added

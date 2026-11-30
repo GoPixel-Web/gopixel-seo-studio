@@ -15,6 +15,8 @@ import { TOC_PHP } from './wpPlugin/tocClass';
 import { AUTHOR_BOX_PHP } from './wpPlugin/authorBoxClass';
 import { INTERLINKING_PHP } from './wpPlugin/interlinkingClass';
 import { ELEMENTOR_PHP } from './wpPlugin/elementorClass';
+import { BUILDER_SEO_PHP } from './wpPlugin/builderSeoClass';
+import { BUILDER_SEO_JS, BUILDER_SEO_CSS } from './wpPlugin/builderSeoAssets';
 import { LLMS_TXT_PHP } from './wpPlugin/llmsTxtClass';
 import { WEBMASTER_PHP } from './wpPlugin/webmasterClass';
 import { FILE_EDITOR_PHP } from './wpPlugin/fileEditorClass';
@@ -50,7 +52,7 @@ export const WORDPRESS_PLUGIN_FILES: PluginFile[] = [
     name: 'gopixel-seo-studio.php',
     path: 'gopixel-seo-studio/gopixel-seo-studio.php',
     language: 'php',
-    description: 'Main GoPixel SEO Studio v4.0.11 entry file with centralized toggleable module registry and autoloader.',
+    description: 'Main GoPixel SEO Studio v4.0.12 entry file with centralized toggleable module registry and autoloader.',
     content: MAIN_PLUGIN_PHP,
   },
   {
@@ -180,6 +182,13 @@ export const WORDPRESS_PLUGIN_FILES: PluginFile[] = [
     content: ELEMENTOR_PHP,
   },
   {
+    name: 'class-gopixel-builder-seo.php',
+    path: 'gopixel-seo-studio/includes/class-gopixel-builder-seo.php',
+    language: 'php',
+    description: 'Shared GoPixel SEO panel for the Divi, SeedProd, Beaver Builder and Bricks Builder editors with AJAX meta saving.',
+    content: BUILDER_SEO_PHP,
+  },
+  {
     name: 'class-gopixel-llms-txt.php',
     path: 'gopixel-seo-studio/includes/class-gopixel-llms-txt.php',
     language: 'php',
@@ -304,6 +313,20 @@ export const WORDPRESS_PLUGIN_FILES: PluginFile[] = [
     language: 'css',
     description: 'Gutenberg editor sidebar styling with color-coded score gauges and SERP preview.',
     content: GUTENBERG_CSS,
+  },
+  {
+    name: 'gopixel-builder-seo.js',
+    path: 'gopixel-seo-studio/assets/js/gopixel-builder-seo.js',
+    language: 'javascript',
+    description: 'Floating GoPixel SEO panel script used inside the Divi, SeedProd, Beaver Builder and Bricks Builder editors.',
+    content: BUILDER_SEO_JS,
+  },
+  {
+    name: 'gopixel-builder-seo.css',
+    path: 'gopixel-seo-studio/assets/css/gopixel-builder-seo.css',
+    language: 'css',
+    description: 'Styling for the floating GoPixel SEO builder panel.',
+    content: BUILDER_SEO_CSS,
   },
   {
     name: 'gopixel-admin.css',
