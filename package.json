@@ -1,7 +1,7 @@
 {
   "name": "gopixel-seo-studio",
   "private": true,
-  "version": "4.0.8",
+  "version": "4.0.13",
   "description": "Modular WordPress SEO plugin and GoPixel Studio generator app.",
   "license": "GPL-2.0-or-later",
   "author": "GoPixel (https://gopixel.in)",
@@ -17,7 +17,8 @@
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "build:plugin": "bun scripts/buildPluginPackage.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

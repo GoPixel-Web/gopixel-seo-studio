@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 28 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.0.12
+ * Version:           4.0.13
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.0.12');
+    define('GOPIXEL_SEO_VERSION', '4.0.13');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -74,6 +74,7 @@ $gopixel_includes = array(
     'includes/class-gopixel-llms-txt.php',
     'includes/class-gopixel-webmaster.php',
     'includes/class-gopixel-file-editor.php',
+    'includes/class-gopixel-rss-feed.php',
     'includes/class-gopixel-video-sitemap.php',
     'includes/class-gopixel-woocommerce.php',
     'includes/class-gopixel-analytics.php',
@@ -265,6 +266,7 @@ if (!function_exists('gopixel_seo_studio_migrate_module_defaults')) {
             'analytics'        => true,
             'webmaster'        => true,
             'file_editor'      => true,
+            'rss_feed'         => false,
         );
 
         if (
@@ -330,6 +332,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                 'analytics'        => false,
                 'webmaster'        => true,
                 'file_editor'      => true,
+                'rss_feed'         => false,
             );
         }
 
@@ -436,6 +439,9 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             }
             if (self::is_module_active('file_editor') && class_exists('GoPixel_File_Editor')) {
                 GoPixel_File_Editor::get_instance();
+            }
+            if (self::is_module_active('rss_feed') && class_exists('GoPixel_RSS_Feed')) {
+                GoPixel_RSS_Feed::init();
             }
             if (self::is_module_active('video_sitemap') && class_exists('GoPixel_Video_Image_Sitemap')) {
                 GoPixel_Video_Image_Sitemap::get_instance();

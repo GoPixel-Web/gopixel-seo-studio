@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
-import { FileCode, Save, RefreshCw, AlertTriangle, CheckCircle2, ShieldAlert, Sparkles, Terminal } from 'lucide-react';
+import { Save, CheckCircle2, Terminal } from 'lucide-react';
 
 interface FileEditorSettingsTabProps {
   onShowToast: (msg: string) => void;
 }
 
 export const FileEditorSettingsTab: React.FC<FileEditorSettingsTabProps> = ({ onShowToast }) => {
-  const [activeFile, setActiveFile] = useState<'robots' | 'htaccess'>('robots');
-
   const [robotsTxt, setRobotsTxt] = useState(
 `User-agent: *
 Disallow: /wp-admin/
@@ -20,60 +18,17 @@ Sitemap: https://gopixel.in/image-sitemap.xml
 `
   );
 
-  const [htaccess, setHtaccess] = useState(
-`# BEGIN WordPress
-<IfModule mod_rewrite.c>
-RewriteEngine On
-RewriteBase /
-RewriteRule ^index\\.php$ - [L]
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /index.php [L]
-</IfModule>
-# END WordPress
-
-# BEGIN GoPixel SEO Studio - Speed & Security Directives
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
-</IfModule>
-
-<IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType image/jpg "access plus 1 year"
-  ExpiresByType image/jpeg "access plus 1 year"
-  ExpiresByType image/gif "access plus 1 year"
-  ExpiresByType image/png "access plus 1 year"
-  ExpiresByType text/css "access plus 1 month"
-  ExpiresByType application/javascript "access plus 1 month"
-</IfModule>
-# END GoPixel SEO Studio
-`
-  );
-
   const handleSave = () => {
-    if (activeFile === 'robots') {
-      onShowToast('robots.txt saved & virtual rewrite applied successfully!');
-    } else {
-      onShowToast('.htaccess file updated with speed & security directives!');
-    }
+    onShowToast('robots.txt saved & virtual rewrite applied successfully!');
   };
 
-  const handleInsertRobotsPreset = (preset: string) => {
+  const handleInsertPreset = (preset: string) => {
     if (preset === 'disallow_admin') {
       setRobotsTxt((prev) => prev + '\nDisallow: /wp-content/plugins/\nDisallow: /wp-includes/\n');
     } else if (preset === 'gptbot') {
       setRobotsTxt((prev) => prev + '\nUser-agent: GPTBot\nAllow: /\n');
     }
     onShowToast(`Inserted ${preset} directive!`);
-  };
-
-  const handleInsertHtaccessPreset = (preset: string) => {
-    if (preset === 'https') {
-      setHtaccess((prev) => prev + '\n# Force HTTPS\nRewriteCond %{HTTPS} off\nRewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\n');
-    } else if (preset === 'security') {
-      setHtaccess((prev) => prev + '\n# Security Headers\nHeader set X-Content-Type-Options "nosniff"\nHeader set X-Frame-Options "SAMEORIGIN"\n');
-    }
-    onShowToast(`Inserted ${preset} rule into .htaccess!`);
   };
 
   return (
@@ -83,14 +38,15 @@ RewriteRule . /index.php [L]
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5 text-indigo-400" />
-            <h3 className="text-sm font-bold text-white">robots.txt & .htaccess Live Editor</h3>
+            <h3 className="text-sm font-bold text-white">robots.txt Live Editor</h3>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              Server Directives
+              Crawler Directives
             </span>
           </div>
           <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-            Directly modify your virtual or physical <code className="text-indigo-300 font-mono">robots.txt</code> crawl directives and
-            Apache/LiteSpeed <code className="text-indigo-300 font-mono">.htaccess</code> rules without needing FTP or cPanel access.
+            Directly modify your virtual <code className="text-indigo-300 font-mono">robots.txt</code> crawl directives without
+            needing FTP or cPanel access. The plugin serves it through the WordPress <code className="text-indigo-300 font-mono">robots_txt</code> filter
+            and never reads or writes <code className="text-indigo-300 font-mono">.htaccess</code>, which stays owned by WordPress core and your host.
           </p>
         </div>
 
@@ -103,94 +59,45 @@ RewriteRule . /index.php [L]
         </button>
       </div>
 
-      {/* Switcher & Presets */}
+      {/* Presets */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-        <div className="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
-          <button
-            onClick={() => setActiveFile('robots')}
-            className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              activeFile === 'robots' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            robots.txt Editor
-          </button>
-          <button
-            onClick={() => setActiveFile('htaccess')}
-            className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              activeFile === 'htaccess' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            .htaccess Editor
-          </button>
+        <div className="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-semibold text-white">
+          <span className="px-3.5 py-1.5">robots.txt Editor</span>
         </div>
 
-        {/* Quick Presets */}
         <div className="flex items-center gap-2 text-xs">
           <span className="text-slate-400 text-[11px]">Quick Directives:</span>
-          {activeFile === 'robots' ? (
-            <>
-              <button
-                onClick={() => handleInsertRobotsPreset('disallow_admin')}
-                className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold border border-slate-700 cursor-pointer"
-              >
-                + Disallow Plugins
-              </button>
-              <button
-                onClick={() => handleInsertRobotsPreset('gptbot')}
-                className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold border border-slate-700 cursor-pointer"
-              >
-                + Allow GPTBot
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                onClick={() => handleInsertHtaccessPreset('https')}
-                className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold border border-slate-700 cursor-pointer"
-              >
-                + Force HTTPS
-              </button>
-              <button
-                onClick={() => handleInsertHtaccessPreset('security')}
-                className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold border border-slate-700 cursor-pointer"
-              >
-                + Security Headers
-              </button>
-            </>
-          )}
+          <button
+            onClick={() => handleInsertPreset('disallow_admin')}
+            className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold border border-slate-700 cursor-pointer"
+          >
+            + Disallow Plugins
+          </button>
+          <button
+            onClick={() => handleInsertPreset('gptbot')}
+            className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold border border-slate-700 cursor-pointer"
+          >
+            + Allow GPTBot
+          </button>
         </div>
       </div>
 
       {/* Editor Box */}
       <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
         <div className="flex items-center justify-between text-xs text-slate-400">
-          <span className="font-mono text-slate-300">
-            {activeFile === 'robots' ? '/robots.txt (Virtual WP Filter)' : '/.htaccess (Apache Root)'}
-          </span>
+          <span className="font-mono text-slate-300">/robots.txt (Virtual WP Filter)</span>
           <span className="flex items-center gap-1 text-emerald-400 text-[11px]">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            Syntax Validated
+            Saved in WP Admin
           </span>
         </div>
 
         <textarea
           rows={14}
-          value={activeFile === 'robots' ? robotsTxt : htaccess}
-          onChange={(e) => {
-            if (activeFile === 'robots') setRobotsTxt(e.target.value);
-            else setHtaccess(e.target.value);
-          }}
+          value={robotsTxt}
+          onChange={(e) => setRobotsTxt(e.target.value)}
           className="w-full bg-slate-950 border border-slate-800 rounded-lg p-4 font-mono text-xs text-slate-200 focus:outline-none focus:border-indigo-500 leading-relaxed resize-y"
         />
-
-        {activeFile === 'htaccess' && (
-          <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-            <span>
-              <strong>Caution:</strong> Invalid syntax in .htaccess can trigger a 500 Internal Server Error. GoPixel SEO Studio automatically validates rules before writing.
-            </span>
-          </div>
-        )}
       </div>
     </div>
   );

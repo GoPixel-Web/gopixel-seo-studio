@@ -9,8 +9,47 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = 3000;
-const GEMINI_MODEL = "gemini-4-hydrogen";
+const PORT = Number(process.env.PORT) || 3000;
+// Local studio app: keep the AI routes off the LAN by default. They spend the
+// owner's Gemini credits, so they must not be reachable from other machines.
+const HOST = process.env.HOST || "127.0.0.1";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+
+const AI_RATE_WINDOW_MS = 60_000;
+const AI_RATE_LIMIT = 30;
+const aiRateState = new Map<string, { count: number; resetAt: number }>();
+
+/**
+ * Browsers send Origin on every cross-origin POST, so requiring it to match the
+ * served host stops another site's page from driving this local server, and a
+ * per-client counter stops a runaway tab from burning the API key.
+ */
+function aiRequestGuard(req: express.Request, res: express.Response, next: express.NextFunction) {
+  let originHost = "";
+  try {
+    originHost = req.get("origin") ? new URL(req.get("origin") as string).host : "";
+  } catch {
+    originHost = "";
+  }
+  const host = req.get("host") || "";
+
+  if (!originHost || originHost !== host) {
+    return res.status(403).json({ error: "Cross-origin AI requests are not allowed." });
+  }
+
+  const key = req.ip || "local";
+  const now = Date.now();
+  const entry = aiRateState.get(key);
+  if (!entry || entry.resetAt <= now) {
+    aiRateState.set(key, { count: 1, resetAt: now + AI_RATE_WINDOW_MS });
+  } else if (entry.count >= AI_RATE_LIMIT) {
+    return res.status(429).json({ error: "Too many AI requests. Wait a minute and try again." });
+  } else {
+    entry.count += 1;
+  }
+
+  next();
+}
 
 function getAiClient(): GoogleGenAI | null {
   const key = process.env.GEMINI_API_KEY;
@@ -21,7 +60,7 @@ function getAiClient(): GoogleGenAI | null {
     apiKey: key,
     httpOptions: {
       headers: {
-        "User-Agent": "aistudio-build",
+        "User-Agent": "gopixel-seo-studio",
       },
     },
   });
@@ -30,6 +69,7 @@ function getAiClient(): GoogleGenAI | null {
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: "5mb" }));
+  app.use("/api/ai", aiRequestGuard);
 
   // API Health check
   app.get("/api/health", (_req, res) => {
@@ -97,7 +137,7 @@ Provide estimated monthly search volume (e.g. 14.2K), search intent (Information
       });
     } catch (err: any) {
       console.error("Keyword suggestions error:", err);
-      return res.status(500).json({ error: err.message || "Failed to generate keyword suggestions" });
+      return res.status(500).json({ error: "Failed to generate keyword suggestions. Check the server log for details." });
     }
   });
 
@@ -170,7 +210,7 @@ For each opportunity, extract an exact natural anchor phrase from the article te
       });
     } catch (err: any) {
       console.error("Internal linking error:", err);
-      return res.status(500).json({ error: err.message || "Failed to generate internal linking recommendations" });
+      return res.status(500).json({ error: "Failed to generate internal linking recommendations. Check the server log for details." });
     }
   });
 
@@ -226,7 +266,7 @@ Generate:
       });
     } catch (err: any) {
       console.error("Metadata optimization error:", err);
-      return res.status(500).json({ error: err.message || "Failed to generate metadata" });
+      return res.status(500).json({ error: "Failed to generate metadata. Check the server log for details." });
     }
   });
 
@@ -278,7 +318,7 @@ Provide:
       });
     } catch (err: any) {
       console.error("Content improvements error:", err);
-      return res.status(500).json({ error: err.message || "Failed to generate improvements" });
+      return res.status(500).json({ error: "Failed to generate improvements. Check the server log for details." });
     }
   });
 
@@ -362,7 +402,7 @@ Provide:
       });
     } catch (err: any) {
       console.error("AI Visibility audit error:", err);
-      return res.status(500).json({ error: err.message || "Failed to run Gemini AI Visibility analysis" });
+      return res.status(500).json({ error: "Failed to run the AI Visibility analysis. Check the server log for details." });
     }
   });
 
@@ -430,7 +470,7 @@ Create a structured technical SEO remediation plan:
       });
     } catch (err: any) {
       console.error("SEO Analyzer AI error:", err);
-      return res.status(500).json({ error: err.message || "Failed to generate Gemini SEO remediation plan" });
+      return res.status(500).json({ error: "Failed to generate the SEO remediation plan. Check the server log for details." });
     }
   });
 
@@ -450,8 +490,8 @@ Create a structured technical SEO remediation plan:
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`GoPixel SEO Studio Server running on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`GoPixel SEO Studio Server running on http://${HOST}:${PORT}`);
   });
 }
 

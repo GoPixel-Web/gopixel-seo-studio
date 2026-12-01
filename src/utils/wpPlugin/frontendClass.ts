@@ -181,6 +181,12 @@ if (!class_exists('GoPixel_Frontend')) {
          * use the 'gopixel_seo_force_noindex' filter instead of a second tag.
          */
         public static function filter_wp_robots($robots) {
+            // "Discourage search engines" is a site-wide decision: core already set
+            // noindex, and no per-post rule may turn indexing back on.
+            if (!get_option('blog_public')) {
+                return $robots;
+            }
+
             $post = is_singular() ? get_post() : null;
 
             if (apply_filters('gopixel_seo_force_noindex', false, $post)) {
@@ -213,8 +219,17 @@ if (!class_exists('GoPixel_Frontend')) {
                 return $robots;
             }
 
-            $robots_index = get_post_meta($post->ID, '_gopixel_robots_index', true) ?: 'index';
-            $robots_follow = get_post_meta($post->ID, '_gopixel_robots_follow', true) ?: 'follow';
+            $robots_index = get_post_meta($post->ID, '_gopixel_robots_index', true);
+            $robots_follow = get_post_meta($post->ID, '_gopixel_robots_follow', true);
+
+            // Nothing stored for this post: leave core's rules (password-protected
+            // posts, private post types, previews) exactly as they are.
+            if ('' === $robots_index && '' === $robots_follow) {
+                return $robots;
+            }
+
+            $robots_index = $robots_index ?: 'index';
+            $robots_follow = $robots_follow ?: 'follow';
 
             unset($robots['index'], $robots['noindex'], $robots['follow'], $robots['nofollow']);
             $robots[$robots_index === 'noindex' ? 'noindex' : 'index'] = true;

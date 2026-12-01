@@ -128,6 +128,12 @@ if (!class_exists('GoPixel_Admin')) {
             if ($is_on('webmaster')) {
                 add_submenu_page('gopixel-seo', __('Webmaster Tools', 'gopixel-seo-studio'), __('Webmaster Tools', 'gopixel-seo-studio'), 'manage_options', 'gopixel-webmaster', array(__CLASS__, 'render_webmaster_page'));
             }
+            if ($is_on('file_editor') && class_exists('GoPixel_Admin_Pages')) {
+                add_submenu_page('gopixel-seo', __('robots.txt Manager', 'gopixel-seo-studio'), __('robots.txt', 'gopixel-seo-studio'), 'manage_options', 'gopixel-file-editor', array('GoPixel_Admin_Pages', 'render_file_editor_page'));
+            }
+            if ($is_on('rss_feed') && class_exists('GoPixel_Admin_Pages')) {
+                add_submenu_page('gopixel-seo', __('RSS Feed Optimizer', 'gopixel-seo-studio'), __('RSS Feed', 'gopixel-seo-studio'), 'manage_options', 'gopixel-rss', array('GoPixel_Admin_Pages', 'render_rss_feed_page'));
+            }
             if ($is_on('analytics')) {
                 add_submenu_page('gopixel-seo', __('Google Analytics & Console', 'gopixel-seo-studio'), __('Analytics & Console', 'gopixel-seo-studio'), 'manage_options', 'gopixel-analytics', array(__CLASS__, 'render_analytics_page'));
             }
@@ -283,13 +289,23 @@ if (!class_exists('GoPixel_Admin')) {
             // Save Analytics & Search Console Settings
             if (isset($_POST['gopixel_save_analytics']) && check_admin_referer('gopixel_analytics_nonce')) {
                 $current = get_option('gopixel_analytics_options', array());
+                // Same rule as the Gemini key: the field renders empty, so a blank
+                // submit keeps the stored credential and removal is explicit.
+                $submitted_gsc_key = isset($_POST['gsc_api_key']) ? trim(sanitize_text_field(wp_unslash($_POST['gsc_api_key']))) : '';
+                if (isset($_POST['clear_gsc_api_key'])) {
+                    $gsc_api_key = '';
+                } elseif ('' !== $submitted_gsc_key) {
+                    $gsc_api_key = $submitted_gsc_key;
+                } else {
+                    $gsc_api_key = isset($current['gsc_api_key']) ? (string) $current['gsc_api_key'] : '';
+                }
                 $analytics_opts = array(
                     'ga4_id'           => (isset($_POST['ga4_id']) ? sanitize_text_field(wp_unslash($_POST['ga4_id'])) : ''),
                     'enable_gtag'      => isset($_POST['enable_gtag']),
                     'exclude_admins'   => isset($_POST['exclude_admins']),
                     'anonymize_ip'     => isset($_POST['anonymize_ip']),
                     'gsc_property'     => (isset($_POST['gsc_property']) ? sanitize_text_field(wp_unslash($_POST['gsc_property'])) : ''),
-                    'gsc_api_key'      => (isset($_POST['gsc_api_key']) ? sanitize_text_field(wp_unslash($_POST['gsc_api_key'])) : ''),
+                    'gsc_api_key'      => $gsc_api_key,
                     'last_ping_time'   => isset($current['last_ping_time']) ? $current['last_ping_time'] : '',
                     'last_ping_status' => isset($current['last_ping_status']) ? $current['last_ping_status'] : '',
                 );
@@ -297,11 +313,11 @@ if (!class_exists('GoPixel_Admin')) {
                 add_settings_error('gopixel_messages', 'gopixel_analytics_saved', __('Google Analytics & Search Console settings saved successfully.', 'gopixel-seo-studio'), 'updated');
             }
 
-            // Ping Sitemaps to Google & Bing
+            // Ping sitemaps (Bing)
             if (isset($_POST['gopixel_ping_sitemaps']) && check_admin_referer('gopixel_ping_nonce')) {
                 if (class_exists('GoPixel_Analytics')) {
                     $results = GoPixel_Analytics::ping_sitemaps();
-                    add_settings_error('gopixel_messages', 'gopixel_ping_sent', __('XML Sitemaps pinged to search engines. Google: ' . esc_html($results['google']) . ' | Bing: ' . esc_html($results['bing']), 'gopixel-seo-studio'), 'updated');
+                    add_settings_error('gopixel_messages', 'gopixel_ping_sent', __('XML sitemap pinged. Bing: ' . esc_html($results['bing']), 'gopixel-seo-studio'), 'updated');
                 }
             }
 
@@ -487,6 +503,8 @@ if (!class_exists('GoPixel_Admin')) {
                 array('id' => 'interlinking', 'name' => 'Smart Interlinking', 'cat' => 'Core SEO', 'page' => 'gopixel-interlinking', 'desc' => 'Automated keyword-to-URL linking and [gopixel_related_links] widget.'),
                 array('id' => 'analytics', 'name' => 'Analytics & GSC', 'cat' => 'Technical', 'page' => 'gopixel-analytics', 'desc' => 'Lightweight GA4 gtag.js tracking and instant search engine sitemap ping.'),
                 array('id' => 'webmaster', 'name' => 'Webmaster Tools', 'cat' => 'Technical', 'page' => 'gopixel-webmaster', 'desc' => 'Site verification tags for Google, Bing, Baidu, Yandex, and Pinterest.'),
+                array('id' => 'file_editor', 'name' => 'robots.txt Manager', 'cat' => 'Technical', 'page' => 'gopixel-file-editor', 'desc' => 'Edit the virtual robots.txt served by WordPress: crawler directives, AI bot rules, and the sitemap pointer.'),
+                array('id' => 'rss_feed', 'name' => 'RSS Feed Optimizer', 'cat' => 'Core SEO', 'page' => 'gopixel-rss', 'desc' => 'Append source attribution before and after feed entries and strip embedded media from RSS.'),
             );
             $cat_styles = array(
                 'AI & Audits'  => 'ai',
@@ -1221,7 +1239,19 @@ if (!class_exists('GoPixel_Admin')) {
                             <tr>
                                 <th><label for="gsc_api_key"><?php _e('Google Service Account / API Key (Optional)', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
-                                    <input type="password" id="gsc_api_key" name="gsc_api_key" value="<?php echo esc_attr(!empty($opts['gsc_api_key']) ? $opts['gsc_api_key'] : ''); ?>" class="large-text" placeholder="Optional for direct ranking telemetry" />
+                                    <?php
+                                    // Never print the stored credential into the page source.
+                                    $saved_gsc_key = !empty($opts['gsc_api_key']) ? (string) $opts['gsc_api_key'] : '';
+                                    $gsc_key_hint  = $saved_gsc_key ? sprintf(__('A key ending in %s is saved. Leave this field blank to keep it.', 'gopixel-seo-studio'), substr($saved_gsc_key, -4)) : __('Optional: service account JSON or API key', 'gopixel-seo-studio');
+                                    ?>
+                                    <input type="password" id="gsc_api_key" name="gsc_api_key" value="" autocomplete="new-password" class="large-text" placeholder="<?php echo esc_attr($gsc_key_hint); ?>" />
+                                    <?php if ($saved_gsc_key) : ?>
+                                        <p class="description">
+                                            <code>&bull;&bull;&bull;&bull;&bull;&bull;<?php echo esc_html(substr($saved_gsc_key, -4)); ?></code> &nbsp;
+                                            <label><input type="checkbox" name="clear_gsc_api_key" value="1" /> <?php _e('Remove stored key', 'gopixel-seo-studio'); ?></label>
+                                        </p>
+                                    <?php endif; ?>
+                                    <p class="description"><?php _e('Optional: service account JSON or API key, used for direct ranking telemetry.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                         </table>
@@ -1234,13 +1264,13 @@ if (!class_exists('GoPixel_Admin')) {
                     <hr style="margin:30px 0;border:0;border-top:1px solid #e2e8f0;" />
 
                     <h2><?php _e('Instant Sitemap Search Engine Ping', 'gopixel-seo-studio'); ?></h2>
-                    <p><?php _e('Directly notify Google and Bing search engine crawlers that your XML sitemap has updated:', 'gopixel-seo-studio'); ?></p>
+                    <p><?php _e('Directly notify Bing that your XML sitemap has updated. Google retired its sitemap ping endpoint in 2023, so submit the sitemap in Google Search Console instead:', 'gopixel-seo-studio'); ?></p>
                     <div style="background:#f8fafc;padding:12px 16px;border-radius:6px;border:1px solid #e2e8f0;margin-bottom:16px;">
                         <strong>Sitemap URL:</strong> <code><?php echo esc_html($sitemap_url); ?></code>
                     </div>
                     <form method="post" action="">
                         <?php wp_nonce_field('gopixel_ping_nonce'); ?>
-                        <input type="submit" name="gopixel_ping_sitemaps" class="button button-secondary" value="<?php _e('Ping Google & Bing Now', 'gopixel-seo-studio'); ?>" />
+                        <input type="submit" name="gopixel_ping_sitemaps" class="button button-secondary" value="<?php _e('Ping Bing Now', 'gopixel-seo-studio'); ?>" />
                     </form>
                 </div>
             </div>

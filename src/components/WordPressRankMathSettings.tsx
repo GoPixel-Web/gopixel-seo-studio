@@ -358,7 +358,7 @@ export const WordPressRankMathSettings: React.FC<WordPressRankMathSettingsProps>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-lg font-bold text-white tracking-tight">GoPixel SEO Studio</h1>
               <span className="text-slate-600">·</span>
-              <span className="text-xs font-mono text-indigo-300">WordPress Plugin v4.0.12</span>
+              <span className="text-xs font-mono text-indigo-300">WordPress Plugin v4.0.13</span>
               <span className="text-slate-600">·</span>
               <span className="text-xs font-mono tabular-nums text-emerald-400">
                 {enabledRegistryModules.length}/{MODULE_REGISTRY.length} Modules Active
@@ -541,7 +541,7 @@ export const WordPressRankMathSettings: React.FC<WordPressRankMathSettingsProps>
                     type="text"
                     value={moduleSearchQuery}
                     onChange={(e) => setModuleSearchQuery(e.target.value)}
-                    placeholder="Search 28 modules..."
+                    placeholder="Search 27 modules..."
                     className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
                   />
                   {moduleSearchQuery && (

@@ -305,14 +305,14 @@ export const MODULE_REGISTRY: ModuleRegistryItem[] = [
   },
   {
     id: 'file_editor',
-    title: 'robots.txt & .htaccess',
-    shortTitle: 'File Editor',
-    description: 'Manage virtual robots.txt crawler directives and Apache/LiteSpeed .htaccess caching rules.',
+    title: 'robots.txt Manager',
+    shortTitle: 'robots.txt',
+    description: 'Edit the virtual robots.txt through the robots_txt filter, with crawler directives and a live preview.',
     category: 'technical',
     defaultEnabled: true,
     subTab: 'file-editor',
     wpMenuSlug: 'gopixel-file-editor',
-    subElements: ['Virtual robots.txt', 'AI Crawler Directives', '.htaccess Rules', 'Security Headers'],
+    subElements: ['Virtual robots.txt', 'AI Crawler Directives', 'Live Output Preview', 'Reset to Default'],
   },
   {
     id: 'rss_feed',

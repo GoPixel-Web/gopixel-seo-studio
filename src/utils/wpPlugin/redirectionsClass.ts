@@ -23,6 +23,28 @@ if (!class_exists('GoPixel_Redirections')) {
         }
 
         /**
+         * Redirect statuses a rule may use. Anything else would print a Location
+         * header with a nonsense status (200, 500) instead of redirecting.
+         */
+        private static function sanitize_code($code) {
+            $code = intval($code);
+            return in_array($code, array(301, 302, 307, 308, 410, 451), true) ? $code : 301;
+        }
+
+        /**
+         * Request path without query string or trailing slash, so a rule for
+         * '/old-page' also matches '/old-page?utm_source=newsletter'.
+         */
+        private static function request_path($uri) {
+            $uri = (string) $uri;
+            $path = wp_parse_url($uri, PHP_URL_PATH);
+            if (empty($path)) {
+                $path = '/';
+            }
+            return untrailingslashit($path);
+        }
+
+        /**
          * Only absolute http(s) URLs and site-relative paths may be redirected to.
          */
         private static function is_safe_target($url) {
@@ -47,8 +69,14 @@ if (!class_exists('GoPixel_Redirections')) {
 
             $redirects = self::get_redirects();
             $source = untrailingslashit(sanitize_text_field($source));
+            if ('' === $source) {
+                return false;
+            }
+            if ('/' !== substr($source, 0, 1)) {
+                $source = '/' . $source;
+            }
             $target = esc_url_raw($target);
-            $code = intval($code);
+            $code = self::sanitize_code($code);
 
             $id = md5($source);
             $redirects[$id] = array(
@@ -60,7 +88,7 @@ if (!class_exists('GoPixel_Redirections')) {
                 'created' => current_time('mysql')
             );
 
-            update_option('gopixel_redirections', $redirects);
+            update_option('gopixel_redirections', $redirects, false);
             return $id;
         }
 
@@ -68,7 +96,7 @@ if (!class_exists('GoPixel_Redirections')) {
             $redirects = self::get_redirects();
             if (isset($redirects[$id])) {
                 unset($redirects[$id]);
-                update_option('gopixel_redirections', $redirects);
+                update_option('gopixel_redirections', $redirects, false);
                 return true;
             }
             return false;
@@ -83,22 +111,25 @@ if (!class_exists('GoPixel_Redirections')) {
             }
 
             $raw_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '/';
-            $current_uri = untrailingslashit($raw_uri);
+            $current_uri = self::request_path($raw_uri);
             $redirects = self::get_redirects();
 
             foreach ($redirects as $key => $rule) {
-                $source = untrailingslashit($rule['source']);
-                
-                // Exact match or relative path match
-                if ($current_uri === $source || home_url($current_uri) === home_url($source)) {
+                $source = self::request_path($rule['source']);
+
+                // Exact path match, ignoring query strings and trailing slashes.
+                if ($current_uri === $source) {
                     // Increment hits
                     $redirects[$key]['hits'] = isset($rule['hits']) ? ($rule['hits'] + 1) : 1;
-                    update_option('gopixel_redirections', $redirects);
+                    update_option('gopixel_redirections', $redirects, false);
 
-                    $code = !empty($rule['code']) ? intval($rule['code']) : 301;
-                    if ($code === 410) {
-                        status_header(410);
+                    $code = self::sanitize_code(isset($rule['code']) ? $rule['code'] : 301);
+                    if ($code === 410 || $code === 451) {
+                        status_header($code);
                         nocache_headers();
+                        if ($code === 451) {
+                            exit('451 Unavailable For Legal Reasons - This content has been removed for legal reasons.');
+                        }
                         exit('410 Gone - The requested resource has been permanently deleted.');
                     }
 
@@ -186,7 +217,7 @@ if (!class_exists('GoPixel_Redirections')) {
                 $logs = array_slice($logs, -100, null, true);
             }
 
-            update_option('gopixel_404_logs', $logs);
+            update_option('gopixel_404_logs', $logs, false);
         }
 
         /**
@@ -229,7 +260,7 @@ if (!class_exists('GoPixel_Redirections')) {
         }
 
         public static function clear_404_logs() {
-            update_option('gopixel_404_logs', array());
+            update_option('gopixel_404_logs', array(), false);
             return true;
         }
     }

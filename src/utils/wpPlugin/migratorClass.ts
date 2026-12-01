@@ -845,7 +845,7 @@ if (!class_exists('GoPixel_Migrator')) {
             }
 
             if ($added > 0) {
-                update_option('gopixel_redirections', $list);
+                update_option('gopixel_redirections', $list, false);
             }
             return $added;
         }
@@ -872,7 +872,7 @@ if (!class_exists('GoPixel_Migrator')) {
             }
 
             if ($added > 0) {
-                update_option('gopixel_redirections', $list);
+                update_option('gopixel_redirections', $list, false);
             }
             return $added;
         }
@@ -908,7 +908,7 @@ if (!class_exists('GoPixel_Migrator')) {
             }
 
             if ($added > 0) {
-                update_option('gopixel_redirections', $list);
+                update_option('gopixel_redirections', $list, false);
             }
             return $added;
         }

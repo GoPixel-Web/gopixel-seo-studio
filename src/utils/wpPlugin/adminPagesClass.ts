@@ -228,6 +228,26 @@ if (!class_exists('GoPixel_Admin_Pages')) {
                 add_settings_error('gopixel_messages', 'gopixel_bp_saved', __('BuddyPress SEO settings saved.', 'gopixel-seo-studio'), 'updated');
             }
 
+            // Save robots.txt (file editor module)
+            if (isset($_POST['gopixel_save_robots']) && check_admin_referer('gopixel_robots_nonce')) {
+                $robots = (isset($_POST['gopixel_robots_txt']) ? sanitize_textarea_field(wp_unslash($_POST['gopixel_robots_txt'])) : '');
+                if (class_exists('GoPixel_File_Editor')) {
+                    GoPixel_File_Editor::save_robots_txt($robots);
+                }
+                add_settings_error('gopixel_messages', 'gopixel_robots_saved', __('robots.txt saved.', 'gopixel-seo-studio'), 'updated');
+            }
+
+            // Save RSS Feed Optimizer
+            if (isset($_POST['gopixel_save_rss']) && check_admin_referer('gopixel_rss_nonce')) {
+                update_option('gopixel_rss_options', array(
+                    'enable_attribution' => isset($_POST['gopixel_rss_attribution']),
+                    'before_text'        => (isset($_POST['gopixel_rss_before']) ? sanitize_text_field(wp_unslash($_POST['gopixel_rss_before'])) : ''),
+                    'after_text'         => (isset($_POST['gopixel_rss_after']) ? sanitize_text_field(wp_unslash($_POST['gopixel_rss_after'])) : ''),
+                    'strip_media'        => isset($_POST['gopixel_rss_strip_media']),
+                ));
+                add_settings_error('gopixel_messages', 'gopixel_rss_saved', __('RSS feed settings saved.', 'gopixel-seo-studio'), 'updated');
+            }
+
             // Save Schema Default
             if (isset($_POST['gopixel_save_schema']) && check_admin_referer('gopixel_schema_nonce')) {
                 $opts = get_option('gopixel_seo_options', array());
@@ -737,6 +757,66 @@ if (!class_exists('GoPixel_Admin_Pages')) {
                     </table>
                     <p class="submit"><input type="submit" name="gopixel_save_woocommerce" class="button button-primary" value="Save WooCommerce Settings" /></p>
                 </form>
+            </div>
+            <?php
+        }
+
+        public static function render_file_editor_page() {
+            settings_errors('gopixel_messages');
+            $custom = get_option('gopixel_robots_txt', '');
+            $default = class_exists('GoPixel_File_Editor') ? GoPixel_File_Editor::get_default_robots() : '';
+            ?>
+            <div class="wrap gopixel-wrap">
+                <h1>robots.txt Manager</h1>
+                <p>These rules are served through the WordPress <code>robots_txt</code> filter, so the file is generated dynamically and no server file permissions are needed.</p>
+                <form method="post" style="background:#fff;padding:20px;border:1px solid #e2e8f0;border-radius:10px;max-width:900px;margin-top:16px;">
+                    <?php wp_nonce_field('gopixel_robots_nonce'); ?>
+                    <table class="form-table">
+                        <tr><th>robots.txt content</th><td>
+                            <textarea name="gopixel_robots_txt" rows="12" class="large-text code" placeholder="Leave empty to use the default rules below"><?php echo esc_textarea($custom); ?></textarea>
+                            <p class="description">Empty means the default rules are used. Saved content replaces them entirely.</p>
+                        </td></tr>
+                    </table>
+                    <p class="submit"><input type="submit" name="gopixel_save_robots" class="button button-primary" value="Save robots.txt" /></p>
+                </form>
+                <h2 style="margin-top:24px;">Default rules (used when the field is empty)</h2>
+                <pre style="background:#0f172a;color:#e2e8f0;padding:16px;border-radius:8px;max-width:900px;overflow:auto;"><?php echo esc_html($default); ?></pre>
+                <p><a href="<?php echo esc_url(home_url('/robots.txt')); ?>" target="_blank" rel="noopener noreferrer">View live robots.txt &rarr;</a></p>
+                <p class="description">If Settings &rarr; Reading has &ldquo;Discourage search engines from indexing this site&rdquo; checked, WordPress serves <code>Disallow: /</code> and these rules are ignored.</p>
+            </div>
+            <?php
+        }
+
+        public static function render_rss_feed_page() {
+            settings_errors('gopixel_messages');
+            $opts = class_exists('GoPixel_RSS_Feed') ? GoPixel_RSS_Feed::get_options() : array();
+            ?>
+            <div class="wrap gopixel-wrap">
+                <h1>RSS Feed Optimizer</h1>
+                <p>Adds attribution before and after every feed entry and can strip embedded media, so scrapers cannot republish full posts from your feed.</p>
+                <form method="post" style="background:#fff;padding:20px;border:1px solid #e2e8f0;border-radius:10px;max-width:900px;margin-top:16px;">
+                    <?php wp_nonce_field('gopixel_rss_nonce'); ?>
+                    <table class="form-table">
+                        <tr><th>Attribution</th><td>
+                            <label><input type="checkbox" name="gopixel_rss_attribution" <?php checked(!empty($opts['enable_attribution'])); ?> /> Append attribution to feed entries</label>
+                        </td></tr>
+                        <tr><th>Before content</th><td>
+                            <input type="text" name="gopixel_rss_before" value="<?php echo esc_attr($opts['before_text']); ?>" class="large-text" placeholder="e.g. Originally published on %site%" />
+                            <p class="description">Leave empty to add nothing before the content.</p>
+                        </td></tr>
+                        <tr><th>After content</th><td>
+                            <input type="text" name="gopixel_rss_after" value="<?php echo esc_attr($opts['after_text']); ?>" class="large-text" />
+                        </td></tr>
+                        <tr><th>Media</th><td>
+                            <label><input type="checkbox" name="gopixel_rss_strip_media" <?php checked(!empty($opts['strip_media'])); ?> /> Strip images, video, audio, figures, and iframes from feed content</label>
+                        </td></tr>
+                        <tr><th>Variables</th><td>
+                            <code>%site%</code> <code>%url%</code> <code>%link%</code> <code>%title%</code> <code>%author%</code> <code>%year%</code>
+                        </td></tr>
+                    </table>
+                    <p class="submit"><input type="submit" name="gopixel_save_rss" class="button button-primary" value="Save RSS Settings" /></p>
+                </form>
+                <p><a href="<?php echo esc_url(get_bloginfo('rss2_url')); ?>" target="_blank" rel="noopener noreferrer">Preview your main feed &rarr;</a></p>
             </div>
             <?php
         }

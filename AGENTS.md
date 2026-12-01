@@ -28,12 +28,14 @@ The ZIP is normally produced by the "Download Plugin (.zip)" button in the app, 
 
 1. `bun install --frozen-lockfile` (only `jszip` is actually needed; delete `node_modules`
    afterwards if the folder should stay dependency-free).
-2. Run a throwaway script that imports `WORDPRESS_PLUGIN_FILES` and mirrors the generator:
-   `zip.folder('gopixel-seo-studio')`, add each file at `file.path` minus the leading
+2. `bun run build:plugin` (`scripts/buildPluginPackage.ts`). It mirrors the generator —
+   `zip.folder('gopixel-seo-studio')`, each file at `file.path` minus the leading
    `gopixel-seo-studio/`, then `generateAsync({ type: 'nodebuffer', compression: 'DEFLATE',
-   compressionOptions: { level: 9 } })` and write it to `gopixel-seo-studio.zip`.
-3. Sanity-check the archive: 37 entries under a single `gopixel-seo-studio/` folder, and
-   `php -l` clean on all 33 PHP files.
+   compressionOptions: { level: 9 } })` — and writes `gopixel-seo-studio.zip`.
+3. The same script is the sanity check and exits non-zero unless every entry sits under one
+   `gopixel-seo-studio/` folder, every PHP file passes `php -l`, and the plugin header,
+   `GOPIXEL_SEO_VERSION` and `readme.txt`'s `Stable tag:` agree and have a changelog section.
+   Set `PHP_BIN` when `php` is not on `PATH`.
 
 ## Conventions
 

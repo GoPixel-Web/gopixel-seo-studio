@@ -20,6 +20,7 @@ import { BUILDER_SEO_JS, BUILDER_SEO_CSS } from './wpPlugin/builderSeoAssets';
 import { LLMS_TXT_PHP } from './wpPlugin/llmsTxtClass';
 import { WEBMASTER_PHP } from './wpPlugin/webmasterClass';
 import { FILE_EDITOR_PHP } from './wpPlugin/fileEditorClass';
+import { RSS_FEED_PHP } from './wpPlugin/rssFeedClass';
 import { VIDEO_SITEMAP_PHP } from './wpPlugin/videoSitemapClass';
 import { WOOCOMMERCE_PHP } from './wpPlugin/woocommerceClass';
 import { ANALYTICS_PHP } from './wpPlugin/analyticsClass';
@@ -52,7 +53,7 @@ export const WORDPRESS_PLUGIN_FILES: PluginFile[] = [
     name: 'gopixel-seo-studio.php',
     path: 'gopixel-seo-studio/gopixel-seo-studio.php',
     language: 'php',
-    description: 'Main GoPixel SEO Studio v4.0.12 entry file with centralized toggleable module registry and autoloader.',
+    description: 'Main GoPixel SEO Studio v4.0.13 entry file with centralized toggleable module registry and autoloader.',
     content: MAIN_PLUGIN_PHP,
   },
   {
@@ -199,15 +200,22 @@ export const WORDPRESS_PLUGIN_FILES: PluginFile[] = [
     name: 'class-gopixel-webmaster.php',
     path: 'gopixel-seo-studio/includes/class-gopixel-webmaster.php',
     language: 'php',
-    description: 'Webmaster verification tags (Google, Bing, Baidu, Yandex, Pinterest) and RSS feed customizer with media stripping.',
+    description: 'Webmaster verification tags (Google, Bing, Baidu, Yandex, Pinterest).',
     content: WEBMASTER_PHP,
   },
   {
     name: 'class-gopixel-file-editor.php',
     path: 'gopixel-seo-studio/includes/class-gopixel-file-editor.php',
     language: 'php',
-    description: 'Robots.txt virtual filter and Apache/LiteSpeed .htaccess editor with SEO speed and security directives.',
+    description: 'Virtual robots.txt manager: serves crawler directives through the robots_txt filter without touching .htaccess.',
     content: FILE_EDITOR_PHP,
+  },
+  {
+    name: 'class-gopixel-rss-feed.php',
+    path: 'gopixel-seo-studio/includes/class-gopixel-rss-feed.php',
+    language: 'php',
+    description: 'RSS feed optimizer: before/after source attribution, token replacement and media stripping for scraper protection.',
+    content: RSS_FEED_PHP,
   },
   {
     name: 'class-gopixel-video-sitemap.php',

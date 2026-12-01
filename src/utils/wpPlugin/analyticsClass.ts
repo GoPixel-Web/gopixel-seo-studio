@@ -75,26 +75,21 @@ if (!class_exists('GoPixel_Analytics')) {
         }
 
         /**
-         * Pings Google and Bing with the current XML sitemap URL
+         * Notifies Bing that the XML sitemap changed. Google retired its sitemap
+         * ping endpoint in 2023, so calling it would only produce a timeout.
          */
         public static function ping_sitemaps() {
             $sitemap_url = home_url('/sitemap_index.xml');
             $results = array();
 
-            // Google Ping
-            $google_ping = 'https://www.google.com/ping?sitemap=' . urlencode($sitemap_url);
-            $resp_g = wp_remote_get($google_ping, array('timeout' => 8, 'sslverify' => false));
-            $results['google'] = !is_wp_error($resp_g) ? wp_remote_retrieve_response_code($resp_g) : 'Timeout/Error';
-
-            // Bing Ping
             $bing_ping = 'https://www.bing.com/ping?sitemap=' . urlencode($sitemap_url);
-            $resp_b = wp_remote_get($bing_ping, array('timeout' => 8, 'sslverify' => false));
+            $resp_b = wp_remote_get($bing_ping, array('timeout' => 8));
             $results['bing'] = !is_wp_error($resp_b) ? wp_remote_retrieve_response_code($resp_b) : 'Timeout/Error';
 
             // Update option with ping time
             $opts = self::get_options();
             $opts['last_ping_time'] = current_time('mysql');
-            $opts['last_ping_status'] = 'Google: ' . $results['google'] . ' | Bing: ' . $results['bing'];
+            $opts['last_ping_status'] = 'Bing: ' . $results['bing'];
             update_option('gopixel_analytics_options', $opts);
 
             return $results;

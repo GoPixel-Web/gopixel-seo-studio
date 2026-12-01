@@ -4,7 +4,7 @@ Tags: seo, ai visibility, llms.txt, schema, sitemap, news sitemap, video sitemap
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 4.0.12
+Stable tag: 4.0.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: GoPixel (Developer: Kiran Mishra)
@@ -20,7 +20,7 @@ GoPixel SEO Studio 4.0 is engineered by GoPixel (Developer: Kiran Mishra) with a
 
 TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP, activate the plugin and test every module on a scratch site before it goes anywhere near a real WordPress installation.
 
-=== 18 Enterprise Modules & Integrations ===
+=== 27 Modules & Integrations ===
 * **AI Visibility (GEO)**: Built-in AI citation readiness audit plus GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended robots.txt access controls.
 * **Site-Wide SEO Analyzer**: 14-point technical, basic SEO, performance, security, and AI readiness scanner inside WordPress Admin.
 * **404 Monitor**: Throttled 404 logging with referers, hit counts, and 1-click 301 redirect creation.
@@ -46,7 +46,9 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 * Author Box & E-E-A-T (\`[gopixel_author_box]\`)
 * Smart Interlinking (\`[gopixel_related_links]\`)
 * Breadcrumbs (\`[gopixel_breadcrumbs]\`)
-* Google Analytics 4 & Search Console, Webmaster Verification, and Virtual robots.txt & .htaccess Editor.
+* Google Analytics 4 & Search Console plus Webmaster Verification codes for Google, Bing, Baidu, Yandex, and Pinterest.
+* Robots.txt Manager: virtual robots.txt through the WordPress \`robots_txt\` filter, with crawler directives and the sitemap pointer. It never reads or writes \`.htaccess\`.
+* RSS Feed Optimizer: attribution before and after feed entries with \`%site%\`, \`%url%\`, \`%link%\`, \`%title%\`, \`%author%\` and \`%year%\` variables, plus an optional media stripper.
 
 == Installation ==
 
@@ -58,6 +60,17 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 6. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
 
 == Changelog ==
+
+= 4.0.13 =
+* Added: RSS Feed Optimizer module, with attribution before and after feed entries (\`%site%\`, \`%url%\`, \`%link%\`, \`%title%\`, \`%author%\`, \`%year%\`) and an optional media stripper.
+* Added: robots.txt manager screen that edits the virtual robots.txt, shows the default rules and links to the live file.
+* Added: a CI workflow that typechecks the app and verifies the plugin package: every file under one folder, \`php -l\` on every PHP file, and matching version strings.
+* Fixed: robots.txt rules no longer override \"Discourage search engines from indexing this site\". A private site keeps WordPress core's \`Disallow: /\`, and the core private and password rules survive when no custom index or follow value is saved.
+* Fixed: sitemap pings go to Bing only, because Google retired its sitemap ping endpoint in 2023. TLS verification is never disabled for the ping request.
+* Fixed: redirect rules match with or without a query string or trailing slash, 451 is now actually served instead of silently becoming 301, and any other unknown status falls back to 301 instead of printing a 200 in a Location header.
+* Fixed: the Search Console API key is masked in the settings screen, with a last-four hint and a clear action, exactly like the Gemini key.
+* Fixed: the redirect table and the 404 log are stored with autoload off, so they are no longer loaded from the options table on every request.
+* Fixed: the robots.txt and RSS feed module descriptions no longer claim an \`.htaccess\` editor, and the module count in the readme matches the plugin.
 
 = 4.0.12 =
 * Added: 13 more Schema.org types (Report, ScholarlyArticle, ProductGroup, ItemList, Store, Hotel, ImageObject, CreativeWorkSeries, EducationalOrganization, Festival, SportsEvent, MusicEvent, TouristAttraction), for 48 types in total.

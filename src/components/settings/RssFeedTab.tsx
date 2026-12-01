@@ -8,7 +8,7 @@ interface RssFeedTabProps {
 export const RssFeedTab: React.FC<RssFeedTabProps> = ({ onShowToast }) => {
   const [beforeContent, setBeforeContent] = useState('');
   const [afterContent, setAfterContent] = useState(
-    'The post %%POSTLINK%% appeared first on %%BLOGLINK%%. Copyright &copy; GoPixel.'
+    'The post %title% (%link%) appeared first on %site% (%url%). Copyright &copy; %year%.'
   );
   const [removeMedia, setRemoveMedia] = useState(true);
 
@@ -54,7 +54,7 @@ export const RssFeedTab: React.FC<RssFeedTabProps> = ({ onShowToast }) => {
               rows={3}
               value={beforeContent}
               onChange={(e) => setBeforeContent(e.target.value)}
-              placeholder="e.g. Exclusive article published on %%BLOGNAME%%:"
+              placeholder="e.g. Exclusive article published on %site%:"
               className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-indigo-500"
             />
           </div>
@@ -65,7 +65,7 @@ export const RssFeedTab: React.FC<RssFeedTabProps> = ({ onShowToast }) => {
               rows={3}
               value={afterContent}
               onChange={(e) => setAfterContent(e.target.value)}
-              placeholder="e.g. The post %%POSTLINK%% appeared first on %%BLOGLINK%%."
+              placeholder="e.g. The post %title% appeared first on %site%."
               className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-indigo-500"
             />
           </div>
@@ -88,10 +88,12 @@ export const RssFeedTab: React.FC<RssFeedTabProps> = ({ onShowToast }) => {
           <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800/80 text-[11px] text-slate-400 space-y-1">
             <span className="font-semibold text-slate-300 block">Available Dynamic Variables:</span>
             <div className="grid grid-cols-2 gap-1 text-[10px] font-mono text-indigo-300">
-              <span>%%POSTTITLE%% : Post Title</span>
-              <span>%%POSTLINK%% : Hyperlinked Title</span>
-              <span>%%BLOGNAME%% : Site Name</span>
-              <span>%%BLOGLINK%% : Hyperlinked Site</span>
+              <span>%title% : Post Title</span>
+              <span>%link% : Post Permalink</span>
+              <span>%site% : Site Name</span>
+              <span>%url% : Site URL</span>
+              <span>%author% : Post Author</span>
+              <span>%year% : Current Year</span>
             </div>
           </div>
         </div>

@@ -159,8 +159,8 @@ export const SeoAnalyzerTab: React.FC<SeoAnalyzerTabProps> = ({
         status: on('file_editor') ? 'passed' : 'warning',
         summary: on('file_editor')
           ? 'robots.txt rules and sitemap pointers are managed safely from WP Admin.'
-          : 'File Editor module is inactive; relying on WordPress default robots.txt.',
-        remediation: 'Activate File Editor to review crawler rules and disallow admin paths.',
+          : 'robots.txt Manager module is inactive; relying on WordPress default robots.txt.',
+        remediation: 'Activate the robots.txt Manager to review crawler rules and disallow admin paths.',
         actionTab: 'file-editor',
       },
       {
@@ -243,17 +243,17 @@ export const SeoAnalyzerTab: React.FC<SeoAnalyzerTabProps> = ({
         summary: isHttps
           ? 'Site URL uses HTTPS, satisfying Google ranking and browser security signals.'
           : 'Site URL is not using HTTPS; browsers will flag forms as Not Secure.',
-        remediation: 'Enforce HTTPS with a 301 redirect in .htaccess and update WordPress Site URL.',
+        remediation: 'Enforce HTTPS at your host or reverse proxy, then update the WordPress Site URL.',
       },
       {
         id: 'wp_version_headers',
-        title: 'Security Headers & Directory Listing Guard',
+        title: 'robots.txt Admin Path Shield',
         category: 'Security',
         status: on('file_editor') ? 'passed' : 'warning',
         summary: on('file_editor')
-          ? '.htaccess editor supports X-Content-Type-Options, HSTS, and directory protection.'
-          : 'Enable File Editor to manage .htaccess hardening headers.',
-        remediation: 'Add HSTS and X-Frame-Options directives inside the File Editor tab.',
+          ? 'robots.txt disallows /wp-admin/ while still allowing admin-ajax.php.'
+          : 'Enable the robots.txt Manager to keep admin paths disallowed.',
+        remediation: 'Activate the robots.txt Manager and review the crawler rules.',
         actionTab: 'file-editor',
       },
       // AI Readiness

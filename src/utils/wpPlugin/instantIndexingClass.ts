@@ -129,7 +129,7 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
                 $logs = array_slice($logs, 0, 50);
             }
 
-            update_option('gopixel_index_logs', $logs);
+            update_option('gopixel_index_logs', $logs, false);
             return $success;
         }
     }
