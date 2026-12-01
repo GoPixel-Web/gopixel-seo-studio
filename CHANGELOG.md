@@ -4,6 +4,34 @@ All notable changes to GoPixel SEO Studio are documented here.
 
 The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published; there are no sections for them.
 
+## [4.0.14]
+
+### Fixed
+
+- A redirect with status `451 Unavailable For Legal Reasons` imported from Rank Math SEO, Yoast SEO or All in One SEO is now kept as `451` instead of being silently downgraded to `301`. The redirect engine already served `451`; only the importer's status allow-list disagreed.
+- The plugin header no longer advertises 28 modules. The registry, the dashboard, the readme and the docs all list 27.
+
+### Changed
+
+- Verified against the declared platform floor: every PHP file passes `php -l` under PHP 7.4.33, and all admin screens, the virtual `robots.txt`, the RSS feed, and the 301/410/451 redirect paths were exercised on a real WordPress 6.1 install running PHP 7.4 with an empty `debug.log`.
+
+## [4.0.13]
+
+### Added
+
+- RSS Feed Optimizer module: attribution before and after every feed entry with `%site%`, `%url%`, `%link%`, `%title%`, `%author%` and `%year%` tokens, plus optional stripping of images, video, audio, figures and iframes from feed content.
+- A dedicated robots.txt manager screen that edits the virtual `robots.txt`, shows the default rules and links to the live file.
+- A CI workflow that typechecks the app and validates the plugin package: one top-level folder, `php -l` on every PHP file, and matching version strings.
+
+### Fixed
+
+- `robots.txt` rules no longer override "Discourage search engines from indexing this site": a private site keeps core's `Disallow: /`, and core's private and password rules survive when no custom index or follow value is saved.
+- Sitemap pings go to Bing only, because Google retired its sitemap ping endpoint in 2023. TLS verification is never disabled for the ping request.
+- Redirect rules match with or without a query string or trailing slash, `451` is served instead of becoming `301`, and an unknown status falls back to `301` instead of printing a `200` in a `Location` header.
+- The Search Console API key is masked on the settings screen with a last-four hint and a clear action, like the Gemini key.
+- The redirect table, the 404 log, the index log and the migration history are stored with autoload off.
+- The robots.txt and RSS feed module descriptions no longer claim an `.htaccess` editor, and the documented module count matches the plugin.
+
 ## [4.0.12]
 
 ### Added

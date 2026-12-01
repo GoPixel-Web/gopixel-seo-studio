@@ -942,7 +942,7 @@ if (!class_exists('GoPixel_Migrator')) {
             }
 
             $code = intval($code);
-            if (!in_array($code, array(301, 302, 307, 308, 410), true)) {
+            if (!in_array($code, array(301, 302, 307, 308, 410, 451), true)) {
                 $code = 301;
             }
 

@@ -358,7 +358,7 @@ export const WordPressRankMathSettings: React.FC<WordPressRankMathSettingsProps>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-lg font-bold text-white tracking-tight">GoPixel SEO Studio</h1>
               <span className="text-slate-600">·</span>
-              <span className="text-xs font-mono text-indigo-300">WordPress Plugin v4.0.13</span>
+              <span className="text-xs font-mono text-indigo-300">WordPress Plugin v4.0.14</span>
               <span className="text-slate-600">·</span>
               <span className="text-xs font-mono tabular-nums text-emerald-400">
                 {enabledRegistryModules.length}/{MODULE_REGISTRY.length} Modules Active

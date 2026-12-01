@@ -4,7 +4,7 @@ Tags: seo, ai visibility, llms.txt, schema, sitemap, news sitemap, video sitemap
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 4.0.13
+Stable tag: 4.0.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: GoPixel (Developer: Kiran Mishra)
@@ -60,6 +60,10 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 6. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
 
 == Changelog ==
+
+= 4.0.14 =
+* Fixed: a redirect with status 451 imported from Rank Math, Yoast SEO or All in One SEO keeps its 451 instead of being downgraded to 301.
+* Fixed: the plugin header no longer claims 28 modules. The dashboard, the readme and the docs all list 27.
 
 = 4.0.13 =
 * Added: RSS Feed Optimizer module, with attribution before and after feed entries (\`%site%\`, \`%url%\`, \`%link%\`, \`%title%\`, \`%author%\`, \`%year%\`) and an optional media stripper.
