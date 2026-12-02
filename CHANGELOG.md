@@ -42,6 +42,40 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 - A floating GoPixel SEO panel in the **Divi, SeedProd, Beaver Builder and Bricks Builder** editors with the same fields and AJAX saving.
 - The Gutenberg sidebar and the classic metabox now list every supported schema type and show a custom JSON-LD box for the Custom type.
 
+## [4.0.11]
+
+### Added
+
+- A "try it out on your free dummy site" link (TasteWP) in the plugin description, the installation steps and the dashboard header, so the plugin can be tested on a disposable WordPress install before it goes near a real site.
+
+## [4.0.10]
+
+### Fixed
+
+- WooCommerce product pages no longer carry an extra Article entity next to WooCommerce's Product schema; the WebSite, Organization and Breadcrumb entities are kept.
+- Internal search results, 404s, password-protected posts and empty taxonomy archives are now noindexed through WordPress's single robots tag, and per-post robots, noarchive and nosnippet settings feed that same tag instead of printing a second one.
+- LocalBusiness JSON-LD is only output on the front page or a page that embeds the Local SEO shortcode, and only when a postal address (street or city) is configured, so name/url-only markup is no longer injected on every URL.
+- The author box no longer prints a hard-coded "Verified Author (E-E-A-T)" badge that the plugin cannot verify.
+- `%acf(field)%` and `%title%` style variables in SEO titles and descriptions now resolve: the ACF resolver is registered on the meta-variable filter, and saving through the metabox or the block editor no longer strips the leading `%ac`.
+- WooCommerce products now have their own XML sitemap, listed in the sitemap index, and out-of-stock products are skipped when "Noindex permanently out-of-stock products" is on.
+- bbPress forum and topic titles no longer repeat the site name ("Topic | Site - Site").
+- IndexNow submissions are validated against the site host and http(s) scheme before being sent, so unrelated URLs cannot make the batch fail.
+- AMP pages keep the AMP plugin's own metadata; the option that emptied it (and broke AMP metadata) is gone.
+- The Gemini API key is never printed into the settings page HTML; the field shows only the last four characters, an empty submit keeps the stored key, and removal is an explicit checkbox.
+
+### Changed
+
+- The Anti-Spam & CAPTCHA module was advertised in the app but never existed in the plugin, so it has been removed from the module list, the analyzer checks and the readme instead of claiming protection that is not there.
+
+## [4.0.9]
+
+### Fixed
+
+- The Rank Math migration now copies title, description, canonical, robots, social and schema values into GoPixel keys instead of rewriting Rank Math's own rows. Rank Math data is never renamed or deleted, existing GoPixel values are preserved, and the import runs in batches.
+- The AI meta and AI keyword endpoints now call Gemini and return its JSON, or a clear error when no API key is saved or the request fails. Hard-coded sentence templates and invented keyword volumes are gone, and the editor sidebar no longer shows made-up suggestions when the call fails.
+- The video, image, news and web story sitemaps are no longer shadowed by the post sitemap route, so each of those URLs serves its own document again.
+- Exactly one canonical tag is printed per page and none on search or 404 pages; home, archive and paged views now get their own canonical instead of none.
+
 ## [4.0.8] — Public beta
 
 ### Added
@@ -112,4 +146,4 @@ The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 
 ## Beta status
 
-Version 4.0.8 is a public beta. It is not production-ready, has no rollback guarantee, and can affect indexing, redirects or stored data. Test on staging with a verified backup. See the [README](README.md#beta-limitations) for the current known gaps.
+Version 4.0.14 is a public beta. It is not production-ready, has no rollback guarantee, and can affect indexing, redirects or stored data. Test on staging with a verified backup. See the [README](README.md#beta-limitations) for the current known gaps.
