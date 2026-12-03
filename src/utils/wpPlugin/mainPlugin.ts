@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 27 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.0.14
+ * Version:           4.0.15
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.0.14');
+    define('GOPIXEL_SEO_VERSION', '4.0.15');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -98,24 +98,119 @@ foreach ($gopixel_includes as $inc) {
     }
 }
 
+/**
+ * API keys are kept in their own option, created with autoload disabled, so they
+ * are not shipped on every front-end request together with the settings option.
+ * Readers must always go through gopixel_seo_get_credential().
+ */
+if (!function_exists('gopixel_seo_get_credentials')) {
+    function gopixel_seo_get_credentials() {
+        $credentials = get_option('gopixel_credentials', array());
+        return is_array($credentials) ? $credentials : array();
+    }
+}
+if (!function_exists('gopixel_seo_get_credential')) {
+    function gopixel_seo_get_credential($name) {
+        $credentials = gopixel_seo_get_credentials();
+        if (!empty($credentials[$name])) {
+            return (string) $credentials[$name];
+        }
+
+        // Fallback for sites where the migration has not run yet.
+        $legacy_options = array(
+            'gemini_api_key'   => 'gopixel_seo_options',
+            'indexnow_api_key' => 'gopixel_seo_options',
+            'gsc_api_key'      => 'gopixel_analytics_options',
+        );
+        if (isset($legacy_options[$name])) {
+            $options = get_option($legacy_options[$name], array());
+            if (is_array($options) && !empty($options[$name])) {
+                return (string) $options[$name];
+            }
+        }
+
+        return '';
+    }
+}
+if (!function_exists('gopixel_seo_set_credential')) {
+    function gopixel_seo_set_credential($name, $value) {
+        $credentials = gopixel_seo_get_credentials();
+        $value = trim((string) $value);
+        if ('' === $value) {
+            unset($credentials[$name]);
+        } else {
+            $credentials[$name] = $value;
+        }
+        // The third argument is $autoload: never autoload credentials.
+        return update_option('gopixel_credentials', $credentials, false);
+    }
+}
+if (!function_exists('gopixel_seo_studio_migrate_credentials')) {
+    /**
+     * Moves keys out of the autoloaded settings options into gopixel_credentials.
+     */
+    function gopixel_seo_studio_migrate_credentials() {
+        if (get_option('gopixel_credentials_migrated')) {
+            return;
+        }
+
+        $credentials = gopixel_seo_get_credentials();
+
+        $main_options = get_option('gopixel_seo_options', array());
+        if (is_array($main_options)) {
+            $changed = false;
+            foreach (array('gemini_api_key', 'indexnow_api_key') as $name) {
+                if (!empty($main_options[$name]) && empty($credentials[$name])) {
+                    $credentials[$name] = (string) $main_options[$name];
+                }
+                if (array_key_exists($name, $main_options)) {
+                    unset($main_options[$name]);
+                    $changed = true;
+                }
+            }
+            if ($changed) {
+                update_option('gopixel_seo_options', $main_options);
+            }
+        }
+
+        $analytics_options = get_option('gopixel_analytics_options', array());
+        if (is_array($analytics_options) && array_key_exists('gsc_api_key', $analytics_options)) {
+            if (!empty($analytics_options['gsc_api_key']) && empty($credentials['gsc_api_key'])) {
+                $credentials['gsc_api_key'] = (string) $analytics_options['gsc_api_key'];
+            }
+            unset($analytics_options['gsc_api_key']);
+            update_option('gopixel_analytics_options', $analytics_options);
+        }
+
+        update_option('gopixel_credentials', $credentials, false);
+        update_option('gopixel_credentials_migrated', 1);
+    }
+}
+add_action('admin_init', 'gopixel_seo_studio_migrate_credentials');
+
 // Activation hook
 register_activation_hook(__FILE__, 'gopixel_seo_studio_activation');
 function gopixel_seo_studio_activation() {
     $existing = get_option('gopixel_seo_options');
     if (!is_array($existing)) {
         update_option('gopixel_seo_options', array(
-            'gemini_api_key'            => '',
             'enable_content_ai'         => true,
             'default_schema_type'       => 'Article',
             'auto_generate_slug'        => true,
             'noindex_empty_taxonomies'  => true,
             'auto_image_alt'            => true,
             'auto_image_title'          => true,
-            'indexnow_api_key'          => wp_generate_password(32, false),
             'title_separator'           => '-',
             'google_site_verification'  => '',
             'bing_site_verification'    => '',
         ));
+    }
+
+    // Keys live in their own non-autoloaded option; the IndexNow key is created
+    // once, here, instead of lazily during a public request.
+    gopixel_seo_studio_migrate_credentials();
+    if ('' === gopixel_seo_get_credential('indexnow_api_key')) {
+        gopixel_seo_set_credential('indexnow_api_key', wp_generate_password(32, false));
     }
 
     if (!is_array(get_option('gopixel_active_modules'))) {
@@ -148,6 +243,17 @@ if (!function_exists('gopixel_seo_studio_migrate_stored_data')) {
     function gopixel_seo_studio_migrate_stored_data() {
         global $wpdb;
 
+        // The copy walks postmeta/termmeta in 500-row batches, so it is limited to
+        // administrators and serialised with a lock: two concurrent admin requests
+        // would otherwise run the same import twice.
+        if (!did_action('activate_') && function_exists('current_user_can') && !current_user_can('manage_options')) {
+            return;
+        }
+        if (get_transient('gopixel_seo_migration_lock')) {
+            return;
+        }
+        set_transient('gopixel_seo_migration_lock', 1, 5 * MINUTE_IN_SECONDS);
+
         if (!get_option('gopixel_meta_keys_migrated')) {
             // Copy, never rename: Rank Math keeps every row it wrote.
             gopixel_seo_studio_copy_rank_math_meta($wpdb->postmeta, 'post_id', 'post');
@@ -178,6 +284,8 @@ if (!function_exists('gopixel_seo_studio_migrate_stored_data')) {
             }
             update_option('gopixel_legacy_options_migrated', 1);
         }
+
+        delete_transient('gopixel_seo_migration_lock');
     }
 }
 if (!function_exists('gopixel_seo_studio_copy_rank_math_meta')) {
@@ -491,6 +599,10 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
         public function init_plugin() {
             $this->register_post_meta_fields();
 
+            // Sitemap and feed routes change between versions. Flush once after an
+            // update so /sitemap.xml and friends resolve without a manual Permalinks save.
+            $this->maybe_flush_rewrite_rules();
+
             // Block-editor saves finish after wp_after_insert_post, so hook the REST
             // completion action for every public type to store the score then.
             foreach (get_post_types(array('public' => true)) as $type) {
@@ -502,6 +614,49 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             if ($post instanceof WP_Post) {
                 $this->store_seo_score($post->ID, $post);
             }
+        }
+
+        /**
+         * Soft-flushes rewrite rules once per plugin version. add_rewrite_rule()
+         * only affects the stored rules after a flush, so without this an installed
+         * site keeps the previous sitemap and feed routes until Permalinks is saved.
+         */
+        private function maybe_flush_rewrite_rules() {
+            if (get_option('gopixel_rewrite_rules_version') === GOPIXEL_SEO_VERSION) {
+                return;
+            }
+            flush_rewrite_rules(false);
+            update_option('gopixel_rewrite_rules_version', GOPIXEL_SEO_VERSION);
+        }
+
+        /**
+         * The robots meta tag only understands two states per directive, so the
+         * stored value is normalised instead of keeping whatever was posted.
+         */
+        public static function sanitize_robots_index($value) {
+            return ('noindex' === strtolower(trim((string) $value))) ? 'noindex' : 'index';
+        }
+
+        public static function sanitize_robots_follow($value) {
+            return ('nofollow' === strtolower(trim((string) $value))) ? 'nofollow' : 'follow';
+        }
+
+        /**
+         * noarchive/nosnippet are stored as '1' or '' (absent).
+         */
+        public static function sanitize_robots_flag($value) {
+            $value = strtolower(trim((string) $value));
+            return in_array($value, array('1', 'yes', 'true', 'on'), true) ? '1' : '';
+        }
+
+        /**
+         * Unknown schema types were stored verbatim and then silently dropped the
+         * JSON-LD graph on the frontend, so only advertised types are accepted.
+         */
+        public static function sanitize_schema_type($value) {
+            $value = trim((string) $value);
+            $types = class_exists('GoPixel_Schema') ? GoPixel_Schema::get_supported_types() : array('Article', 'BlogPosting', 'NewsArticle', 'Product', 'FAQPage', 'HowTo', 'Custom');
+            return in_array($value, $types, true) ? $value : 'Article';
         }
 
         /**
@@ -560,6 +715,18 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                             return current_user_can('edit_post', $object_id);
                         },
                         'sanitize_callback' => function($value) use ($key, $type, $url_keys) {
+                            if ('gopixel_robots_index' === $key) {
+                                return self::sanitize_robots_index($value);
+                            }
+                            if ('gopixel_robots_follow' === $key) {
+                                return self::sanitize_robots_follow($value);
+                            }
+                            if ('gopixel_robots_noarchive' === $key || 'gopixel_robots_nosnippet' === $key) {
+                                return self::sanitize_robots_flag($value);
+                            }
+                            if ('gopixel_schema_type' === $key) {
+                                return self::sanitize_schema_type($value);
+                            }
                             if ('integer' === $type) {
                                 return absint($value);
                             }
@@ -597,14 +764,14 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             );
 
             $options = get_option('gopixel_seo_options', array());
-            $has_gemini = is_array($options) && !empty($options['gemini_api_key']);
+            $has_gemini = '' !== gopixel_seo_get_credential('gemini_api_key');
 
             wp_localize_script('gopixel-seo-gutenberg', 'gopixelSeoSettings', array(
                 'restUrl'        => esc_url_raw(rest_url('gopixel/v1/')),
                 'nonce'          => wp_create_nonce('wp_rest'),
                 'hasGeminiKey'   => $has_gemini,
                 'pluginUrl'      => GOPIXEL_SEO_URL,
-                'defaultSchema'  => is_array($options) && !empty($options['default_schema_type']) ? $options['default_schema_type'] : 'Article',
+                'defaultSchema'  => is_array($options) && !empty($options['default_schema_type']) ? self::sanitize_schema_type($options['default_schema_type']) : 'Article',
                 'siteName'       => get_bloginfo('name'),
                 'siteUrl'        => home_url(),
                 'titleSeparator' => is_array($options) && !empty($options['title_separator']) ? $options['title_separator'] : '-',
@@ -638,6 +805,12 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             $schema_type  = get_post_meta($post->ID, '_gopixel_schema_type', true) ?: 'Article';
             $schema_data  = get_post_meta($post->ID, '_gopixel_schema_data', true);
             $robots_index = get_post_meta($post->ID, '_gopixel_robots_index', true) ?: 'index';
+            $robots_follow = get_post_meta($post->ID, '_gopixel_robots_follow', true) ?: 'follow';
+            $noarchive    = get_post_meta($post->ID, '_gopixel_robots_noarchive', true);
+            $nosnippet    = get_post_meta($post->ID, '_gopixel_robots_nosnippet', true);
+            $social_title = get_post_meta($post->ID, '_gopixel_social_title', true);
+            $social_desc  = get_post_meta($post->ID, '_gopixel_social_description', true);
+            $social_image = get_post_meta($post->ID, '_gopixel_social_image', true);
             $score        = get_post_meta($post->ID, '_gopixel_seo_score', true);
             $score        = ($score !== '') ? intval($score) : 0;
             $score_color  = $score >= 80 ? '#10b981' : ($score >= 50 ? '#f59e0b' : '#ef4444');
@@ -678,17 +851,44 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                             </select>
                         </p>
                         <p style="margin:0;">
-                            <label><strong><?php _e('Robots Meta:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <label><strong><?php _e('Robots Index:', 'gopixel-seo-studio'); ?></strong></label><br/>
                             <select name="gopixel_robots_index" style="width:100%;">
                                 <option value="index" <?php selected($robots_index, 'index'); ?>>Index (Default)</option>
                                 <option value="noindex" <?php selected($robots_index, 'noindex'); ?>>Noindex</option>
                             </select>
                         </p>
                         <p style="margin:0;">
+                            <label><strong><?php _e('Robots Follow:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <select name="gopixel_robots_follow" style="width:100%;">
+                                <option value="follow" <?php selected($robots_follow, 'follow'); ?>>Follow (Default)</option>
+                                <option value="nofollow" <?php selected($robots_follow, 'nofollow'); ?>>Nofollow</option>
+                            </select>
+                        </p>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <p style="margin:0;">
                             <label><strong><?php _e('Canonical URL:', 'gopixel-seo-studio'); ?></strong></label><br/>
                             <input type="url" name="gopixel_canonical_url" value="<?php echo esc_attr($canonical); ?>" style="width:100%;" placeholder="https://..." />
                         </p>
+                        <p style="margin:0;display:flex;gap:18px;align-items:flex-end;">
+                            <label><input type="checkbox" name="gopixel_robots_noarchive" value="1" <?php checked($noarchive, '1'); ?> /> <?php _e('No Archive', 'gopixel-seo-studio'); ?></label>
+                            <label><input type="checkbox" name="gopixel_robots_nosnippet" value="1" <?php checked($nosnippet, '1'); ?> /> <?php _e('No Snippet', 'gopixel-seo-studio'); ?></label>
+                        </p>
                     </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <p style="margin:0;">
+                            <label><strong><?php _e('Social Title:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <input type="text" name="gopixel_social_title" value="<?php echo esc_attr($social_title); ?>" class="large-text" placeholder="Open Graph / Twitter title" />
+                        </p>
+                        <p style="margin:0;">
+                            <label><strong><?php _e('Social Image URL:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <input type="url" name="gopixel_social_image" value="<?php echo esc_attr($social_image); ?>" class="large-text" placeholder="https://..." />
+                        </p>
+                    </div>
+                    <p style="margin:0;">
+                        <label><strong><?php _e('Social Description:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                        <textarea name="gopixel_social_description" rows="2" class="large-text" placeholder="Open Graph / Twitter description"><?php echo esc_textarea($social_desc); ?></textarea>
+                    </p>
                     <p style="margin:0;">
                         <label><strong><?php _e('Custom Schema JSON-LD:', 'gopixel-seo-studio'); ?></strong></label><br/>
                         <textarea name="gopixel_schema_data" rows="5" class="large-text code" style="font-family:monospace;" placeholder='{ "@context": "https://schema.org", "@type": "Thing" }'><?php echo esc_textarea($schema_data); ?></textarea>
@@ -716,27 +916,62 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                 'gopixel_description',
                 'gopixel_canonical_url',
                 'gopixel_robots_index',
+                'gopixel_robots_follow',
                 'gopixel_schema_type',
                 'gopixel_schema_data',
+                'gopixel_social_title',
+                'gopixel_social_description',
+                'gopixel_social_image',
             );
 
             foreach ($fields as $f) {
-                if (isset($_POST[$f])) {
-                    $raw = wp_unslash($_POST[$f]);
-                    if ('gopixel_schema_data' === $f) {
+                if (!isset($_POST[$f])) {
+                    continue;
+                }
+
+                $raw = wp_unslash($_POST[$f]);
+
+                switch ($f) {
+                    case 'gopixel_schema_data':
                         // Raw JSON-LD: only array/object payloads are kept.
                         $decoded = json_decode($raw, true);
                         $value   = (is_array($decoded) && !empty($decoded)) ? wp_json_encode($decoded) : '';
-                    } elseif ('gopixel_canonical_url' === $f) {
+                        break;
+                    case 'gopixel_canonical_url':
+                    case 'gopixel_social_image':
                         $value = esc_url_raw($raw);
-                    } else {
-                        $value = sanitize_text_field($raw);
-                    }
-                    if ('gopixel_title' === $f || 'gopixel_description' === $f) {
+                        break;
+                    case 'gopixel_robots_index':
+                        $value = self::sanitize_robots_index($raw);
+                        break;
+                    case 'gopixel_robots_follow':
+                        $value = self::sanitize_robots_follow($raw);
+                        break;
+                    case 'gopixel_schema_type':
+                        $value = self::sanitize_schema_type($raw);
+                        break;
+                    case 'gopixel_title':
+                    case 'gopixel_description':
+                    case 'gopixel_social_title':
+                    case 'gopixel_social_description':
                         // Keep %acf(...)% and %title% tokens intact for the frontend.
                         $value = self::sanitize_dynamic_meta($raw);
-                    }
-                    update_post_meta($post_id, '_' . $f, $value);
+                        break;
+                    default:
+                        $value = sanitize_text_field($raw);
+                        break;
+                }
+
+                update_post_meta($post_id, '_' . $f, $value);
+            }
+
+            // Unchecked checkboxes post nothing, so an absent field means off.
+            foreach (array('gopixel_robots_noarchive', 'gopixel_robots_nosnippet') as $flag) {
+                $on = isset($_POST[$flag]) ? self::sanitize_robots_flag(wp_unslash($_POST[$flag])) : '';
+                if ('' === $on) {
+                    delete_post_meta($post_id, '_' . $flag);
+                } else {
+                    update_post_meta($post_id, '_' . $flag, $on);
                 }
             }
 

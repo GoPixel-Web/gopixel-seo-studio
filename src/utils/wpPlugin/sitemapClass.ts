@@ -19,6 +19,9 @@ if (!class_exists('GoPixel_Sitemap')) {
 
         public static function add_rewrite_rules() {
             add_rewrite_rule('^sitemap_index\\.xml$', 'index.php?gopixel_sitemap=index', 'top');
+            // Legacy /sitemap.xml: serve this module's index instead of letting core
+            // redirect it to wp-sitemap.xml, so robots.txt and the sitemap agree.
+            add_rewrite_rule('^sitemap\\.xml$', 'index.php?gopixel_sitemap=index', 'top');
             // Only the sitemaps this module generates. A catch-all here would shadow the
             // video, image, news and web story sitemaps and serve the post sitemap instead.
             add_rewrite_rule('^(post|page|product|category)-sitemap\\.xml$', 'index.php?gopixel_sitemap=$matches[1]', 'top');

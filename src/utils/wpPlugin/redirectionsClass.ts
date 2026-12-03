@@ -11,6 +11,24 @@ if (!class_exists('GoPixel_Redirections')) {
 
     class GoPixel_Redirections {
 
+        /**
+         * Every front-end request is matched against the full rule list, so the
+         * number of stored rules is capped.
+         */
+        const MAX_REDIRECTS = 500;
+
+        /**
+         * Why the last add_redirect() call failed ('target', 'source', 'limit'),
+         * so the admin screen can show the right notice.
+         */
+        public static $last_error = '';
+
+        /**
+         * Hits collected during this request, written in one option update on
+         * shutdown instead of one update per matched redirect.
+         */
+        private static $hit_buffer = array();
+
         public static function init() {
             add_action('template_redirect', array(__CLASS__, 'handle_redirects'), 1);
             add_action('template_redirect', array(__CLASS__, 'log_404'), 99);
@@ -63,28 +81,42 @@ if (!class_exists('GoPixel_Redirections')) {
         }
 
         public static function add_redirect($source, $target, $code = 301) {
-            if (!self::is_safe_target($target)) {
+            self::$last_error = '';
+
+            $code = self::sanitize_code($code);
+
+            // 410/451 rules only answer with a status; they have no destination.
+            $is_status_only = in_array($code, array(410, 451), true);
+            $target = trim((string) $target);
+
+            if (!$is_status_only && !self::is_safe_target($target)) {
+                self::$last_error = 'target';
                 return false;
             }
 
             $redirects = self::get_redirects();
             $source = untrailingslashit(sanitize_text_field($source));
             if ('' === $source) {
+                self::$last_error = 'source';
                 return false;
             }
             if ('/' !== substr($source, 0, 1)) {
                 $source = '/' . $source;
             }
-            $target = esc_url_raw($target);
-            $code = self::sanitize_code($code);
 
             $id = md5($source);
+            if (!isset($redirects[$id]) && count($redirects) >= self::MAX_REDIRECTS) {
+                self::$last_error = 'limit';
+                return false;
+            }
+
             $redirects[$id] = array(
                 'id' => $id,
                 'source' => $source,
-                'target' => $target,
+                'target' => $is_status_only ? '' : esc_url_raw($target),
                 'code' => $code,
-                'hits' => 0,
+                // Keep the counter when an existing rule is replaced.
+                'hits' => isset($redirects[$id]['hits']) ? (int) $redirects[$id]['hits'] : 0,
                 'created' => current_time('mysql')
             );
 
@@ -110,18 +142,26 @@ if (!class_exists('GoPixel_Redirections')) {
                 return;
             }
 
+            $redirects = self::get_redirects();
+            if (empty($redirects)) {
+                return;
+            }
+
             $raw_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '/';
             $current_uri = self::request_path($raw_uri);
-            $redirects = self::get_redirects();
 
             foreach ($redirects as $key => $rule) {
-                $source = self::request_path($rule['source']);
+                $source = self::request_path(isset($rule['source']) ? $rule['source'] : '');
 
                 // Exact path match, ignoring query strings and trailing slashes.
                 if ($current_uri === $source) {
-                    // Increment hits
-                    $redirects[$key]['hits'] = isset($rule['hits']) ? ($rule['hits'] + 1) : 1;
-                    update_option('gopixel_redirections', $redirects, false);
+                    // Queue the hit; the option is written once, on shutdown.
+                    $rule_id = isset($rule['id']) ? (string) $rule['id'] : (string) $key;
+                    if (!isset(self::$hit_buffer[$rule_id])) {
+                        self::$hit_buffer[$rule_id] = 0;
+                        add_action('shutdown', array(__CLASS__, 'flush_hit_counts'));
+                    }
+                    self::$hit_buffer[$rule_id]++;
 
                     $code = self::sanitize_code(isset($rule['code']) ? $rule['code'] : 301);
                     if ($code === 410 || $code === 451) {
@@ -133,11 +173,38 @@ if (!class_exists('GoPixel_Redirections')) {
                         exit('410 Gone - The requested resource has been permanently deleted.');
                     }
 
-                    if (self::is_safe_target($rule['target'])) {
+                    if (isset($rule['target']) && self::is_safe_target($rule['target'])) {
                         wp_redirect($rule['target'], $code);
                         exit;
                     }
                 }
+            }
+        }
+
+        /**
+         * Writes the hits collected during this request in a single option update.
+         */
+        public static function flush_hit_counts() {
+            if (empty(self::$hit_buffer)) {
+                return;
+            }
+
+            $hits = self::$hit_buffer;
+            self::$hit_buffer = array();
+
+            $redirects = self::get_redirects();
+            $changed = false;
+
+            foreach ($hits as $id => $count) {
+                if (!isset($redirects[$id])) {
+                    continue;
+                }
+                $redirects[$id]['hits'] = (isset($redirects[$id]['hits']) ? (int) $redirects[$id]['hits'] : 0) + (int) $count;
+                $changed = true;
+            }
+
+            if ($changed) {
+                update_option('gopixel_redirections', $redirects, false);
             }
         }
 

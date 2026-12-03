@@ -256,6 +256,12 @@ class GoPixel_Elementor {
                 $value = class_exists('GoPixel_SEO_Studio_Plugin') ? GoPixel_SEO_Studio_Plugin::sanitize_dynamic_meta($raw) : wp_kses_post($raw);
             } elseif ('gopixel_canonical_url' === $control) {
                 $value = esc_url_raw($raw);
+            } elseif ('gopixel_robots_index' === $control && class_exists('GoPixel_SEO_Studio_Plugin')) {
+                $value = GoPixel_SEO_Studio_Plugin::sanitize_robots_index($raw);
+            } elseif ('gopixel_robots_follow' === $control && class_exists('GoPixel_SEO_Studio_Plugin')) {
+                $value = GoPixel_SEO_Studio_Plugin::sanitize_robots_follow($raw);
+            } elseif ('gopixel_schema_type' === $control && class_exists('GoPixel_SEO_Studio_Plugin')) {
+                $value = GoPixel_SEO_Studio_Plugin::sanitize_schema_type($raw);
             } else {
                 $value = sanitize_text_field($raw);
             }

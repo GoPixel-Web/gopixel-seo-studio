@@ -11,6 +11,13 @@ if (!class_exists('GoPixel_Rest_Api')) {
 
     class GoPixel_Rest_Api {
 
+        /**
+         * Buckets already authorised during this request. Core can run a route's
+         * permission callback more than once per request, and counting twice would
+         * halve every limit.
+         */
+        private static $authorized = array();
+
         public static function init() {
             add_action('rest_api_init', array(__CLASS__, 'register_routes'));
         }
@@ -21,7 +28,7 @@ if (!class_exists('GoPixel_Rest_Api')) {
                 'methods' => 'POST',
                 'callback' => array(__CLASS__, 'handle_analyze'),
                 'permission_callback' => function() {
-                    return current_user_can('edit_posts');
+                    return self::authorize('analyze', 'edit_posts', 20);
                 }
             ));
 
@@ -30,7 +37,7 @@ if (!class_exists('GoPixel_Rest_Api')) {
                 'methods' => 'POST',
                 'callback' => array(__CLASS__, 'handle_ai_keywords'),
                 'permission_callback' => function() {
-                    return current_user_can('manage_options');
+                    return self::authorize('ai', 'manage_options', 10);
                 }
             ));
 
@@ -39,7 +46,7 @@ if (!class_exists('GoPixel_Rest_Api')) {
                 'methods' => 'POST',
                 'callback' => array(__CLASS__, 'handle_ai_meta'),
                 'permission_callback' => function() {
-                    return current_user_can('manage_options');
+                    return self::authorize('ai', 'manage_options', 10);
                 }
             ));
 
@@ -48,15 +55,68 @@ if (!class_exists('GoPixel_Rest_Api')) {
                 'methods' => 'POST',
                 'callback' => array(__CLASS__, 'handle_instant_index'),
                 'permission_callback' => function() {
-                    return current_user_can('manage_options');
+                    return self::authorize('index', 'manage_options', 20);
                 }
             ));
         }
 
         /**
-         * Returns the saved Gemini API key, or an empty string.
+         * Capability check plus a per-user rate limit for the endpoints that spend
+         * the site owner's API credits. Returns true or a WP_Error (HTTP 429).
+         */
+        private static function authorize($bucket, $capability, $limit) {
+            if (!current_user_can($capability)) {
+                return new WP_Error(
+                    'rest_forbidden',
+                    'Sorry, you are not allowed to do that.',
+                    array('status' => rest_authorization_required_code())
+                );
+            }
+
+            $user_id = get_current_user_id();
+            if (!$user_id) {
+                return new WP_Error('rest_forbidden', 'Sorry, you are not allowed to do that.', array('status' => 401));
+            }
+
+            // A route's permission callback can run twice in one request; only the
+            // first call may spend a token.
+            if (isset(self::$authorized[$bucket])) {
+                return true;
+            }
+
+            $key  = 'gopixel_rl_' . $bucket . '_' . $user_id;
+            $hits = (int) get_transient($key);
+
+            if ($hits >= $limit) {
+                $retry_after = MINUTE_IN_SECONDS;
+                if (!headers_sent()) {
+                    header('Retry-After: ' . $retry_after);
+                }
+                return new WP_Error(
+                    'gopixel_rate_limited',
+                    sprintf('Too many requests. Try again in %d seconds.', $retry_after),
+                    array('status' => 429)
+                );
+            }
+
+            set_transient($key, $hits + 1, MINUTE_IN_SECONDS);
+            self::$authorized[$bucket] = true;
+            return true;
+        }
+
+        /**
+         * Returns the saved Gemini API key, or an empty string. It lives in the
+         * non-autoloaded credentials option; the legacy location is still read for
+         * sites that have not run the migration yet.
          */
         private static function get_ai_api_key() {
+            if (function_exists('gopixel_seo_get_credential')) {
+                $key = gopixel_seo_get_credential('gemini_api_key');
+                if ('' !== $key) {
+                    return $key;
+                }
+            }
+
             $options = get_option('gopixel_seo_options', array());
             if (is_array($options) && !empty($options['gemini_api_key'])) {
                 return trim((string) $options['gemini_api_key']);
@@ -240,7 +300,16 @@ if (!class_exists('GoPixel_Rest_Api')) {
 
             if (class_exists('GoPixel_Instant_Indexing')) {
                 $res = GoPixel_Instant_Indexing::submit_urls($urls);
-                return rest_ensure_response(array('success' => $res));
+                if (!$res) {
+                    // Report the real outcome instead of a body claiming success
+                    // inside an HTTP 200 response.
+                    return new WP_Error(
+                        'gopixel_index_failed',
+                        'IndexNow did not accept the submission. Check that the key file is publicly reachable.',
+                        array('status' => 502)
+                    );
+                }
+                return rest_ensure_response(array('success' => true));
             }
 
             return new WP_Error('no_module', 'Instant indexing module missing', array('status' => 500));

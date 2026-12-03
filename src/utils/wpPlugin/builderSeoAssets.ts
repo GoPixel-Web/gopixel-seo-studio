@@ -124,12 +124,27 @@ export const BUILDER_SEO_JS = `(function () {
         });
     }
 
+    // Values are interpolated into markup below, so escape them instead of trusting
+    // the configuration to contain only safe text.
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[character];
+        });
+    }
+
     function build() {
         root = document.createElement('div');
         root.className = 'gpbs';
 
         var options = (cfg.schemaTypes || ['Article']).map(function (type) {
-            return '<option value="' + type + '">' + (type === 'Custom' ? 'Custom (raw JSON-LD)' : type) + '</option>';
+            var label = (type === 'Custom') ? 'Custom (raw JSON-LD)' : type;
+            return '<option value="' + escapeHtml(type) + '">' + escapeHtml(label) + '</option>';
         }).join('');
 
         root.innerHTML =
@@ -140,7 +155,7 @@ export const BUILDER_SEO_JS = `(function () {
             '<div class="gpbs-panel" id="gpbs-panel" role="dialog" aria-label="GoPixel SEO">' +
                 '<div class="gpbs-head">' +
                     '<strong>GoPixel SEO</strong>' +
-                    '<span class="gpbs-builder">' + (cfg.builder || '') + '</span>' +
+                    '<span class="gpbs-builder">' + escapeHtml(cfg.builder || '') + '</span>' +
                     '<button type="button" class="gpbs-close" aria-label="Close">&times;</button>' +
                 '</div>' +
                 '<div class="gpbs-body">' +

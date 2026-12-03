@@ -13,6 +13,28 @@ if (!class_exists('GoPixel_Admin')) {
 
     class GoPixel_Admin {
 
+        /**
+         * Verification tokens are printed inside a meta tag, so only characters
+         * that belong in one are kept.
+         */
+        private static function sanitize_verification_code($value) {
+            $value = trim((string) $value);
+            $value = preg_replace('/[^A-Za-z0-9._:\-]/', '', $value);
+            return substr((string) $value, 0, 100);
+        }
+
+        /**
+         * GA4/GTM/Universal Analytics measurement IDs only; anything else would
+         * break the injected gtag snippet.
+         */
+        private static function sanitize_ga4_id($value) {
+            $value = trim((string) $value);
+            if ('' === $value) {
+                return '';
+            }
+            return preg_match('/^(?:G|UA|GTM|AW)-[A-Za-z0-9\-]{4,24}$/', $value) ? $value : '';
+        }
+
         public static function init() {
             add_action('admin_menu', array(__CLASS__, 'register_admin_menus'));
             add_action('admin_enqueue_scripts', array(__CLASS__, 'enqueue_admin_assets'));
@@ -165,22 +187,22 @@ if (!class_exists('GoPixel_Admin')) {
                 $opts = get_option('gopixel_seo_options', array());
                 // The field renders masked and empty, so a blank submit means "keep the
                 // stored key" instead of wiping it; removal is an explicit checkbox.
+                // Credentials live in their own non-autoloaded option, never here.
+                unset($opts['gemini_api_key'], $opts['indexnow_api_key']);
                 $submitted_key = isset($_POST['gemini_api_key']) ? trim(sanitize_text_field(wp_unslash($_POST['gemini_api_key']))) : '';
                 if (isset($_POST['clear_gemini_api_key'])) {
-                    $opts['gemini_api_key'] = '';
+                    gopixel_seo_set_credential('gemini_api_key', '');
                 } elseif ('' !== $submitted_key) {
-                    $opts['gemini_api_key'] = $submitted_key;
-                } elseif (!isset($opts['gemini_api_key'])) {
-                    $opts['gemini_api_key'] = '';
+                    gopixel_seo_set_credential('gemini_api_key', $submitted_key);
                 }
-                $opts['default_schema_type'] = (isset($_POST['default_schema_type']) ? sanitize_text_field(wp_unslash($_POST['default_schema_type'])) : '');
+                $opts['default_schema_type'] = (isset($_POST['default_schema_type']) ? GoPixel_SEO_Studio_Plugin::sanitize_schema_type(wp_unslash($_POST['default_schema_type'])) : 'Article');
                 $opts['title_separator'] = (isset($_POST['title_separator']) ? sanitize_text_field(wp_unslash($_POST['title_separator'])) : '');
                 $opts['auto_generate_slug'] = isset($_POST['auto_generate_slug']);
                 $opts['noindex_empty_taxonomies'] = isset($_POST['noindex_empty_taxonomies']);
                 $opts['auto_image_alt'] = isset($_POST['auto_image_alt']);
                 $opts['auto_image_title'] = isset($_POST['auto_image_title']);
-                $opts['google_site_verification'] = (isset($_POST['google_site_verification']) ? sanitize_text_field(wp_unslash($_POST['google_site_verification'])) : '');
-                $opts['bing_site_verification'] = (isset($_POST['bing_site_verification']) ? sanitize_text_field(wp_unslash($_POST['bing_site_verification'])) : '');
+                $opts['google_site_verification'] = self::sanitize_verification_code(isset($_POST['google_site_verification']) ? wp_unslash($_POST['google_site_verification']) : '');
+                $opts['bing_site_verification'] = self::sanitize_verification_code(isset($_POST['bing_site_verification']) ? wp_unslash($_POST['bing_site_verification']) : '');
                 update_option('gopixel_seo_options', $opts);
                 update_option('gopixel_delete_data_on_uninstall', isset($_POST['delete_data_on_uninstall']) ? 1 : 0);
 
@@ -260,9 +282,9 @@ if (!class_exists('GoPixel_Admin')) {
                 // Helper to extract content="value" if user pasted a full <meta> tag
                 $extract_code = function($input) {
                     if (preg_match('/content[[:space:]]*=[[:space:]]*("([^"]*)"|\\x27([^\\x27]*)\\x27)/i', $input, $m)) {
-                        return (isset($m[2]) && '' !== $m[2]) ? $m[2] : (isset($m[3]) ? $m[3] : '');
+                        return self::sanitize_verification_code((isset($m[2]) && '' !== $m[2]) ? $m[2] : (isset($m[3]) ? $m[3] : ''));
                     }
-                    return sanitize_text_field($input);
+                    return self::sanitize_verification_code($input);
                 };
 
                 $google_v = $extract_code($google_raw);
@@ -271,10 +293,10 @@ if (!class_exists('GoPixel_Admin')) {
                 $webmaster_opts = array(
                     'google_verify'    => $google_v,
                     'bing_verify'      => $bing_v,
-                    'baidu_verify'     => (isset($_POST['baidu_verify']) ? sanitize_text_field(wp_unslash($_POST['baidu_verify'])) : ''),
-                    'yandex_verify'    => (isset($_POST['yandex_verify']) ? sanitize_text_field(wp_unslash($_POST['yandex_verify'])) : ''),
-                    'pinterest_verify' => (isset($_POST['pinterest_verify']) ? sanitize_text_field(wp_unslash($_POST['pinterest_verify'])) : ''),
-                    'norton_verify'    => (isset($_POST['norton_verify']) ? sanitize_text_field(wp_unslash($_POST['norton_verify'])) : ''),
+                    'baidu_verify'     => self::sanitize_verification_code(isset($_POST['baidu_verify']) ? wp_unslash($_POST['baidu_verify']) : ''),
+                    'yandex_verify'    => self::sanitize_verification_code(isset($_POST['yandex_verify']) ? wp_unslash($_POST['yandex_verify']) : ''),
+                    'pinterest_verify' => self::sanitize_verification_code(isset($_POST['pinterest_verify']) ? wp_unslash($_POST['pinterest_verify']) : ''),
+                    'norton_verify'    => self::sanitize_verification_code(isset($_POST['norton_verify']) ? wp_unslash($_POST['norton_verify']) : ''),
                 );
                 update_option('gopixel_webmaster_options', $webmaster_opts);
 
@@ -293,19 +315,22 @@ if (!class_exists('GoPixel_Admin')) {
                 // submit keeps the stored credential and removal is explicit.
                 $submitted_gsc_key = isset($_POST['gsc_api_key']) ? trim(sanitize_text_field(wp_unslash($_POST['gsc_api_key']))) : '';
                 if (isset($_POST['clear_gsc_api_key'])) {
-                    $gsc_api_key = '';
+                    gopixel_seo_set_credential('gsc_api_key', '');
                 } elseif ('' !== $submitted_gsc_key) {
-                    $gsc_api_key = $submitted_gsc_key;
-                } else {
-                    $gsc_api_key = isset($current['gsc_api_key']) ? (string) $current['gsc_api_key'] : '';
+                    gopixel_seo_set_credential('gsc_api_key', $submitted_gsc_key);
+                }
+
+                $ga4_raw   = isset($_POST['ga4_id']) ? trim(sanitize_text_field(wp_unslash($_POST['ga4_id']))) : '';
+                $ga4_id    = self::sanitize_ga4_id($ga4_raw);
+                if ('' !== $ga4_raw && '' === $ga4_id) {
+                    add_settings_error('gopixel_messages', 'gopixel_ga4_invalid', __('The GA4 measurement ID must look like G-XXXXXXXXXX. The previous ID was kept.', 'gopixel-seo-studio'), 'error');
                 }
                 $analytics_opts = array(
-                    'ga4_id'           => (isset($_POST['ga4_id']) ? sanitize_text_field(wp_unslash($_POST['ga4_id'])) : ''),
+                    'ga4_id'           => ('' !== $ga4_raw && '' === $ga4_id) ? (isset($current['ga4_id']) ? (string) $current['ga4_id'] : '') : $ga4_id,
                     'enable_gtag'      => isset($_POST['enable_gtag']),
                     'exclude_admins'   => isset($_POST['exclude_admins']),
                     'anonymize_ip'     => isset($_POST['anonymize_ip']),
                     'gsc_property'     => (isset($_POST['gsc_property']) ? sanitize_text_field(wp_unslash($_POST['gsc_property'])) : ''),
-                    'gsc_api_key'      => $gsc_api_key,
                     'last_ping_time'   => isset($current['last_ping_time']) ? $current['last_ping_time'] : '',
                     'last_ping_status' => isset($current['last_ping_status']) ? $current['last_ping_status'] : '',
                 );
@@ -326,16 +351,22 @@ if (!class_exists('GoPixel_Admin')) {
                 $source = (isset($_POST['redirect_source']) ? sanitize_text_field(wp_unslash($_POST['redirect_source'])) : '');
                 $target = (isset($_POST['redirect_target']) ? sanitize_text_field(wp_unslash($_POST['redirect_target'])) : '');
                 $code = (isset($_POST['redirect_code']) ? intval(wp_unslash($_POST['redirect_code'])) : 0);
-                if (!empty($source) && !empty($target)) {
-                    if (class_exists('GoPixel_Redirections')) {
-                        if (GoPixel_Redirections::add_redirect($source, $target, $code)) {
-                            add_settings_error('gopixel_messages', 'gopixel_redirect_added', __('Redirection rule added successfully!', 'gopixel-seo-studio'), 'updated');
-                        } else {
-                            add_settings_error('gopixel_messages', 'gopixel_redirect_bad_target', __('The destination must be an absolute http(s) URL or a site-relative path.', 'gopixel-seo-studio'), 'error');
-                        }
+
+                // 410/451 rules answer with a status only, so they need no destination.
+                $status_only = in_array($code, array(410, 451), true);
+
+                if (class_exists('GoPixel_Redirections')) {
+                    if ('' === $source) {
+                        add_settings_error('gopixel_messages', 'gopixel_redirect_err', __('A source URL is required.', 'gopixel-seo-studio'), 'error');
+                    } elseif (!$status_only && '' === $target) {
+                        add_settings_error('gopixel_messages', 'gopixel_redirect_target_missing', __('A destination URL is required for 301/302/307/308 redirects.', 'gopixel-seo-studio'), 'error');
+                    } elseif (GoPixel_Redirections::add_redirect($source, $target, $code)) {
+                        add_settings_error('gopixel_messages', 'gopixel_redirect_added', __('Redirection rule added successfully!', 'gopixel-seo-studio'), 'updated');
+                    } elseif ('limit' === GoPixel_Redirections::$last_error) {
+                        add_settings_error('gopixel_messages', 'gopixel_redirect_limit', __('The redirection list is full (500 rules). Delete a rule before adding another.', 'gopixel-seo-studio'), 'error');
+                    } else {
+                        add_settings_error('gopixel_messages', 'gopixel_redirect_bad_target', __('The destination must be an absolute http(s) URL or a site-relative path.', 'gopixel-seo-studio'), 'error');
                     }
-                } else {
-                    add_settings_error('gopixel_messages', 'gopixel_redirect_err', __('Source URL and Destination URL are required.', 'gopixel-seo-studio'), 'error');
                 }
             }
 
@@ -886,7 +917,7 @@ if (!class_exists('GoPixel_Admin')) {
                                 <?php
                                 // Never print the stored key into the page source: show only its
                                 // last four characters and keep it unless a new value is typed.
-                                $saved_key = !empty($opts['gemini_api_key']) ? (string) $opts['gemini_api_key'] : '';
+                                $saved_key = function_exists('gopixel_seo_get_credential') ? gopixel_seo_get_credential('gemini_api_key') : '';
                                 $key_hint  = $saved_key ? sprintf(__('A key ending in %s is saved. Leave this field blank to keep it.', 'gopixel-seo-studio'), substr($saved_key, -4)) : __('AIzaSy...', 'gopixel-seo-studio');
                                 ?>
                                 <input type="password" name="gemini_api_key" value="" autocomplete="new-password" class="large-text" placeholder="<?php echo esc_attr($key_hint); ?>" />
@@ -1241,7 +1272,7 @@ if (!class_exists('GoPixel_Admin')) {
                                 <td>
                                     <?php
                                     // Never print the stored credential into the page source.
-                                    $saved_gsc_key = !empty($opts['gsc_api_key']) ? (string) $opts['gsc_api_key'] : '';
+                                    $saved_gsc_key = function_exists('gopixel_seo_get_credential') ? gopixel_seo_get_credential('gsc_api_key') : '';
                                     $gsc_key_hint  = $saved_gsc_key ? sprintf(__('A key ending in %s is saved. Leave this field blank to keep it.', 'gopixel-seo-studio'), substr($saved_gsc_key, -4)) : __('Optional: service account JSON or API key', 'gopixel-seo-studio');
                                     ?>
                                     <input type="password" id="gsc_api_key" name="gsc_api_key" value="" autocomplete="new-password" class="large-text" placeholder="<?php echo esc_attr($gsc_key_hint); ?>" />
@@ -1323,8 +1354,8 @@ if (!class_exists('GoPixel_Admin')) {
                                 <tr>
                                     <th><label for="redirect_target"><strong><?php _e('Destination URL (To)', 'gopixel-seo-studio'); ?></strong></label></th>
                                     <td>
-                                        <input type="text" id="redirect_target" name="redirect_target" value="" class="large-text" placeholder="<?php echo esc_attr(home_url('/new-slug/')); ?>" required />
-                                        <p class="description"><?php _e('Where visitors and search engine bots should be sent.', 'gopixel-seo-studio'); ?></p>
+                                        <input type="text" id="redirect_target" name="redirect_target" value="" class="large-text" placeholder="<?php echo esc_attr(home_url('/new-slug/')); ?>" />
+                                        <p class="description"><?php _e('Where visitors and search engine bots should be sent. Not needed for 410/451 rules, which only answer with a status.', 'gopixel-seo-studio'); ?></p>
                                     </td>
                                 </tr>
                                 <tr>

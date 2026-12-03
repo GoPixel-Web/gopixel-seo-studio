@@ -34,7 +34,6 @@ if (!class_exists('GoPixel_Analytics')) {
                 'anonymize_ip'         => true,
                 'enhanced_conversions' => false,
                 'gsc_property'         => '',
-                'gsc_api_key'          => '',
                 'last_ping_time'       => '',
                 'last_ping_status'     => '',
             );

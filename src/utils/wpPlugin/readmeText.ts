@@ -2,9 +2,9 @@ export const README_TXT = `=== GoPixel SEO Studio ===
 Contributors: gopixel, kiranmishra
 Tags: seo, ai visibility, llms.txt, schema, sitemap, news sitemap, video sitemap, podcast, redirections, 404 monitor, woocommerce, acf, amp, bbpress, buddypress, web stories
 Requires at least: 6.0
-Tested up to: 6.7
+Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 4.0.14
+Stable tag: 4.0.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: GoPixel (Developer: Kiran Mishra)
@@ -60,6 +60,19 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 6. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
 
 == Changelog ==
+
+= 4.0.15 =
+* Fixed: IndexNow key verification on WordPress installed in a subdirectory. The key file is served at the site path, and the key is no longer regenerated and written on every request.
+* Security: the Gemini, Search Console and IndexNow keys moved to their own \`gopixel_credentials\` option with autoload off, so they are no longer loaded into memory on every page view. Existing keys migrate automatically.
+* Fixed: robots index/follow, noarchive, nosnippet and the schema type are validated in the classic metabox and in Elementor, matching the builder panel. Invalid values fall back to index/follow/Article.
+* Added: the classic metabox now edits robots follow, noarchive, nosnippet and the social title, description and image, like the Gutenberg sidebar.
+* Fixed: 410 and 451 rules can be created from the redirections screen without a destination URL.
+* Fixed: redirect hit counters are written once per request instead of on every matched redirect, and the rule list is capped at 500 entries.
+* Fixed: the AI and IndexNow REST endpoints are rate limited per user (429 with Retry-After), and a rejected IndexNow submission returns an error status instead of HTTP 200.
+* Fixed: the GA4 measurement ID and the search engine verification tokens are validated before they are saved.
+* Fixed: post titles in the title tag and the og:/twitter: tags are stripped of markup instead of being encoded twice.
+* Fixed: /sitemap.xml serves the plugin sitemap index instead of core's wp-sitemap.xml, matching robots.txt.
+* Fixed: the readme reports the plugin as tested up to WordPress 6.8.
 
 = 4.0.14 =
 * Fixed: a redirect with status 451 imported from Rank Math, Yoast SEO or All in One SEO keeps its 451 instead of being downgraded to 301.

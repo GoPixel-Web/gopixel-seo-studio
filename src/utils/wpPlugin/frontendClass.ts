@@ -274,7 +274,12 @@ if (!class_exists('GoPixel_Frontend')) {
             $output = str_replace(array_keys($replacements), array_values($replacements), $str);
 
             // Lets modules (ACF) resolve their own %acf(field)% variables.
-            return apply_filters('gopixel_seo_meta_variables', $output, $post->ID);
+            $output = apply_filters('gopixel_seo_meta_variables', $output, $post->ID);
+
+            // A post title may contain markup; the title tag and the og:/twitter:
+            // attributes are plain text, so strip it instead of escaping it into
+            // entities that would then be encoded a second time by esc_attr().
+            return wp_strip_all_tags((string) $output);
         }
     }
 }

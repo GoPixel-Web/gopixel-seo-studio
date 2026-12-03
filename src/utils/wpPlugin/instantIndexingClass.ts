@@ -23,30 +23,59 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
             add_action('init', array(__CLASS__, 'serve_api_key_file'));
         }
 
+        /**
+         * The IndexNow key lives in the non-autoloaded credentials option and is
+         * created on activation. It is cached per request so the option is read once.
+         */
         public static function get_api_key() {
-            $options = get_option('gopixel_seo_options', array());
-            if (is_array($options) && !empty($options['indexnow_api_key'])) {
-                return $options['indexnow_api_key'];
+            static $key = null;
+            if (null !== $key) {
+                return $key;
             }
-            $new_key = wp_generate_password(32, false);
-            if (!is_array($options)) {
-                $options = array();
+
+            $stored = function_exists('gopixel_seo_get_credential') ? gopixel_seo_get_credential('indexnow_api_key') : '';
+            if ('' === $stored) {
+                $stored = wp_generate_password(32, false);
+                if (function_exists('gopixel_seo_set_credential')) {
+                    gopixel_seo_set_credential('indexnow_api_key', $stored);
+                }
             }
-            $options['indexnow_api_key'] = $new_key;
-            update_option('gopixel_seo_options', $options);
-            return $new_key;
+
+            $key = (string) $stored;
+            return $key;
         }
 
         public static function serve_api_key_file() {
-            $key = self::get_api_key();
-            $req = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
-            $request_uri = trim((string) parse_url($req, PHP_URL_PATH), '/');
+            $request_uri  = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
+            $request_path = trim((string) wp_parse_url($request_uri, PHP_URL_PATH), '/');
 
-            if ($request_uri === $key . '.txt') {
-                header('Content-Type: text/plain; charset=utf-8');
-                echo esc_html($key);
-                exit;
+            // Only a .txt request can match, so an ordinary page view never reads or
+            // generates the key (the previous code did that on every 'init').
+            if ('.txt' !== substr($request_path, -4)) {
+                return;
             }
+
+            $key = self::get_api_key();
+            if ('' === $key) {
+                return;
+            }
+
+            // On a subdirectory install the request path is 'blog/<key>.txt', so
+            // compare against the site path instead of the bare file name.
+            $home_path = trim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
+            $expected  = ($home_path !== '' ? $home_path . '/' : '') . $key . '.txt';
+
+            if ($request_path !== $expected) {
+                return;
+            }
+
+            status_header(200);
+            header('Content-Type: text/plain; charset=utf-8');
+            header('X-Robots-Tag: noindex');
+
+            // Plain text key file: intentionally not HTML-escaped or wrapped.
+            echo $key;
+            exit;
         }
 
         public static function auto_submit_on_publish($post_id, $post) {
