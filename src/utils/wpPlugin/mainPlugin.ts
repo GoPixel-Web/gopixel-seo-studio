@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 27 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.0.15
+ * Version:           4.1.0-rc.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.0.15');
+    define('GOPIXEL_SEO_VERSION', '4.1.0-rc.1');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -458,6 +458,21 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
         }
 
         /**
+         * True when another SEO plugin owns titles, descriptions, schema and
+         * sitemaps on this site. Two plugins printing the same tags duplicate
+         * every entry in <head>, so GoPixel's frontend output steps aside.
+         */
+        public static function other_seo_plugin_active() {
+            $flags = array('RANK_MATH_VERSION', 'WPSEO_VERSION', 'AIOSEO_VERSION', 'SEOPRESS_VERSION', 'SLIM_SEO_VERSION');
+            foreach ($flags as $flag) {
+                if (defined($flag)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
          * GoPixel serves sitemaps and llms.txt from virtual routes. WordPress'
          * canonical redirect treats them as 404s and appends a trailing slash,
          * which made every sitemap URL answer 301 before serving the XML. Skip
@@ -491,10 +506,9 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             add_action('admin_bar_menu', array($this, 'add_admin_bar_node'), 99);
             add_filter('redirect_canonical', array($this, 'skip_canonical_for_virtual_routes'));
 
-            // Always-on core classes
-            if (class_exists('GoPixel_Frontend')) {
-                GoPixel_Frontend::init();
-            }
+            // Titles, meta, schema and sitemaps boot on init so the check for a
+            // competing SEO plugin sees every other plugin already loaded.
+            add_action('init', array($this, 'boot_head_output'), 1);
             if (class_exists('GoPixel_Breadcrumbs')) {
                 GoPixel_Breadcrumbs::init();
             }
@@ -512,12 +526,6 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             }
 
             // Conditionally boot toggleable modules
-            if (self::is_module_active('schema') && class_exists('GoPixel_Schema')) {
-                GoPixel_Schema::init();
-            }
-            if (self::is_module_active('sitemap') && class_exists('GoPixel_Sitemap')) {
-                GoPixel_Sitemap::init();
-            }
             if ((self::is_module_active('redirections') || self::is_module_active('monitor_404')) && class_exists('GoPixel_Redirections')) {
                 GoPixel_Redirections::init();
             }
@@ -594,6 +602,44 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             if (class_exists('GoPixel_Migrator')) {
                 GoPixel_Migrator::init();
             }
+        }
+
+        /**
+         * Boots everything that prints into <head> or serves /sitemap*.xml.
+         * Another SEO plugin already doing that would duplicate every tag, so
+         * GoPixel leaves the head alone until that plugin is deactivated.
+         */
+        public function boot_head_output() {
+            // Activating or deactivating a competing plugin changes which sitemap
+            // routes exist, so flush once when that ownership flips. Otherwise the
+            // stored rules keep the old owner until Permalinks is saved by hand.
+            $owner = self::other_seo_plugin_active() ? 'other' : 'self';
+            if (get_option('gopixel_head_owner') !== $owner) {
+                update_option('gopixel_head_owner', $owner, false);
+                add_action('init', array($this, 'flush_head_owner_rules'), 20);
+            }
+
+            if ('other' === $owner) {
+                return;
+            }
+
+            if (class_exists('GoPixel_Frontend')) {
+                GoPixel_Frontend::init();
+            }
+            if (self::is_module_active('schema') && class_exists('GoPixel_Schema')) {
+                GoPixel_Schema::init();
+            }
+            if (self::is_module_active('sitemap') && class_exists('GoPixel_Sitemap')) {
+                GoPixel_Sitemap::init();
+            }
+        }
+
+        /**
+         * Flushes stored rewrite rules after boot_head_output() registered the
+         * routes for the new head owner.
+         */
+        public function flush_head_owner_rules() {
+            flush_rewrite_rules(false);
         }
 
         public function init_plugin() {

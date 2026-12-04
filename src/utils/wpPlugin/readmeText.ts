@@ -4,7 +4,7 @@ Tags: seo, ai visibility, llms.txt, schema, sitemap, news sitemap, video sitemap
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 4.0.15
+Stable tag: 4.1.0-rc.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: GoPixel (Developer: Kiran Mishra)
@@ -60,6 +60,10 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 6. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
 
 == Changelog ==
+
+= 4.1.0-rc.1 =
+* Added: coexistence mode. When Rank Math, Yoast SEO, All in One SEO, SEOPress or Slim SEO is active, GoPixel stops printing its own title, meta description, canonical, robots, Open Graph, Twitter and schema tags and its sitemaps, so the site never carries duplicate head tags. Redirects, analytics, IndexNow, the metabox and the admin screens keep working, and a notice on the GoPixel screens explains which plugin owns the frontend.
+* Fixed: turning the other SEO plugin on or off now flushes the stored rewrite rules, so /sitemap_index.xml switches to the surviving plugin without saving Permalinks by hand.
 
 = 4.0.15 =
 * Fixed: IndexNow key verification on WordPress installed in a subdirectory. The key file is served at the site path, and the key is no longer regenerated and written on every request.

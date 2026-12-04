@@ -39,6 +39,7 @@ if (!class_exists('GoPixel_Admin')) {
             add_action('admin_menu', array(__CLASS__, 'register_admin_menus'));
             add_action('admin_enqueue_scripts', array(__CLASS__, 'enqueue_admin_assets'));
             add_action('admin_init', array(__CLASS__, 'handle_admin_actions'));
+            add_action('admin_notices', array(__CLASS__, 'render_seo_plugin_conflict_notice'));
 
             // Add SEO Score column to Posts and Pages list table
             $post_types = array('post', 'page');
@@ -47,6 +48,27 @@ if (!class_exists('GoPixel_Admin')) {
                 add_action("manage_{$pt}_posts_custom_column", array(__CLASS__, 'render_seo_column_content'), 10, 2);
                 add_filter("manage_edit-{$pt}_sortable_columns", array(__CLASS__, 'sortable_seo_columns'));
             }
+        }
+
+        /**
+         * Warns on GoPixel screens when another SEO plugin owns the frontend tags.
+         * Silently skipping the head output would look like a broken plugin.
+         */
+        public static function render_seo_plugin_conflict_notice() {
+            if (!class_exists('GoPixel_SEO_Studio_Plugin') || !GoPixel_SEO_Studio_Plugin::other_seo_plugin_active()) {
+                return;
+            }
+
+            $screen = get_current_screen();
+            if (!$screen || strpos((string) $screen->id, 'gopixel') === false) {
+                return;
+            }
+
+            echo '<div class="notice notice-warning"><p><strong>';
+            echo esc_html__('Another SEO plugin is active.', 'gopixel-seo-studio');
+            echo '</strong> ';
+            echo esc_html__('GoPixel SEO Studio has paused its own titles, meta descriptions, Open Graph tags, schema and XML sitemap so the two plugins cannot print duplicate tags. Your GoPixel settings and redirects keep working, and disabling the other SEO plugin hands the frontend tags back to GoPixel.', 'gopixel-seo-studio');
+            echo '</p></div>';
         }
 
         public static function enqueue_admin_assets($hook) {

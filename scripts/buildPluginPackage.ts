@@ -41,9 +41,10 @@ for (const file of WORDPRESS_PLUGIN_FILES) {
 }
 
 // 2. Version strings must agree across the header and readme.txt.
-const headerVersion = /\*\s*Version:\s*([0-9.]+)/.exec(MAIN_PLUGIN_PHP)?.[1];
-const definedVersion = /GOPIXEL_SEO_VERSION',\s*'([0-9.]+)'/.exec(MAIN_PLUGIN_PHP)?.[1];
-const stableTag = /^Stable tag:\s*([0-9.]+)/m.exec(README_TXT)?.[1];
+const VERSION_PATTERN = '([0-9][0-9A-Za-z.\-]*)';
+const headerVersion = new RegExp(`\\*\\s*Version:\\s*${VERSION_PATTERN}`).exec(MAIN_PLUGIN_PHP)?.[1];
+const definedVersion = new RegExp(`GOPIXEL_SEO_VERSION',\\s*'${VERSION_PATTERN}'`).exec(MAIN_PLUGIN_PHP)?.[1];
+const stableTag = new RegExp(`^Stable tag:\\s*${VERSION_PATTERN}`, 'm').exec(README_TXT)?.[1];
 const changelog = README_TXT.includes(`= ${headerVersion} =`);
 if (!headerVersion || headerVersion !== definedVersion || headerVersion !== stableTag) {
   fail(`version mismatch: header=${headerVersion} constant=${definedVersion} stable tag=${stableTag}`);
