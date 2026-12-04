@@ -4,6 +4,28 @@ All notable changes to GoPixel SEO Studio are documented here.
 
 The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published; there are no sections for them.
 
+## [4.1.0-rc.3] — Release candidate
+
+### Fixed
+
+- The Elementor page settings panel opened on a stale copy of the GoPixel SEO fields. Elementor stores its own copy in `_elementor_page_settings`, which is never updated when the title or description is changed from the GoPixel dashboard or the block editor: the panel rendered the old values, and publishing the page wrote them back over the newer post meta. `GoPixel_Elementor` now filters `elementor/editor/localize_settings` and replaces every `gopixel_*` value in the localized document configuration with its `_gopixel_*` post meta value (empty meta falls back to the control default). Nothing is written to the database on load, and a save leaves both stores in agreement.
+
+## [4.1.0-rc.2] — Release candidate
+
+### Fixed
+
+- Saving from the block editor sidebar now keeps the SEO title, meta description, focus keyword and the Advanced, Schema and Social fields. The classic metabox is no longer registered for post types that use the block editor, because the editor posts that form back with its page-load values and overwrote what the sidebar had just saved.
+
+## [4.1.0-rc.1] — Release candidate
+
+### Added
+
+- Coexistence mode: when Rank Math SEO, Yoast SEO, All in One SEO, SEOPress or Slim SEO is active, GoPixel stops printing its own title, meta description, canonical, robots, Open Graph, Twitter and schema tags and its sitemaps, so the site never carries duplicate head tags. Redirects, analytics, IndexNow, the metabox and the admin screens keep working, and a notice on the GoPixel screens names the plugin that owns the frontend.
+
+### Fixed
+
+- Turning the other SEO plugin on or off now flushes the stored rewrite rules, so `/sitemap_index.xml` follows the surviving plugin without re-saving Permalinks by hand.
+
 ## [4.0.14]
 
 ### Fixed

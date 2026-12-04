@@ -33,6 +33,7 @@ class GoPixel_Elementor {
         add_action('elementor/editor/after_enqueue_scripts', array($this, 'enqueue_elementor_scripts'));
         add_action('elementor/document/after_save', array($this, 'sync_document_meta'), 10, 2);
         add_filter('gopixel_seo_analyze_content', array($this, 'filter_elementor_content'), 10, 2);
+        add_filter('elementor/editor/localize_settings', array($this, 'filter_editor_localize_settings'));
     }
 
     /**
@@ -217,6 +218,70 @@ class GoPixel_Elementor {
         );
 
         $document->end_controls_section();
+    }
+
+    /**
+     * Elementor keeps its own copy of the GoPixel SEO values in _elementor_page_settings and
+     * sends that copy to the editor. It goes stale as soon as the values are edited in the
+     * dashboard or the block editor, so the panel would show old values and re-publishing the
+     * page would write them back over the newer meta. The shared post meta is the source of
+     * truth, so swap the copy in the editor config for the meta values: the panel opens on the
+     * current values and its Publish request writes those same values back, keeping the copy in
+     * agreement instead of letting it drift.
+     */
+    public function filter_editor_localize_settings($client_env) {
+        if (!is_array($client_env)) {
+            return $client_env;
+        }
+
+        // Elementor ships the document config and its page settings as "initial_document".
+        $key = isset($client_env['initial_document']) ? 'initial_document' : 'document';
+        if (!isset($client_env[$key]) || !is_array($client_env[$key])) {
+            return $client_env;
+        }
+
+        $document = $client_env[$key];
+        $post_id  = isset($document['id']) ? (int) $document['id'] : 0;
+        if (!$post_id || empty($document['settings']['settings']) || !is_array($document['settings']['settings'])) {
+            return $client_env;
+        }
+
+        $client_env[$key]['settings']['settings'] = $this->sync_page_settings_with_meta(
+            $document['settings']['settings'],
+            $post_id
+        );
+
+        return $client_env;
+    }
+
+    /**
+     * Returns the page settings with every GoPixel SEO value replaced by its post meta value.
+     */
+    private function sync_page_settings_with_meta(array $settings, $post_id) {
+        $map = array(
+            'gopixel_seo_title'       => '_gopixel_title',
+            'gopixel_seo_description' => '_gopixel_description',
+            'gopixel_focus_keyword'   => '_gopixel_focus_keyword',
+            'gopixel_canonical_url'   => '_gopixel_canonical_url',
+            'gopixel_robots_index'    => '_gopixel_robots_index',
+            'gopixel_robots_follow'   => '_gopixel_robots_follow',
+            'gopixel_schema_type'     => '_gopixel_schema_type',
+            'gopixel_schema_data'     => '_gopixel_schema_data',
+        );
+
+        foreach ($map as $control => $meta_key) {
+            $meta_value = (string) get_post_meta($post_id, $meta_key, true);
+
+            // Nothing stored in the meta: drop the copy so the control default applies.
+            if ('' === $meta_value) {
+                unset($settings[$control]);
+                continue;
+            }
+
+            $settings[$control] = $meta_value;
+        }
+
+        return $settings;
     }
 
     /**

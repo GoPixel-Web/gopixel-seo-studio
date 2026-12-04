@@ -4,7 +4,7 @@ Tags: seo, ai visibility, llms.txt, schema, sitemap, news sitemap, video sitemap
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 4.1.0-rc.1
+Stable tag: 4.1.0-rc.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: GoPixel (Developer: Kiran Mishra)
@@ -61,7 +61,11 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 
 == Changelog ==
 
-= 4.1.0-rc.1 =
+= 4.1.0-rc.3 =
+* Fixed: the Elementor document settings panel now opens on the current SEO values. Elementor kept its own stale copy of the GoPixel SEO fields in its page settings, so after editing them from the GoPixel dashboard or the block editor the Elementor panel still showed the old values and publishing the page wrote them back over the newer ones. The panel now reads the shared post meta each time it loads.
+
+= 4.1.0-rc.2 =
+* Fixed: saving from the block editor sidebar now keeps the SEO title, meta description, focus keyword and the Advanced/Schema/Social fields. The classic metabox is no longer registered for post types that use the block editor, because the editor posts that form back with the values from page load and overwrote what the sidebar had just saved.
 * Added: coexistence mode. When Rank Math, Yoast SEO, All in One SEO, SEOPress or Slim SEO is active, GoPixel stops printing its own title, meta description, canonical, robots, Open Graph, Twitter and schema tags and its sitemaps, so the site never carries duplicate head tags. Redirects, analytics, IndexNow, the metabox and the admin screens keep working, and a notice on the GoPixel screens explains which plugin owns the frontend.
 * Fixed: turning the other SEO plugin on or off now flushes the stored rewrite rules, so /sitemap_index.xml switches to the surviving plugin without saving Permalinks by hand.
 

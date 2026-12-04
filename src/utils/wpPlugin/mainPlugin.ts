@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 27 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.1.0-rc.1
+ * Version:           4.1.0-rc.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.1.0-rc.1');
+    define('GOPIXEL_SEO_VERSION', '4.1.0-rc.3');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -831,6 +831,12 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
         public function register_classic_metabox() {
             $post_types = get_post_types(array('public' => true));
             foreach ($post_types as $pt) {
+                // The block editor saves these fields through the REST API and the
+                // sidebar; its bundled meta box form would post page-load values
+                // back on every save and overwrite them.
+                if (function_exists('use_block_editor_for_post_type') && use_block_editor_for_post_type($pt)) {
+                    continue;
+                }
                 add_meta_box(
                     'gopixel_seo_metabox',
                     __('GoPixel SEO Studio', 'gopixel-seo-studio'),
@@ -955,6 +961,11 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             }
             if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
             if (!current_user_can('edit_post', $post_id)) return;
+            // Post types on the block editor are saved by the sidebar over REST;
+            // a classic meta box submission there carries stale values.
+            if (function_exists('use_block_editor_for_post_type') && !empty($post->post_type) && use_block_editor_for_post_type($post->post_type)) {
+                return;
+            }
 
             $fields = array(
                 'gopixel_focus_keyword',
