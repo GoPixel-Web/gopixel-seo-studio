@@ -103,8 +103,11 @@ if (!class_exists('GoPixel_Migrator')) {
             $meta_count = 0;
             $keys = self::post_meta_keys($source);
             if (!empty($keys)) {
-                $quoted = "'" . implode("','", array_map('esc_sql', $keys)) . "'";
-                $meta_count = intval($wpdb->get_var("SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key IN ($quoted)"));
+                $placeholders = implode(',', array_fill(0, count($keys), '%s'));
+                $meta_count = intval($wpdb->get_var($wpdb->prepare(
+                    "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key IN ($placeholders)",
+                    $keys
+                )));
             }
 
             $table_count = 0;
@@ -187,13 +190,15 @@ if (!class_exists('GoPixel_Migrator')) {
 
             $ids = array();
             $keys = self::post_meta_keys($source);
-            $quoted = '';
             if (!empty($keys)) {
-                $quoted = "'" . implode("','", array_map('esc_sql', $keys)) . "'";
-                $ids = $wpdb->get_col("SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key IN ($quoted)");
+                $placeholders = implode(',', array_fill(0, count($keys), '%s'));
+                $ids = $wpdb->get_col($wpdb->prepare(
+                    "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key IN ($placeholders)",
+                    $keys
+                ));
             }
 
-            if ('rankmath' === $source && '' !== $quoted) {
+            if ('rankmath' === $source && !empty($keys)) {
                 $schema_ids = $wpdb->get_col("SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key LIKE 'rank_math_schema_%'");
                 $ids = array_merge($ids, $schema_ids);
             }

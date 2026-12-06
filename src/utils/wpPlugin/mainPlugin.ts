@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 27 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.1.0
+ * Version:           4.1.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.1.0');
+    define('GOPIXEL_SEO_VERSION', '4.1.2');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -296,10 +296,24 @@ if (!function_exists('gopixel_seo_studio_copy_rank_math_meta')) {
     function gopixel_seo_studio_copy_rank_math_meta($table, $object_id_column, $object_type) {
         global $wpdb;
 
+        // Table and column names cannot be bound by prepare(), so accept only the two
+        // meta tables this importer writes to, each with its own id column.
+        $allowed = array(
+            $wpdb->postmeta => array('column' => 'post_id', 'cache_group' => 'post'),
+            $wpdb->termmeta => array('column' => 'term_id', 'cache_group' => 'term'),
+        );
+        if (!isset($allowed[$table])) {
+            return 0;
+        }
+        if ($allowed[$table]['column'] !== $object_id_column || $allowed[$table]['cache_group'] !== $object_type) {
+            return 0;
+        }
+
         $batch_size = 500;
         $last_meta_id = 0;
 
         do {
+            // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table and $object_id_column are matched against the allow-list above; every value is bound in prepare().
             $rows = $wpdb->get_results($wpdb->prepare(
                 "SELECT meta_id, {$object_id_column} AS object_id, meta_key, meta_value FROM {$table} WHERE meta_key LIKE %s AND meta_id > %d ORDER BY meta_id ASC LIMIT %d",
                 $wpdb->esc_like('_rank_math_') . '%',
@@ -313,6 +327,7 @@ if (!function_exists('gopixel_seo_studio_copy_rank_math_meta')) {
 
                 // Check the table directly: the meta cache may predate this import and
                 // would make every re-run look like the copy is still missing.
+                // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table and $object_id_column are matched against the allow-list above; every value is bound in prepare().
                 $existing = $wpdb->get_var($wpdb->prepare(
                     "SELECT meta_id FROM {$table} WHERE {$object_id_column} = %d AND meta_key = %s LIMIT 1",
                     (int) $row->object_id,
@@ -1106,6 +1121,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
 if (!function_exists('gopixel_the_breadcrumbs')) {
     function gopixel_the_breadcrumbs() {
         if (class_exists('GoPixel_Breadcrumbs')) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_html() returns breadcrumb markup built from escaped parts.
             echo GoPixel_Breadcrumbs::get_html();
         }
     }

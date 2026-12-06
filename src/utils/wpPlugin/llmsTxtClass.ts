@@ -115,6 +115,7 @@ class GoPixel_LLMs_Txt {
                 echo "- [" . esc_html($title) . "](" . esc_url($link) . "): " . esc_html(wp_strip_all_tags($desc)) . "\\n";
 
                 if ($is_full) {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- llms.txt is served as plain text; tags are stripped and the surrounding markdown is intentional.
                     echo "\\n" . wp_strip_all_tags(get_the_content()) . "\\n\\n---\\n\\n";
                 }
             }

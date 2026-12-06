@@ -117,6 +117,7 @@ if (!class_exists('GoPixel_Author_Box')) {
             <div class="gopixel-author-box" style="margin:32px 0;padding:24px;border:1px solid #e2e8f0;border-radius:14px;background:#ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.04);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b;">
                 <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
                     <div style="flex-shrink:0;">
+                        <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_avatar() returns escaped img markup. ?>
                         <?php echo $avatar_html; ?>
                     </div>
                     <div style="flex:1;min-width:240px;">
@@ -169,14 +170,18 @@ if (!class_exists('GoPixel_Author_Box')) {
                 <?php if (!empty($options['enable_schema'])) : ?>
                     <!-- Person Schema for Author Box -->
                     <script type="application/ld+json">
-                    {
-                        "@context": "https://schema.org",
-                        "@type": "Person",
-                        "name": <?php echo gopixel_json_ld_encode($atts['name'], false); ?>,
-                        "jobTitle": <?php echo gopixel_json_ld_encode($atts['title'], false); ?>,
-                        "url": <?php echo gopixel_json_ld_encode($atts['website'], false); ?>,
-                        "description": <?php echo gopixel_json_ld_encode($atts['bio'], false); ?>
-                    }
+                    <?php
+                    $person_schema = array(
+                        '@context'    => 'https://schema.org',
+                        '@type'       => 'Person',
+                        'name'        => $atts['name'],
+                        'jobTitle'    => $atts['title'],
+                        'url'         => $atts['website'],
+                        'description' => $atts['bio'],
+                    );
+                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD payload, serialized by gopixel_json_ld_encode() with the JSON_HEX_* flags.
+                    echo gopixel_json_ld_encode($person_schema, false);
+                    ?>
                     </script>
                 <?php endif; ?>
             </div>

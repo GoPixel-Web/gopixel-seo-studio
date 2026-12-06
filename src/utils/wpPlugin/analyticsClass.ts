@@ -56,21 +56,33 @@ if (!class_exists('GoPixel_Analytics')) {
                 return;
             }
 
-            $ga4_id = esc_attr(trim($opts['ga4_id']));
-            ?>
-<!-- Google Analytics 4 (GA4) injected by GoPixel SEO Studio -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo esc_attr($ga4_id); ?>"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', '<?php echo esc_js($ga4_id); ?>', {
-    <?php if (!empty($opts['anonymize_ip'])): ?>'anonymize_ip': true,<?php endif; ?>
-    'send_page_view': true
-  });
-</script>
-<!-- End Google Analytics 4 -->
-            <?php
+            $ga4_id = trim((string) $opts['ga4_id']);
+            if (!preg_match('/^[A-Z]{1,3}-[A-Z0-9-]{4,20}$/i', $ga4_id)) {
+                return;
+            }
+
+            // gtag.js is enqueued instead of echoed: the tag then prints together with
+            // the other head scripts, and a consent manager can dequeue the handle.
+            wp_enqueue_script(
+                'gopixel-ga4',
+                'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode($ga4_id),
+                array(),
+                GOPIXEL_SEO_VERSION,
+                false
+            );
+
+            $config = array('send_page_view' => true);
+            if (!empty($opts['anonymize_ip'])) {
+                $config['anonymize_ip'] = true;
+            }
+
+            $gtag = '<!-- Google Analytics 4 (GA4) injected by GoPixel SEO Studio -->' . "\\n"
+                . 'window.dataLayer = window.dataLayer || [];' . "\\n"
+                . 'function gtag(){dataLayer.push(arguments);}' . "\\n"
+                . "gtag('js', new Date());" . "\\n"
+                . 'gtag("config", ' . wp_json_encode($ga4_id) . ', ' . wp_json_encode($config) . ');';
+
+            wp_add_inline_script('gopixel-ga4', $gtag);
         }
 
         /**

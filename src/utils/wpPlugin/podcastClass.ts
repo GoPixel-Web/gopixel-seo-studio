@@ -160,6 +160,7 @@ if (!class_exists('GoPixel_Podcast')) {
             }
 
             echo "\\n<!-- GoPixel SEO Studio PodcastEpisode JSON-LD -->\\n";
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD payload, serialized by gopixel_json_ld_encode() with the JSON_HEX_* flags.
             echo '<script type="application/ld+json">' . gopixel_json_ld_encode($schema) . '</script>' . "\\n";
         }
 

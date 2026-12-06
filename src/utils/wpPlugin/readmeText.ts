@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, ai visibility, llms.txt
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.1.0
+Stable tag: 4.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,13 +110,20 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 
 == Screenshots ==
 
-1. The dashboard module cards. Each module can be switched on or off on its own, and an inactive module loads no code.
-2. The remaining module cards: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, Schema, LLMs.txt, Link Counter, Image SEO, Instant Indexing and the sitemaps.
-3. The block editor sidebar with the GoPixel SEO panel: content score, focus keyword, SEO title and meta description.
-4. The same fields in the Elementor page settings panel, so the SEO values are edited where the page is built.
-5. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
+1. The dashboard module cards, grouped by category. Each module has its own toggle, and a disabled module loads no code.
+2. The AI & Audits, technical and sitemap modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, Schema, LLMs.txt, Image SEO, Instant Indexing and the XML Sitemap.
+3. The integration modules for Google Web Stories, Podcast, ACF, AMP, bbPress, BuddyPress, WooCommerce and Local SEO.
+4. The block editor sidebar with the GoPixel SEO panel: content score, focus keyword, SEO title, meta description and the Advanced, Schema and Social tabs.
+5. The same SEO fields in the Elementor page settings panel, so the values are edited where the page is built.
+6. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
 
 == Changelog ==
+
+= 4.1.2 =
+* Changed: the Google Analytics 4 tag is registered with wp_enqueue_script() and wp_add_inline_script() instead of being printed into the page, so consent plugins can remove it by handle.
+* Changed: the Rank Math importer and the migration statistics pass their meta key lists to $wpdb->prepare(), and the importer only accepts the post and term meta tables it is meant to copy.
+* Changed: the few output lines that print markup this plugin has already escaped, such as JSON-LD, the author avatar and llms.txt, carry a phpcs:ignore annotation with a stated reason.
+* Fixed: the readme now captions all six screenshots.
 
 = 4.1.0 =
 * Fixed: every translated string in the admin screens is now printed through esc_html_e() or esc_attr_e() instead of _e(), and printed counts, feed episode and season numbers, video durations, webmaster verification codes, the GA4 measurement ID and the IndexNow key are escaped or cast before output.
@@ -238,6 +245,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.1.2 =
+Maintenance release: the GA4 tag now loads through the WordPress script API and Plugin Check reports no errors. No settings change; existing data is kept.
 
 = 4.1.0 =
 First stable 4.1.0 release. WordPress.org compliance, escaped admin output, stricter uninstall cleanup and a shorter readme description. No settings change; existing data is kept.

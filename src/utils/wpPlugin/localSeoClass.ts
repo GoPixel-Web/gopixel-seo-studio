@@ -194,6 +194,7 @@ if (!class_exists('GoPixel_Local_Seo')) {
 
             echo "\\n<!-- GoPixel SEO Studio - LocalBusiness Schema -->\\n";
             echo '<script type="application/ld+json" class="gopixel-local-schema">' . "\\n";
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD payload, serialized by gopixel_json_ld_encode() with the JSON_HEX_* flags.
             echo gopixel_json_ld_encode($schema);
             echo "\\n</script>\\n<!-- /GoPixel SEO Studio LocalBusiness Schema -->\\n\\n";
         }

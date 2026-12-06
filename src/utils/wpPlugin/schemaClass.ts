@@ -103,6 +103,7 @@ if (!class_exists('GoPixel_Schema')) {
                         $decoded['@context'] = 'https://schema.org';
                     }
                     echo "\\n<!-- GoPixel SEO Studio Custom Schema JSON-LD -->\\n";
+                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD payload, serialized by gopixel_json_ld_encode() with the JSON_HEX_* flags.
                     echo '<script type="application/ld+json">' . gopixel_json_ld_encode($decoded) . '</script>' . "\\n";
                     return;
                 }
@@ -174,6 +175,7 @@ if (!class_exists('GoPixel_Schema')) {
             );
 
             echo "\\n<!-- GoPixel SEO Studio Structured Data (JSON-LD) -->\\n";
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD payload, serialized by gopixel_json_ld_encode() with the JSON_HEX_* flags.
             echo '<script type="application/ld+json">' . gopixel_json_ld_encode($payload) . '</script>' . "\\n";
         }
 

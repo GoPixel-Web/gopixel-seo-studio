@@ -139,6 +139,7 @@ class GoPixel_WooCommerce {
 
         echo "\\n<!-- GoPixel SEO Studio WooCommerce Product Schema -->\\n";
         echo '<script type="application/ld+json">' . "\\n";
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD payload, serialized by gopixel_json_ld_encode() with the JSON_HEX_* flags.
         echo gopixel_json_ld_encode($schema) . "\\n";
         echo '</script>' . "\\n";
     }
