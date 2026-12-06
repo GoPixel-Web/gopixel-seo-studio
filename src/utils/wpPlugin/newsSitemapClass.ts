@@ -58,7 +58,7 @@ if (!class_exists('GoPixel_News_Sitemap')) {
         public function render_news_sitemap() {
             $is_news = get_query_var('gopixel_news_sitemap');
             if (!$is_news) {
-                $req_uri = isset($_SERVER['REQUEST_URI']) ? parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '';
+                $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '';
                 if ($req_uri === '/news-sitemap.xml') {
                     $is_news = 1;
                 }

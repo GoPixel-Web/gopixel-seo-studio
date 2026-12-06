@@ -204,15 +204,15 @@ if (!class_exists('GoPixel_Podcast')) {
                 echo "      <guid isPermaLink=\\"true\\">" . esc_url(get_permalink($ep->ID)) . "</guid>\\n";
                 echo "      <pubDate>" . esc_html(mysql2date('D, d M Y H:i:s +0000', $ep->post_date_gmt, false)) . "</pubDate>\\n";
                 echo "      <description>" . esc_html(wp_strip_all_tags(get_the_excerpt($ep->ID))) . "</description>\\n";
-                echo '      <enclosure url="' . esc_url($audio) . '" length="' . ($size > 0 ? $size : 10485760) . '" type="audio/mpeg" />' . "\\n";
+                echo '      <enclosure url="' . esc_url($audio) . '" length="' . absint($size > 0 ? $size : 10485760) . '" type="audio/mpeg" />' . "\\n";
                 if (!empty($dur)) {
                     echo "      <itunes:duration>" . esc_html($dur) . "</itunes:duration>\\n";
                 }
                 if ($num > 0) {
-                    echo "      <itunes:episode>" . $num . "</itunes:episode>\\n";
+                    echo "      <itunes:episode>" . absint($num) . "</itunes:episode>\\n";
                 }
                 if ($seas > 0) {
-                    echo "      <itunes:season>" . $seas . "</itunes:season>\\n";
+                    echo "      <itunes:season>" . absint($seas) . "</itunes:season>\\n";
                 }
                 echo "    </item>\\n";
             }

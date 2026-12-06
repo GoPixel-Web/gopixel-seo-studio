@@ -18,23 +18,67 @@ if (!get_option('gopixel_delete_data_on_uninstall')) {
 
 global $wpdb;
 
-$gopixel_option_like = $wpdb->esc_like('gopixel_') . '%';
-$gopixel_meta_like   = $wpdb->esc_like('_gopixel_') . '%';
+// Only this plugin's own options are removed. A LIKE 'gopixel_%' query would
+// also delete the settings of any other plugin that happens to use that
+// prefix, so the names are listed explicitly. Add a name here whenever a
+// module introduces a new option.
+$gopixel_options = array(
+    'gopixel_seo_options',
+    'gopixel_active_modules',
+    'gopixel_credentials',
+    'gopixel_redirections',
+    'gopixel_redirect_hits',
+    'gopixel_404_logs',
+    'gopixel_index_logs',
+    'gopixel_seo_analyzer_report',
+    'gopixel_ai_visibility_report',
+    'gopixel_head_owner',
+    'gopixel_rewrite_rules_version',
+    'gopixel_delete_data_on_uninstall',
+    'gopixel_last_migration',
+    'gopixel_migration_history',
+    'gopixel_meta_keys_migrated',
+    'gopixel_legacy_options_migrated',
+    'gopixel_module_defaults_migrated',
+    'gopixel_credentials_migrated',
+    'gopixel_sitemap_options',
+    'gopixel_news_sitemap_options',
+    'gopixel_video_sitemap_options',
+    'gopixel_web_stories_options',
+    'gopixel_podcast_options',
+    'gopixel_rss_options',
+    'gopixel_robots_txt',
+    'gopixel_llms_txt_options',
+    'gopixel_image_seo_options',
+    'gopixel_analytics_options',
+    'gopixel_webmaster_options',
+    'gopixel_local_seo_options',
+    'gopixel_toc_options',
+    'gopixel_author_box_options',
+    'gopixel_interlinking_options',
+    'gopixel_woocommerce_options',
+    'gopixel_acf_options',
+    'gopixel_amp_options',
+    'gopixel_bbpress_options',
+    'gopixel_buddypress_options',
+    'gopixel_ai_visibility_options',
+);
 
-// Plugin options, including module settings, reports and migration history.
-$wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $gopixel_option_like));
+$gopixel_placeholders = implode(', ', array_fill(0, count($gopixel_options), '%s'));
+$wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name IN ({$gopixel_placeholders})", $gopixel_options));
 
 // Cached transients created by the plugin.
 $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like('_transient_gopixel_') . '%'));
 $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like('_transient_timeout_gopixel_') . '%'));
 
-// Post, term and user SEO metadata.
+// Post, term and user SEO metadata written by the plugin.
+$gopixel_meta_like = $wpdb->esc_like('_gopixel_') . '%';
 $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $gopixel_meta_like));
 $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->termmeta} WHERE meta_key LIKE %s", $gopixel_meta_like));
 $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $gopixel_meta_like));
 
-// Options in another plugin's namespace (rank_math_*) are never deleted, even
-// when a legacy GoPixel build wrote them.
+// Options in another plugin's namespace (rank_math_* and similar) are never
+// deleted, even when a legacy GoPixel build wrote them.
 
 wp_cache_flush();
 `;

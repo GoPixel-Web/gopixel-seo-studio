@@ -101,7 +101,7 @@ if (!class_exists('GoPixel_Admin_Pages')) {
             if (isset($_POST['gopixel_recalc_links']) && check_admin_referer('gopixel_links_nonce')) {
                 if (class_exists('GoPixel_Link_Counter')) {
                     $count = GoPixel_Link_Counter::recalculate_all();
-                    add_settings_error('gopixel_messages', 'gopixel_links_done', sprintf(__('Recalculated internal & external links across %d posts/pages.', 'gopixel-seo-studio'), $count), 'updated');
+                    add_settings_error('gopixel_messages', 'gopixel_links_done', sprintf(/* translators: %d: number of posts and pages scanned for links. */ __('Recalculated internal & external links across %d posts/pages.', 'gopixel-seo-studio'), $count), 'updated');
                 }
             }
 
@@ -442,9 +442,9 @@ if (!class_exists('GoPixel_Admin_Pages')) {
                             <tr>
                                 <td><a href="<?php echo esc_url(get_edit_post_link($p->ID)); ?>"><strong><?php echo esc_html(get_the_title($p->ID)); ?></strong></a></td>
                                 <td><?php echo esc_html($p->post_type); ?></td>
-                                <td><?php echo $int; ?></td>
-                                <td><?php echo $ext; ?></td>
-                                <td><strong><?php echo $inc; ?></strong></td>
+                                <td><?php echo (int) $int; ?></td>
+                                <td><?php echo (int) $ext; ?></td>
+                                <td><strong><?php echo (int) $inc; ?></strong></td>
                                 <td><?php echo $inc === 0 ? '<span style="color:#dc2626;font-weight:600;">Orphan Page</span>' : '<span style="color:#16a34a;">Linked</span>'; ?></td>
                             </tr>
                             <?php endforeach; ?>

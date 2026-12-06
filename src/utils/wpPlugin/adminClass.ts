@@ -64,11 +64,13 @@ if (!class_exists('GoPixel_Admin')) {
                 return;
             }
 
-            echo '<div class="notice notice-warning"><p><strong>';
+            echo '<div class="notice notice-warning is-dismissible"><p><strong>';
             echo esc_html__('Another SEO plugin is active.', 'gopixel-seo-studio');
             echo '</strong> ';
             echo esc_html__('GoPixel SEO Studio has paused its own titles, meta descriptions, Open Graph tags, schema and XML sitemap so the two plugins cannot print duplicate tags. Your GoPixel settings and redirects keep working, and disabling the other SEO plugin hands the frontend tags back to GoPixel.', 'gopixel-seo-studio');
-            echo '</p></div>';
+            echo '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">';
+            echo esc_html__('Dismiss this notice.', 'gopixel-seo-studio');
+            echo '</span></button></div>';
         }
 
         public static function enqueue_admin_assets($hook) {
@@ -364,7 +366,7 @@ if (!class_exists('GoPixel_Admin')) {
             if (isset($_POST['gopixel_ping_sitemaps']) && check_admin_referer('gopixel_ping_nonce')) {
                 if (class_exists('GoPixel_Analytics')) {
                     $results = GoPixel_Analytics::ping_sitemaps();
-                    add_settings_error('gopixel_messages', 'gopixel_ping_sent', __('XML sitemap pinged. Bing: ' . esc_html($results['bing']), 'gopixel-seo-studio'), 'updated');
+                    add_settings_error('gopixel_messages', 'gopixel_ping_sent', sprintf(/* translators: %s: response from the Bing sitemap ping. */ __('XML sitemap pinged. Bing: %s', 'gopixel-seo-studio'), esc_html($results['bing'])), 'updated');
                 }
             }
 
@@ -515,7 +517,7 @@ if (!class_exists('GoPixel_Admin')) {
                 $content = $post ? $post->post_content : '';
                 preg_match_all('/<a\\s+/i', $content, $matches);
                 $count = !empty($matches[0]) ? count($matches[0]) : 0;
-                echo '<span title="Total links in content">🔗 ' . $count . '</span>';
+                echo '<span title="Total links in content">🔗 ' . (int) $count . '</span>';
             }
         }
 
@@ -584,9 +586,9 @@ if (!class_exists('GoPixel_Admin')) {
                 <div class="gopixel-header" style="background:#0f172a;color:#fff;padding:24px;border-radius:10px;margin-bottom:20px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
                         <div>
-                            <h1 style="color:#fff;margin:0 0 6px 0;font-size:22px;">GoPixel SEO Studio &mdash; v<?php echo GOPIXEL_SEO_VERSION; ?></h1>
-                            <p style="margin:0;color:#94a3b8;font-size:13px;">Toggle modules below to dynamically load hooks and show/hide submenus in your WordPress sidebar &middot; <?php echo $enabled_count; ?> of <?php echo count($modules); ?> active</p>
-                            <p style="margin:8px 0 0 0;font-size:13px;"><a href="https://tastewp.com/r/0Ju0wOa5" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">Try it out on your free dummy site &rarr;</a> <span style="color:#94a3b8;">&middot; Click here =&gt; https://tastewp.com</span></p>
+                            <h1 style="color:#fff;margin:0 0 6px 0;font-size:22px;">GoPixel SEO Studio &mdash; v<?php echo esc_html(GOPIXEL_SEO_VERSION); ?></h1>
+                            <p style="margin:0;color:#94a3b8;font-size:13px;">Toggle modules below to dynamically load hooks and show/hide submenus in your WordPress sidebar &middot; <?php echo (int) $enabled_count; ?> of <?php echo (int) count($modules); ?> active</p>
+                            <p style="margin:8px 0 0 0;font-size:13px;"><a href="https://tastewp.com" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">Try it out on a free dummy site &rarr;</a></p>
                         </div>
                         <form method="post" style="display:flex;gap:8px;">
                             <?php wp_nonce_field('gopixel_modules_nonce'); ?>
@@ -640,8 +642,8 @@ if (!class_exists('GoPixel_Admin')) {
             $opts = class_exists('GoPixel_Local_Seo') ? GoPixel_Local_Seo::get_options() : array();
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php _e('Local SEO & Knowledge Graph', 'gopixel-seo-studio'); ?></h1>
-                <p><?php _e('Configure your business details to power rich Google Local Knowledge Graph cards and the [gopixel_local_seo] shortcode.', 'gopixel-seo-studio'); ?></p>
+                <h1><?php esc_html_e('Local SEO & Knowledge Graph', 'gopixel-seo-studio'); ?></h1>
+                <p><?php esc_html_e('Configure your business details to power rich Google Local Knowledge Graph cards and the [gopixel_local_seo] shortcode.', 'gopixel-seo-studio'); ?></p>
 
                 <div style="background:#e0e7ff;border-left:4px solid #4f46e5;padding:12px 16px;border-radius:6px;margin-bottom:20px;">
                     <strong>Shortcode Available:</strong> <code>[gopixel_local_seo show_map="true" show_hours="true"]</code>
@@ -651,7 +653,7 @@ if (!class_exists('GoPixel_Admin')) {
                     <?php wp_nonce_field('gopixel_local_seo_nonce'); ?>
                     <table class="form-table">
                         <tr>
-                            <th><label><?php _e('Business Type (Schema.org)', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Business Type (Schema.org)', 'gopixel-seo-studio'); ?></label></th>
                             <td>
                                 <select name="business_type">
                                     <option value="LocalBusiness" <?php selected($opts['business_type'], 'LocalBusiness'); ?>>LocalBusiness (General)</option>
@@ -663,50 +665,50 @@ if (!class_exists('GoPixel_Admin')) {
                             </td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Business Name', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Business Name', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="text" name="business_name" value="<?php echo esc_attr($opts['business_name']); ?>" class="regular-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Website URL', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Website URL', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="url" name="url" value="<?php echo esc_attr($opts['url']); ?>" class="regular-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Street Address', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Street Address', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="text" name="street_address" value="<?php echo esc_attr($opts['street_address']); ?>" class="large-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('City / Locality', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('City / Locality', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="text" name="locality" value="<?php echo esc_attr($opts['locality']); ?>" class="regular-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('State / Region', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('State / Region', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="text" name="region" value="<?php echo esc_attr($opts['region']); ?>" class="regular-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Postal Code', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Postal Code', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="text" name="postal_code" value="<?php echo esc_attr($opts['postal_code']); ?>" class="regular-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Country Code', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Country Code', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="text" name="country" value="<?php echo esc_attr($opts['country']); ?>" class="small-text" placeholder="IN" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Telephone', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Telephone', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="text" name="telephone" value="<?php echo esc_attr($opts['telephone']); ?>" class="regular-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Email Address', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Email Address', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="email" name="email" value="<?php echo esc_attr($opts['email']); ?>" class="regular-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Coordinates (Lat / Long)', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Coordinates (Lat / Long)', 'gopixel-seo-studio'); ?></label></th>
                             <td>
                                 <input type="text" name="latitude" value="<?php echo esc_attr($opts['latitude']); ?>" placeholder="12.9716" style="width:120px;" />
                                 <input type="text" name="longitude" value="<?php echo esc_attr($opts['longitude']); ?>" placeholder="77.5946" style="width:120px;" />
                             </td>
                         </tr>
                     </table>
-                    <p class="submit"><input type="submit" name="gopixel_save_local_seo" class="button button-primary" value="<?php _e('Save Local SEO Settings', 'gopixel-seo-studio'); ?>" /></p>
+                    <p class="submit"><input type="submit" name="gopixel_save_local_seo" class="button button-primary" value="<?php esc_attr_e('Save Local SEO Settings', 'gopixel-seo-studio'); ?>" /></p>
                 </form>
             </div>
             <?php
@@ -717,8 +719,8 @@ if (!class_exists('GoPixel_Admin')) {
             $opts = class_exists('GoPixel_TOC') ? GoPixel_TOC::get_options() : array();
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php _e('Table of Contents (TOC) Settings', 'gopixel-seo-studio'); ?></h1>
-                <p><?php _e('Improve content readability and get Google jump-sitelinks in search results with Table of Contents.', 'gopixel-seo-studio'); ?></p>
+                <h1><?php esc_html_e('Table of Contents (TOC) Settings', 'gopixel-seo-studio'); ?></h1>
+                <p><?php esc_html_e('Improve content readability and get Google jump-sitelinks in search results with Table of Contents.', 'gopixel-seo-studio'); ?></p>
 
                 <div style="background:#e0e7ff;border-left:4px solid #4f46e5;padding:12px 16px;border-radius:6px;margin-bottom:20px;">
                     <strong>Shortcode Available:</strong> <code>[gopixel_toc title="Table of Contents" depth="3"]</code>
@@ -728,15 +730,15 @@ if (!class_exists('GoPixel_Admin')) {
                     <?php wp_nonce_field('gopixel_toc_nonce'); ?>
                     <table class="form-table">
                         <tr>
-                            <th><label><?php _e('Enable TOC', 'gopixel-seo-studio'); ?></label></th>
-                            <td><label><input type="checkbox" name="toc_enabled" value="1" <?php checked(!empty($opts['enabled'])); ?> /> <?php _e('Enable Table of Contents shortcodes & anchors', 'gopixel-seo-studio'); ?></label></td>
+                            <th><label><?php esc_html_e('Enable TOC', 'gopixel-seo-studio'); ?></label></th>
+                            <td><label><input type="checkbox" name="toc_enabled" value="1" <?php checked(!empty($opts['enabled'])); ?> /> <?php esc_html_e('Enable Table of Contents shortcodes & anchors', 'gopixel-seo-studio'); ?></label></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Default Title', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Default Title', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="text" name="toc_title" value="<?php echo esc_attr($opts['title']); ?>" class="regular-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Max Heading Depth', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Max Heading Depth', 'gopixel-seo-studio'); ?></label></th>
                             <td>
                                 <select name="toc_depth">
                                     <option value="2" <?php selected($opts['depth'], 2); ?>>H2 Only</option>
@@ -746,15 +748,15 @@ if (!class_exists('GoPixel_Admin')) {
                             </td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Collapsible Toggle', 'gopixel-seo-studio'); ?></label></th>
-                            <td><label><input type="checkbox" name="toc_collapsible" value="1" <?php checked(!empty($opts['collapsible'])); ?> /> <?php _e('Allow visitors to collapse/expand TOC', 'gopixel-seo-studio'); ?></label></td>
+                            <th><label><?php esc_html_e('Collapsible Toggle', 'gopixel-seo-studio'); ?></label></th>
+                            <td><label><input type="checkbox" name="toc_collapsible" value="1" <?php checked(!empty($opts['collapsible'])); ?> /> <?php esc_html_e('Allow visitors to collapse/expand TOC', 'gopixel-seo-studio'); ?></label></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Auto-Insert', 'gopixel-seo-studio'); ?></label></th>
-                            <td><label><input type="checkbox" name="toc_auto_insert" value="1" <?php checked(!empty($opts['auto_insert'])); ?> /> <?php _e('Automatically insert TOC before first heading if shortcode is omitted', 'gopixel-seo-studio'); ?></label></td>
+                            <th><label><?php esc_html_e('Auto-Insert', 'gopixel-seo-studio'); ?></label></th>
+                            <td><label><input type="checkbox" name="toc_auto_insert" value="1" <?php checked(!empty($opts['auto_insert'])); ?> /> <?php esc_html_e('Automatically insert TOC before first heading if shortcode is omitted', 'gopixel-seo-studio'); ?></label></td>
                         </tr>
                     </table>
-                    <p class="submit"><input type="submit" name="gopixel_save_toc" class="button button-primary" value="<?php _e('Save TOC Settings', 'gopixel-seo-studio'); ?>" /></p>
+                    <p class="submit"><input type="submit" name="gopixel_save_toc" class="button button-primary" value="<?php esc_attr_e('Save TOC Settings', 'gopixel-seo-studio'); ?>" /></p>
                 </form>
             </div>
             <?php
@@ -765,8 +767,8 @@ if (!class_exists('GoPixel_Admin')) {
             $opts = class_exists('GoPixel_Author_Box') ? GoPixel_Author_Box::get_options() : array();
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php _e('Author Box & E-E-A-T Settings', 'gopixel-seo-studio'); ?></h1>
-                <p><?php _e('Showcase author credibility to establish Google Experience, Expertise, Authoritativeness, and Trustworthiness.', 'gopixel-seo-studio'); ?></p>
+                <h1><?php esc_html_e('Author Box & E-E-A-T Settings', 'gopixel-seo-studio'); ?></h1>
+                <p><?php esc_html_e('Showcase author credibility to establish Google Experience, Expertise, Authoritativeness, and Trustworthiness.', 'gopixel-seo-studio'); ?></p>
 
                 <div style="background:#e0e7ff;border-left:4px solid #4f46e5;padding:12px 16px;border-radius:6px;margin-bottom:20px;">
                     <strong>Shortcode Available:</strong> <code>[gopixel_author_box]</code>
@@ -776,39 +778,39 @@ if (!class_exists('GoPixel_Admin')) {
                     <?php wp_nonce_field('gopixel_author_nonce'); ?>
                     <table class="form-table">
                         <tr>
-                            <th><label><?php _e('Enable Author Box', 'gopixel-seo-studio'); ?></label></th>
-                            <td><label><input type="checkbox" name="author_enabled" value="1" <?php checked(!empty($opts['enabled'])); ?> /> <?php _e('Enable Author Box rendering', 'gopixel-seo-studio'); ?></label></td>
+                            <th><label><?php esc_html_e('Enable Author Box', 'gopixel-seo-studio'); ?></label></th>
+                            <td><label><input type="checkbox" name="author_enabled" value="1" <?php checked(!empty($opts['enabled'])); ?> /> <?php esc_html_e('Enable Author Box rendering', 'gopixel-seo-studio'); ?></label></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Author Name', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Author Name', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="text" name="author_name" value="<?php echo esc_attr($opts['author_name']); ?>" class="regular-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Author Title / Designation', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Author Title / Designation', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="text" name="author_title" value="<?php echo esc_attr($opts['author_title']); ?>" class="regular-text" placeholder="Founder & SEO Architect" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Biography / E-E-A-T Credentials', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Biography / E-E-A-T Credentials', 'gopixel-seo-studio'); ?></label></th>
                             <td><textarea name="bio" rows="4" class="large-text"><?php echo esc_textarea($opts['bio']); ?></textarea></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Avatar URL', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Avatar URL', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="url" name="avatar_url" value="<?php echo esc_attr($opts['avatar_url']); ?>" class="large-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Website', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Website', 'gopixel-seo-studio'); ?></label></th>
                             <td><input type="url" name="website" value="<?php echo esc_attr($opts['website']); ?>" class="regular-text" /></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Auto-Append to Single Posts', 'gopixel-seo-studio'); ?></label></th>
-                            <td><label><input type="checkbox" name="auto_append" value="1" <?php checked(!empty($opts['auto_append'])); ?> /> <?php _e('Automatically place author box below article content', 'gopixel-seo-studio'); ?></label></td>
+                            <th><label><?php esc_html_e('Auto-Append to Single Posts', 'gopixel-seo-studio'); ?></label></th>
+                            <td><label><input type="checkbox" name="auto_append" value="1" <?php checked(!empty($opts['auto_append'])); ?> /> <?php esc_html_e('Automatically place author box below article content', 'gopixel-seo-studio'); ?></label></td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Person Schema Output', 'gopixel-seo-studio'); ?></label></th>
-                            <td><label><input type="checkbox" name="enable_schema" value="1" <?php checked(!empty($opts['enable_schema'])); ?> /> <?php _e('Inject Schema.org Person JSON-LD for rich snippets', 'gopixel-seo-studio'); ?></label></td>
+                            <th><label><?php esc_html_e('Person Schema Output', 'gopixel-seo-studio'); ?></label></th>
+                            <td><label><input type="checkbox" name="enable_schema" value="1" <?php checked(!empty($opts['enable_schema'])); ?> /> <?php esc_html_e('Inject Schema.org Person JSON-LD for rich snippets', 'gopixel-seo-studio'); ?></label></td>
                         </tr>
                     </table>
-                    <p class="submit"><input type="submit" name="gopixel_save_author_box" class="button button-primary" value="<?php _e('Save Author Box Settings', 'gopixel-seo-studio'); ?>" /></p>
+                    <p class="submit"><input type="submit" name="gopixel_save_author_box" class="button button-primary" value="<?php esc_attr_e('Save Author Box Settings', 'gopixel-seo-studio'); ?>" /></p>
                 </form>
             </div>
             <?php
@@ -860,8 +862,8 @@ if (!class_exists('GoPixel_Admin')) {
             $opts = class_exists('GoPixel_Interlinking') ? GoPixel_Interlinking::get_options() : array();
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php _e('Smart Interlinking Engine', 'gopixel-seo-studio'); ?></h1>
-                <p><?php _e('Automatically link target keywords to relevant URLs to distribute link juice and improve crawl depth.', 'gopixel-seo-studio'); ?></p>
+                <h1><?php esc_html_e('Smart Interlinking Engine', 'gopixel-seo-studio'); ?></h1>
+                <p><?php esc_html_e('Automatically link target keywords to relevant URLs to distribute link juice and improve crawl depth.', 'gopixel-seo-studio'); ?></p>
 
                 <div style="background:#e0e7ff;border-left:4px solid #4f46e5;padding:12px 16px;border-radius:6px;margin-bottom:20px;">
                     <strong>Shortcode Available:</strong> <code>[gopixel_related_links title="Related Guides" count="3"]</code>
@@ -929,31 +931,31 @@ if (!class_exists('GoPixel_Admin')) {
             $opts = get_option('gopixel_seo_options', array());
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php _e('General Settings', 'gopixel-seo-studio'); ?></h1>
+                <h1><?php esc_html_e('General Settings', 'gopixel-seo-studio'); ?></h1>
                 <form method="post" action="">
                     <?php wp_nonce_field('gopixel_options_nonce'); ?>
                     <table class="form-table">
                         <tr>
-                            <th><label><?php _e('Google Gemini API Key', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Google Gemini API Key', 'gopixel-seo-studio'); ?></label></th>
                             <td>
                                 <?php
                                 // Never print the stored key into the page source: show only its
                                 // last four characters and keep it unless a new value is typed.
                                 $saved_key = function_exists('gopixel_seo_get_credential') ? gopixel_seo_get_credential('gemini_api_key') : '';
-                                $key_hint  = $saved_key ? sprintf(__('A key ending in %s is saved. Leave this field blank to keep it.', 'gopixel-seo-studio'), substr($saved_key, -4)) : __('AIzaSy...', 'gopixel-seo-studio');
+                                $key_hint  = $saved_key ? sprintf(/* translators: %s: last four characters of the saved API key. */ __('A key ending in %s is saved. Leave this field blank to keep it.', 'gopixel-seo-studio'), substr($saved_key, -4)) : __('AIzaSy...', 'gopixel-seo-studio');
                                 ?>
                                 <input type="password" name="gemini_api_key" value="" autocomplete="new-password" class="large-text" placeholder="<?php echo esc_attr($key_hint); ?>" />
                                 <?php if ($saved_key) : ?>
                                     <p class="description">
                                         <code>&bull;&bull;&bull;&bull;&bull;&bull;<?php echo esc_html(substr($saved_key, -4)); ?></code> &nbsp;
-                                        <label><input type="checkbox" name="clear_gemini_api_key" value="1" /> <?php _e('Remove stored key', 'gopixel-seo-studio'); ?></label>
+                                        <label><input type="checkbox" name="clear_gemini_api_key" value="1" /> <?php esc_html_e('Remove stored key', 'gopixel-seo-studio'); ?></label>
                                     </p>
                                 <?php endif; ?>
-                                <p class="description"><?php _e('Used for Content AI in Gutenberg. Leave blank to use server environment key.', 'gopixel-seo-studio'); ?></p>
+                                <p class="description"><?php esc_html_e('Used for Content AI in Gutenberg. Leave blank to use server environment key.', 'gopixel-seo-studio'); ?></p>
                             </td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Default Schema Type', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Default Schema Type', 'gopixel-seo-studio'); ?></label></th>
                             <td>
                                 <select name="default_schema_type">
                                     <option value="Article" <?php selected(!empty($opts['default_schema_type']) ? $opts['default_schema_type'] : 'Article', 'Article'); ?>>Article (General Posts)</option>
@@ -965,43 +967,43 @@ if (!class_exists('GoPixel_Admin')) {
                             </td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Title Separator', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Title Separator', 'gopixel-seo-studio'); ?></label></th>
                             <td>
                                 <input type="text" name="title_separator" value="<?php echo esc_attr(!empty($opts['title_separator']) ? $opts['title_separator'] : '-'); ?>" class="small-text" />
                             </td>
                         </tr>
                         <tr>
-                            <th><label for="delete_data_on_uninstall"><?php _e('Delete Data on Uninstall', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label for="delete_data_on_uninstall"><?php esc_html_e('Delete Data on Uninstall', 'gopixel-seo-studio'); ?></label></th>
                             <td>
                                 <label>
                                     <input type="checkbox" id="delete_data_on_uninstall" name="delete_data_on_uninstall" value="1" <?php checked(get_option('gopixel_delete_data_on_uninstall')); ?> />
-                                    <?php _e('Delete all GoPixel SEO Studio data when the plugin is uninstalled', 'gopixel-seo-studio'); ?>
+                                    <?php esc_html_e('Delete all GoPixel SEO Studio data when the plugin is uninstalled', 'gopixel-seo-studio'); ?>
                                 </label>
-                                <p class="description"><?php _e('Off by default. When enabled, uninstalling removes all GoPixel settings, SEO metadata, redirects, logs and reports. This cannot be undone. Data from other SEO plugins is never touched.', 'gopixel-seo-studio'); ?></p>
+                                <p class="description"><?php esc_html_e('Off by default. When enabled, uninstalling removes all GoPixel settings, SEO metadata, redirects, logs and reports. This cannot be undone. Data from other SEO plugins is never touched.', 'gopixel-seo-studio'); ?></p>
                             </td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Strip Category Base', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Strip Category Base', 'gopixel-seo-studio'); ?></label></th>
                             <td>
                             </td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Auto-Generate Slugs', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Auto-Generate Slugs', 'gopixel-seo-studio'); ?></label></th>
                             <td>
-                                <label><input type="checkbox" name="auto_generate_slug" value="1" <?php checked(!empty($opts['auto_generate_slug'])); ?> /> <?php _e('Automatically sanitize and hyphenate post slugs', 'gopixel-seo-studio'); ?></label>
+                                <label><input type="checkbox" name="auto_generate_slug" value="1" <?php checked(!empty($opts['auto_generate_slug'])); ?> /> <?php esc_html_e('Automatically sanitize and hyphenate post slugs', 'gopixel-seo-studio'); ?></label>
                             </td>
                         </tr>
                         <tr>
-                            <th><label><?php _e('Noindex Empty Taxonomies', 'gopixel-seo-studio'); ?></label></th>
+                            <th><label><?php esc_html_e('Noindex Empty Taxonomies', 'gopixel-seo-studio'); ?></label></th>
                             <td>
-                                <label><input type="checkbox" name="noindex_empty_taxonomies" value="1" <?php checked(!empty($opts['noindex_empty_taxonomies'])); ?> /> <?php _e('Prevent search crawl budget waste on empty archives', 'gopixel-seo-studio'); ?></label>
+                                <label><input type="checkbox" name="noindex_empty_taxonomies" value="1" <?php checked(!empty($opts['noindex_empty_taxonomies'])); ?> /> <?php esc_html_e('Prevent search crawl budget waste on empty archives', 'gopixel-seo-studio'); ?></label>
                             </td>
                         </tr>
                     </table>
-                    <p class="submit"><input type="submit" name="gopixel_save_options" class="button button-primary" value="<?php _e('Save Changes', 'gopixel-seo-studio'); ?>" /></p>
+                    <p class="submit"><input type="submit" name="gopixel_save_options" class="button button-primary" value="<?php esc_attr_e('Save Changes', 'gopixel-seo-studio'); ?>" /></p>
                 </form>
                 <?php if (class_exists('GoPixel_Migrator')) : ?>
-                    <p class="description"><?php printf(wp_kses(__('Moving from Rank Math, Yoast SEO or All in One SEO? Use the <a href="%s">Migration &amp; Import</a> screen for one-click migration.', 'gopixel-seo-studio'), array('a' => array('href' => array()))), esc_url(admin_url('admin.php?page=gopixel-migration'))); ?></p>
+                    <p class="description"><?php printf(wp_kses(/* translators: %s: URL of the plugin's Migration & Import screen. */ __('Moving from Rank Math, Yoast SEO or All in One SEO? Use the <a href="%s">Migration &amp; Import</a> screen for one-click migration.', 'gopixel-seo-studio'), array('a' => array('href' => array()))), esc_url(admin_url('admin.php?page=gopixel-migration'))); ?></p>
                 <?php endif; ?>
             </div>
             <?php
@@ -1018,33 +1020,33 @@ if (!class_exists('GoPixel_Admin')) {
             ));
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php _e('XML Sitemap Engine (Standard, Images & Video)', 'gopixel-seo-studio'); ?></h1>
-                <p><?php _e('Automatic Google & Bing compliant XML sitemaps with dedicated media schemas.', 'gopixel-seo-studio'); ?></p>
+                <h1><?php esc_html_e('XML Sitemap Engine (Standard, Images & Video)', 'gopixel-seo-studio'); ?></h1>
+                <p><?php esc_html_e('Automatic Google & Bing compliant XML sitemaps with dedicated media schemas.', 'gopixel-seo-studio'); ?></p>
 
                 <div style="background:#fff;padding:20px;border-radius:12px;border:1px solid #e2e8f0;margin-top:20px;max-width:960px;">
-                    <h3 style="margin-top:0;"><?php _e('Active XML Sitemaps', 'gopixel-seo-studio'); ?></h3>
+                    <h3 style="margin-top:0;"><?php esc_html_e('Active XML Sitemaps', 'gopixel-seo-studio'); ?></h3>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:12px;margin-bottom:24px;">
                         <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
                             <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;">Primary Index</div>
-                            <a href="<?php echo home_url('/sitemap_index.xml'); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
+                            <a href="<?php echo esc_url(home_url('/sitemap_index.xml')); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
                                 /sitemap_index.xml &rarr;
                             </a>
                         </div>
                         <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
                             <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;">Image Sitemap</div>
-                            <a href="<?php echo home_url('/image-sitemap.xml'); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
+                            <a href="<?php echo esc_url(home_url('/image-sitemap.xml')); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
                                 /image-sitemap.xml &rarr;
                             </a>
                         </div>
                         <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
                             <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;">Video Sitemap</div>
-                            <a href="<?php echo home_url('/video-sitemap.xml'); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
+                            <a href="<?php echo esc_url(home_url('/video-sitemap.xml')); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
                                 /video-sitemap.xml &rarr;
                             </a>
                         </div>
                         <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
                             <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;">Web Stories</div>
-                            <a href="<?php echo home_url('/web-story-sitemap.xml'); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
+                            <a href="<?php echo esc_url(home_url('/web-story-sitemap.xml')); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
                                 /web-story-sitemap.xml &rarr;
                             </a>
                         </div>
@@ -1052,56 +1054,56 @@ if (!class_exists('GoPixel_Admin')) {
 
                     <form method="post" action="">
                         <?php wp_nonce_field('gopixel_sitemap_nonce'); ?>
-                        <h3><?php _e('Sitemap Configuration', 'gopixel-seo-studio'); ?></h3>
+                        <h3><?php esc_html_e('Sitemap Configuration', 'gopixel-seo-studio'); ?></h3>
                         <table class="form-table">
                             <tr>
-                                <th><label><?php _e('Image Sitemap', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label><?php esc_html_e('Image Sitemap', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <label>
                                         <input type="checkbox" name="enable_images" value="1" <?php checked(!empty($opts['enable_images'])); ?> />
-                                        <strong><?php _e('Generate Google Image Sitemap with captions, titles, and alt attributes', 'gopixel-seo-studio'); ?></strong>
+                                        <strong><?php esc_html_e('Generate Google Image Sitemap with captions, titles, and alt attributes', 'gopixel-seo-studio'); ?></strong>
                                     </label>
-                                    <p class="description"><?php _e('Enables /image-sitemap.xml and includes image:image schema markup.', 'gopixel-seo-studio'); ?></p>
+                                    <p class="description"><?php esc_html_e('Enables /image-sitemap.xml and includes image:image schema markup.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label><?php _e('Video Sitemap', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label><?php esc_html_e('Video Sitemap', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <label>
                                         <input type="checkbox" name="enable_videos" value="1" <?php checked(!empty($opts['enable_videos'])); ?> />
-                                        <strong><?php _e('Generate Google Video Sitemap for embedded YouTube, Vimeo, and MP4 videos', 'gopixel-seo-studio'); ?></strong>
+                                        <strong><?php esc_html_e('Generate Google Video Sitemap for embedded YouTube, Vimeo, and MP4 videos', 'gopixel-seo-studio'); ?></strong>
                                     </label>
-                                    <p class="description"><?php _e('Enables /video-sitemap.xml with video:video, video:player_loc, and thumbnail tags.', 'gopixel-seo-studio'); ?></p>
+                                    <p class="description"><?php esc_html_e('Enables /video-sitemap.xml with video:video, video:player_loc, and thumbnail tags.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label><?php _e('Web Stories Sitemap', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label><?php esc_html_e('Web Stories Sitemap', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <label>
                                         <input type="checkbox" name="enable_webstories" value="1" <?php checked(!empty($opts['enable_webstories'])); ?> />
-                                        <?php _e('Include AMP and Google Web Stories in dedicated sitemap index', 'gopixel-seo-studio'); ?>
+                                        <?php esc_html_e('Include AMP and Google Web Stories in dedicated sitemap index', 'gopixel-seo-studio'); ?>
                                     </label>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label for="items_per_page"><?php _e('Max Items Per Sitemap', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label for="items_per_page"><?php esc_html_e('Max Items Per Sitemap', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <input type="number" id="items_per_page" name="items_per_page" value="<?php echo esc_attr(!empty($opts['items_per_page']) ? $opts['items_per_page'] : 100); ?>" min="10" max="50000" class="small-text" />
-                                    <p class="description"><?php _e('Default is 100. Google supports up to 50,000 URLs per individual sitemap file.', 'gopixel-seo-studio'); ?></p>
+                                    <p class="description"><?php esc_html_e('Default is 100. Google supports up to 50,000 URLs per individual sitemap file.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label><?php _e('Exclude Empty Categories', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label><?php esc_html_e('Exclude Empty Categories', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <label>
                                         <input type="checkbox" name="exclude_empty_terms" value="1" <?php checked(!empty($opts['exclude_empty_terms'])); ?> />
-                                        <?php _e('Do not include empty categories or tags with 0 posts in the taxonomy sitemap', 'gopixel-seo-studio'); ?>
+                                        <?php esc_html_e('Do not include empty categories or tags with 0 posts in the taxonomy sitemap', 'gopixel-seo-studio'); ?>
                                     </label>
                                 </td>
                             </tr>
                         </table>
                         <p class="submit">
-                            <input type="submit" name="gopixel_save_sitemap" class="button button-primary button-large" value="<?php _e('Save Sitemap Settings', 'gopixel-seo-studio'); ?>" />
+                            <input type="submit" name="gopixel_save_sitemap" class="button button-primary button-large" value="<?php esc_attr_e('Save Sitemap Settings', 'gopixel-seo-studio'); ?>" />
                         </p>
                     </form>
                 </div>
@@ -1117,8 +1119,8 @@ if (!class_exists('GoPixel_Admin')) {
             $bing_val = !empty($opts['bing_verify']) ? $opts['bing_verify'] : (!empty($main_opts['bing_site_verification']) ? $main_opts['bing_site_verification'] : '');
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php _e('Webmaster Tools Verification', 'gopixel-seo-studio'); ?></h1>
-                <p><?php _e('Verify ownership of your website with Google Search Console, Bing, Baidu, Yandex, Pinterest, and Norton.', 'gopixel-seo-studio'); ?></p>
+                <h1><?php esc_html_e('Webmaster Tools Verification', 'gopixel-seo-studio'); ?></h1>
+                <p><?php esc_html_e('Verify ownership of your website with Google Search Console, Bing, Baidu, Yandex, Pinterest, and Norton.', 'gopixel-seo-studio'); ?></p>
 
                 <div style="background:#fff;padding:24px;border-radius:12px;border:1px solid #e2e8f0;margin-top:20px;max-width:960px;">
                     <form method="post" action="">
@@ -1126,71 +1128,71 @@ if (!class_exists('GoPixel_Admin')) {
                         <table class="form-table">
                             <tr>
                                 <th>
-                                    <label for="google_verify"><strong><?php _e('Google Search Console', 'gopixel-seo-studio'); ?></strong></label>
+                                    <label for="google_verify"><strong><?php esc_html_e('Google Search Console', 'gopixel-seo-studio'); ?></strong></label>
                                 </th>
                                 <td>
                                     <input type="text" id="google_verify" name="google_verify" value="<?php echo esc_attr($google_val); ?>" class="large-text" placeholder="e.g. 4v9hQk9_example_code or full <meta> tag" />
                                     <p class="description">
-                                        <?php _e('Paste your Google site verification HTML tag or code to connect your site to Google Search Console.', 'gopixel-seo-studio'); ?>
+                                        <?php esc_html_e('Paste your Google site verification HTML tag or code to connect your site to Google Search Console.', 'gopixel-seo-studio'); ?>
                                         <a href="https://search.google.com/search-console" target="_blank" style="margin-left:4px;font-weight:600;">
-                                            <?php _e('Open Google Search Console &rarr;', 'gopixel-seo-studio'); ?>
+                                            <?php esc_html_e('Open Google Search Console \u2192', 'gopixel-seo-studio'); ?>
                                         </a>
                                     </p>
                                 </td>
                             </tr>
                             <tr>
                                 <th>
-                                    <label for="bing_verify"><strong><?php _e('Bing Webmaster Tools', 'gopixel-seo-studio'); ?></strong></label>
+                                    <label for="bing_verify"><strong><?php esc_html_e('Bing Webmaster Tools', 'gopixel-seo-studio'); ?></strong></label>
                                 </th>
                                 <td>
                                     <input type="text" id="bing_verify" name="bing_verify" value="<?php echo esc_attr($bing_val); ?>" class="large-text" placeholder="e.g. 9B8E32D2140A7650..." />
                                     <p class="description">
-                                        <?php _e('Get your Bing verification code from Bing Webmaster Tools.', 'gopixel-seo-studio'); ?>
+                                        <?php esc_html_e('Get your Bing verification code from Bing Webmaster Tools.', 'gopixel-seo-studio'); ?>
                                         <a href="https://www.bing.com/webmasters" target="_blank" style="margin-left:4px;font-weight:600;">
-                                            <?php _e('Open Bing Webmaster Tools &rarr;', 'gopixel-seo-studio'); ?>
+                                            <?php esc_html_e('Open Bing Webmaster Tools \u2192', 'gopixel-seo-studio'); ?>
                                         </a>
                                     </p>
                                 </td>
                             </tr>
                             <tr>
                                 <th>
-                                    <label for="baidu_verify"><?php _e('Baidu Webmaster', 'gopixel-seo-studio'); ?></label>
+                                    <label for="baidu_verify"><?php esc_html_e('Baidu Webmaster', 'gopixel-seo-studio'); ?></label>
                                 </th>
                                 <td>
                                     <input type="text" id="baidu_verify" name="baidu_verify" value="<?php echo esc_attr(!empty($opts['baidu_verify']) ? $opts['baidu_verify'] : ''); ?>" class="large-text" />
-                                    <p class="description"><?php _e('Verification code for Baidu search engine crawlers.', 'gopixel-seo-studio'); ?></p>
+                                    <p class="description"><?php esc_html_e('Verification code for Baidu search engine crawlers.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                             <tr>
                                 <th>
-                                    <label for="yandex_verify"><?php _e('Yandex Webmaster', 'gopixel-seo-studio'); ?></label>
+                                    <label for="yandex_verify"><?php esc_html_e('Yandex Webmaster', 'gopixel-seo-studio'); ?></label>
                                 </th>
                                 <td>
                                     <input type="text" id="yandex_verify" name="yandex_verify" value="<?php echo esc_attr(!empty($opts['yandex_verify']) ? $opts['yandex_verify'] : ''); ?>" class="large-text" />
-                                    <p class="description"><?php _e('Verification code for Yandex Search.', 'gopixel-seo-studio'); ?></p>
+                                    <p class="description"><?php esc_html_e('Verification code for Yandex Search.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                             <tr>
                                 <th>
-                                    <label for="pinterest_verify"><?php _e('Pinterest Domain Verification', 'gopixel-seo-studio'); ?></label>
+                                    <label for="pinterest_verify"><?php esc_html_e('Pinterest Domain Verification', 'gopixel-seo-studio'); ?></label>
                                 </th>
                                 <td>
                                     <input type="text" id="pinterest_verify" name="pinterest_verify" value="<?php echo esc_attr(!empty($opts['pinterest_verify']) ? $opts['pinterest_verify'] : ''); ?>" class="large-text" />
-                                    <p class="description"><?php _e('Claim your website domain on Pinterest to activate rich pins and analytics.', 'gopixel-seo-studio'); ?></p>
+                                    <p class="description"><?php esc_html_e('Claim your website domain on Pinterest to activate rich pins and analytics.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                             <tr>
                                 <th>
-                                    <label for="norton_verify"><?php _e('Norton Safe Web', 'gopixel-seo-studio'); ?></label>
+                                    <label for="norton_verify"><?php esc_html_e('Norton Safe Web', 'gopixel-seo-studio'); ?></label>
                                 </th>
                                 <td>
                                     <input type="text" id="norton_verify" name="norton_verify" value="<?php echo esc_attr(!empty($opts['norton_verify']) ? $opts['norton_verify'] : ''); ?>" class="large-text" />
-                                    <p class="description"><?php _e('Norton security site ownership rating verification token.', 'gopixel-seo-studio'); ?></p>
+                                    <p class="description"><?php esc_html_e('Norton security site ownership rating verification token.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                         </table>
                         <p class="submit">
-                            <input type="submit" name="gopixel_save_webmaster" class="button button-primary button-large" value="<?php _e('Save Webmaster Verification', 'gopixel-seo-studio'); ?>" />
+                            <input type="submit" name="gopixel_save_webmaster" class="button button-primary button-large" value="<?php esc_attr_e('Save Webmaster Verification', 'gopixel-seo-studio'); ?>" />
                         </p>
                     </form>
                 </div>
@@ -1204,8 +1206,8 @@ if (!class_exists('GoPixel_Admin')) {
             $sitemap_url = home_url('/sitemap_index.xml');
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php _e('Google Analytics 4 & Search Console Integration', 'gopixel-seo-studio'); ?></h1>
-                <p><?php _e('Connect Google Search Console and embed Google Analytics 4 (GA4) with zero code or external plugins.', 'gopixel-seo-studio'); ?></p>
+                <h1><?php esc_html_e('Google Analytics 4 & Search Console Integration', 'gopixel-seo-studio'); ?></h1>
+                <p><?php esc_html_e('Connect Google Search Console and embed Google Analytics 4 (GA4) with zero code or external plugins.', 'gopixel-seo-studio'); ?></p>
 
                 <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;margin:20px 0;">
                     <div style="background:#fff;padding:18px;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
@@ -1242,88 +1244,88 @@ if (!class_exists('GoPixel_Admin')) {
                 <div style="background:#fff;padding:24px;border-radius:12px;border:1px solid #e2e8f0;max-width:960px;">
                     <form method="post" action="">
                         <?php wp_nonce_field('gopixel_analytics_nonce'); ?>
-                        <h2 style="margin-top:0;"><?php _e('Google Analytics 4 (GA4) Configuration', 'gopixel-seo-studio'); ?></h2>
+                        <h2 style="margin-top:0;"><?php esc_html_e('Google Analytics 4 (GA4) Configuration', 'gopixel-seo-studio'); ?></h2>
                         <table class="form-table">
                             <tr>
-                                <th><label for="ga4_id"><?php _e('GA4 Measurement ID', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label for="ga4_id"><?php esc_html_e('GA4 Measurement ID', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <input type="text" id="ga4_id" name="ga4_id" value="<?php echo esc_attr(!empty($opts['ga4_id']) ? $opts['ga4_id'] : ''); ?>" class="regular-text" placeholder="G-XXXXXXXXXX" />
-                                    <p class="description"><?php _e('Enter your Google Analytics 4 Measurement ID starting with G-.', 'gopixel-seo-studio'); ?></p>
+                                    <p class="description"><?php esc_html_e('Enter your Google Analytics 4 Measurement ID starting with G-.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label><?php _e('Embed Tracking Script', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label><?php esc_html_e('Embed Tracking Script', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <label>
                                         <input type="checkbox" name="enable_gtag" value="1" <?php checked(!empty($opts['enable_gtag'])); ?> />
-                                        <strong><?php _e('Automatically inject gtag.js tracking script into website <head>', 'gopixel-seo-studio'); ?></strong>
+                                        <strong><?php esc_html_e('Automatically inject gtag.js tracking script into the site header', 'gopixel-seo-studio'); ?></strong>
                                     </label>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label><?php _e('Exclude Administrators', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label><?php esc_html_e('Exclude Administrators', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <label>
                                         <input type="checkbox" name="exclude_admins" value="1" <?php checked(!empty($opts['exclude_admins'])); ?> />
-                                        <?php _e('Do not track visits from logged-in administrators and site editors (keeps metrics clean)', 'gopixel-seo-studio'); ?>
+                                        <?php esc_html_e('Do not track visits from logged-in administrators and site editors (keeps metrics clean)', 'gopixel-seo-studio'); ?>
                                     </label>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label><?php _e('IP Anonymization', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label><?php esc_html_e('IP Anonymization', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <label>
                                         <input type="checkbox" name="anonymize_ip" value="1" <?php checked(!empty($opts['anonymize_ip'])); ?> />
-                                        <?php _e('Anonymize visitor IP addresses for GDPR and global privacy compliance', 'gopixel-seo-studio'); ?>
+                                        <?php esc_html_e('Anonymize visitor IP addresses for GDPR and global privacy compliance', 'gopixel-seo-studio'); ?>
                                     </label>
                                 </td>
                             </tr>
                         </table>
 
-                        <h2 style="margin-top:30px;"><?php _e('Google Search Console Integration', 'gopixel-seo-studio'); ?></h2>
+                        <h2 style="margin-top:30px;"><?php esc_html_e('Google Search Console Integration', 'gopixel-seo-studio'); ?></h2>
                         <table class="form-table">
                             <tr>
-                                <th><label for="gsc_property"><?php _e('Search Console Property', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label for="gsc_property"><?php esc_html_e('Search Console Property', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <input type="text" id="gsc_property" name="gsc_property" value="<?php echo esc_attr(!empty($opts['gsc_property']) ? $opts['gsc_property'] : home_url('/')); ?>" class="large-text" />
-                                    <p class="description"><?php _e('Your Search Console URL or domain property identifier.', 'gopixel-seo-studio'); ?></p>
+                                    <p class="description"><?php esc_html_e('Your Search Console URL or domain property identifier.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                             <tr>
-                                <th><label for="gsc_api_key"><?php _e('Google Service Account / API Key (Optional)', 'gopixel-seo-studio'); ?></label></th>
+                                <th><label for="gsc_api_key"><?php esc_html_e('Google Service Account / API Key (Optional)', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
                                     <?php
                                     // Never print the stored credential into the page source.
                                     $saved_gsc_key = function_exists('gopixel_seo_get_credential') ? gopixel_seo_get_credential('gsc_api_key') : '';
-                                    $gsc_key_hint  = $saved_gsc_key ? sprintf(__('A key ending in %s is saved. Leave this field blank to keep it.', 'gopixel-seo-studio'), substr($saved_gsc_key, -4)) : __('Optional: service account JSON or API key', 'gopixel-seo-studio');
+                                    $gsc_key_hint  = $saved_gsc_key ? sprintf(/* translators: %s: last four characters of the saved API key. */ __('A key ending in %s is saved. Leave this field blank to keep it.', 'gopixel-seo-studio'), substr($saved_gsc_key, -4)) : __('Optional: service account JSON or API key', 'gopixel-seo-studio');
                                     ?>
                                     <input type="password" id="gsc_api_key" name="gsc_api_key" value="" autocomplete="new-password" class="large-text" placeholder="<?php echo esc_attr($gsc_key_hint); ?>" />
                                     <?php if ($saved_gsc_key) : ?>
                                         <p class="description">
                                             <code>&bull;&bull;&bull;&bull;&bull;&bull;<?php echo esc_html(substr($saved_gsc_key, -4)); ?></code> &nbsp;
-                                            <label><input type="checkbox" name="clear_gsc_api_key" value="1" /> <?php _e('Remove stored key', 'gopixel-seo-studio'); ?></label>
+                                            <label><input type="checkbox" name="clear_gsc_api_key" value="1" /> <?php esc_html_e('Remove stored key', 'gopixel-seo-studio'); ?></label>
                                         </p>
                                     <?php endif; ?>
-                                    <p class="description"><?php _e('Optional: service account JSON or API key, used for direct ranking telemetry.', 'gopixel-seo-studio'); ?></p>
+                                    <p class="description"><?php esc_html_e('Optional: service account JSON or API key, used for direct ranking telemetry.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                         </table>
 
                         <p class="submit">
-                            <input type="submit" name="gopixel_save_analytics" class="button button-primary button-large" value="<?php _e('Save Analytics & Console Settings', 'gopixel-seo-studio'); ?>" />
+                            <input type="submit" name="gopixel_save_analytics" class="button button-primary button-large" value="<?php esc_attr_e('Save Analytics & Console Settings', 'gopixel-seo-studio'); ?>" />
                         </p>
                     </form>
 
                     <hr style="margin:30px 0;border:0;border-top:1px solid #e2e8f0;" />
 
-                    <h2><?php _e('Instant Sitemap Search Engine Ping', 'gopixel-seo-studio'); ?></h2>
-                    <p><?php _e('Directly notify Bing that your XML sitemap has updated. Google retired its sitemap ping endpoint in 2023, so submit the sitemap in Google Search Console instead:', 'gopixel-seo-studio'); ?></p>
+                    <h2><?php esc_html_e('Instant Sitemap Search Engine Ping', 'gopixel-seo-studio'); ?></h2>
+                    <p><?php esc_html_e('Directly notify Bing that your XML sitemap has updated. Google retired its sitemap ping endpoint in 2023, so submit the sitemap in Google Search Console instead:', 'gopixel-seo-studio'); ?></p>
                     <div style="background:#f8fafc;padding:12px 16px;border-radius:6px;border:1px solid #e2e8f0;margin-bottom:16px;">
                         <strong>Sitemap URL:</strong> <code><?php echo esc_html($sitemap_url); ?></code>
                     </div>
                     <form method="post" action="">
                         <?php wp_nonce_field('gopixel_ping_nonce'); ?>
-                        <input type="submit" name="gopixel_ping_sitemaps" class="button button-secondary" value="<?php _e('Ping Bing Now', 'gopixel-seo-studio'); ?>" />
+                        <input type="submit" name="gopixel_ping_sitemaps" class="button button-secondary" value="<?php esc_attr_e('Ping Bing Now', 'gopixel-seo-studio'); ?>" />
                     </form>
                 </div>
             </div>
@@ -1342,18 +1344,18 @@ if (!class_exists('GoPixel_Admin')) {
             ?>
             <div class="wrap gopixel-wrap">
                 <h1 style="display:flex;align-items:center;gap:12px;">
-                    <span><?php _e('301/302 Redirections & 404 Monitor', 'gopixel-seo-studio'); ?></span>
+                    <span><?php esc_html_e('301/302 Redirections & 404 Monitor', 'gopixel-seo-studio'); ?></span>
                     <span style="font-size:12px;background:#e0e7ff;color:#4338ca;padding:4px 8px;border-radius:6px;font-weight:600;">GoPixel Engine</span>
                 </h1>
-                <p><?php _e('Manage URL redirects to preserve link equity, eliminate 404 dead ends, and fix broken incoming links.', 'gopixel-seo-studio'); ?></p>
+                <p><?php esc_html_e('Manage URL redirects to preserve link equity, eliminate 404 dead ends, and fix broken incoming links.', 'gopixel-seo-studio'); ?></p>
 
                 <!-- Navigation Tabs -->
                 <h2 class="nav-tab-wrapper" style="margin-bottom:20px;">
                     <a href="?page=gopixel-redirections&tab=redirects" class="nav-tab <?php echo $active_tab === 'redirects' ? 'nav-tab-active' : ''; ?>">
-                        <?php _e('Redirection Rules', 'gopixel-seo-studio'); ?> (<?php echo count($redirects); ?>)
+                        <?php esc_html_e('Redirection Rules', 'gopixel-seo-studio'); ?> (<?php echo count($redirects); ?>)
                     </a>
                     <a href="?page=gopixel-redirections&tab=404-monitor" class="nav-tab <?php echo $active_tab === '404-monitor' ? 'nav-tab-active' : ''; ?>">
-                        <?php _e('404 Error Monitor', 'gopixel-seo-studio'); ?> (<?php echo count($logs_404); ?>)
+                        <?php esc_html_e('404 Error Monitor', 'gopixel-seo-studio'); ?> (<?php echo count($logs_404); ?>)
                     </a>
                 </h2>
 
@@ -1361,27 +1363,27 @@ if (!class_exists('GoPixel_Admin')) {
                     <!-- Add Redirection Card -->
                     <div style="background:#fff;padding:24px;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.05);margin-bottom:24px;max-width:960px;">
                         <h2 style="margin-top:0;font-size:16px;border-bottom:1px solid #f1f5f9;padding-bottom:10px;">
-                            <?php echo !empty($prefill) ? __('Fix Broken 404 with New Redirect', 'gopixel-seo-studio') : __('Add New Redirection Rule', 'gopixel-seo-studio'); ?>
+                            <?php echo esc_html(!empty($prefill) ? __('Fix Broken 404 with New Redirect', 'gopixel-seo-studio') : __('Add New Redirection Rule', 'gopixel-seo-studio')); ?>
                         </h2>
                         <form method="post" action="?page=gopixel-redirections&tab=redirects">
                             <?php wp_nonce_field('gopixel_redirect_nonce'); ?>
                             <table class="form-table">
                                 <tr>
-                                    <th style="width:200px;"><label for="redirect_source"><strong><?php _e('Source URL (From)', 'gopixel-seo-studio'); ?></strong></label></th>
+                                    <th style="width:200px;"><label for="redirect_source"><strong><?php esc_html_e('Source URL (From)', 'gopixel-seo-studio'); ?></strong></label></th>
                                     <td>
                                         <input type="text" id="redirect_source" name="redirect_source" value="<?php echo esc_attr($prefill); ?>" class="large-text" placeholder="/old-slug or /broken-url" required />
-                                        <p class="description"><?php _e('The path or URL you want to redirect from (e.g. /old-blog-post or /category/news).', 'gopixel-seo-studio'); ?></p>
+                                        <p class="description"><?php esc_html_e('The path or URL you want to redirect from (e.g. /old-blog-post or /category/news).', 'gopixel-seo-studio'); ?></p>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th><label for="redirect_target"><strong><?php _e('Destination URL (To)', 'gopixel-seo-studio'); ?></strong></label></th>
+                                    <th><label for="redirect_target"><strong><?php esc_html_e('Destination URL (To)', 'gopixel-seo-studio'); ?></strong></label></th>
                                     <td>
                                         <input type="text" id="redirect_target" name="redirect_target" value="" class="large-text" placeholder="<?php echo esc_attr(home_url('/new-slug/')); ?>" />
-                                        <p class="description"><?php _e('Where visitors and search engine bots should be sent. Not needed for 410/451 rules, which only answer with a status.', 'gopixel-seo-studio'); ?></p>
+                                        <p class="description"><?php esc_html_e('Where visitors and search engine bots should be sent. Not needed for 410/451 rules, which only answer with a status.', 'gopixel-seo-studio'); ?></p>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th><label for="redirect_code"><?php _e('Redirection Type', 'gopixel-seo-studio'); ?></label></th>
+                                    <th><label for="redirect_code"><?php esc_html_e('Redirection Type', 'gopixel-seo-studio'); ?></label></th>
                                     <td>
                                         <select id="redirect_code" name="redirect_code" style="min-width:340px;">
                                             <option value="301" selected>301 Moved Permanently (SEO Recommended - transfers link equity)</option>
@@ -1394,7 +1396,7 @@ if (!class_exists('GoPixel_Admin')) {
                                 </tr>
                             </table>
                             <p class="submit" style="margin-bottom:0;padding-bottom:0;">
-                                <input type="submit" name="gopixel_add_redirect" class="button button-primary button-large" value="<?php _e('Add Redirection Rule', 'gopixel-seo-studio'); ?>" />
+                                <input type="submit" name="gopixel_add_redirect" class="button button-primary button-large" value="<?php esc_attr_e('Add Redirection Rule', 'gopixel-seo-studio'); ?>" />
                             </p>
                         </form>
                     </div>
@@ -1402,17 +1404,17 @@ if (!class_exists('GoPixel_Admin')) {
                     <!-- Active Redirects Table -->
                     <div style="background:#fff;padding:20px;border-radius:12px;border:1px solid #e2e8f0;">
                         <h3 style="margin-top:0;display:flex;justify-content:space-between;align-items:center;">
-                            <span><?php _e('Active Redirection Rules', 'gopixel-seo-studio'); ?> (<?php echo count($redirects); ?>)</span>
+                            <span><?php esc_html_e('Active Redirection Rules', 'gopixel-seo-studio'); ?> (<?php echo count($redirects); ?>)</span>
                         </h3>
                         <table class="widefat fixed striped" style="border:1px solid #f1f5f9;">
                             <thead>
                                 <tr>
-                                    <th style="width:30%;"><?php _e('Source URL', 'gopixel-seo-studio'); ?></th>
-                                    <th style="width:30%;"><?php _e('Destination URL', 'gopixel-seo-studio'); ?></th>
-                                    <th style="width:90px;"><?php _e('Type', 'gopixel-seo-studio'); ?></th>
-                                    <th style="width:80px;text-align:center;"><?php _e('Hits', 'gopixel-seo-studio'); ?></th>
-                                    <th style="width:140px;"><?php _e('Created', 'gopixel-seo-studio'); ?></th>
-                                    <th style="width:130px;text-align:right;"><?php _e('Actions', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:30%;"><?php esc_html_e('Source URL', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:30%;"><?php esc_html_e('Destination URL', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:90px;"><?php esc_html_e('Type', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:80px;text-align:center;"><?php esc_html_e('Hits', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:140px;"><?php esc_html_e('Created', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:130px;text-align:right;"><?php esc_html_e('Actions', 'gopixel-seo-studio'); ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -1431,8 +1433,8 @@ if (!class_exists('GoPixel_Admin')) {
                                             $c = isset($rule['code']) ? intval($rule['code']) : 301;
                                             $bg = ($c === 301) ? '#dcfce7;color:#15803d;' : (($c === 302) ? '#e0f2fe;color:#0369a1;' : '#fee2e2;color:#b91c1c;');
                                             ?>
-                                            <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;background:<?php echo $bg; ?>">
-                                                <?php echo $c; ?>
+                                            <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;background:<?php echo esc_attr($bg); ?>">
+                                                <?php echo (int) $c; ?>
                                             </span>
                                         </td>
                                         <td style="text-align:center;">
@@ -1443,18 +1445,18 @@ if (!class_exists('GoPixel_Admin')) {
                                         <td><small style="color:#64748b;"><?php echo isset($rule['created']) ? esc_html($rule['created']) : '&mdash;'; ?></small></td>
                                         <td style="text-align:right;">
                                             <a href="<?php echo esc_url(home_url($rule['source'])); ?>" target="_blank" class="button button-small" style="margin-right:4px;">
-                                                <?php _e('Test', 'gopixel-seo-studio'); ?>
+                                                <?php esc_html_e('Test', 'gopixel-seo-studio'); ?>
                                             </a>
-                                            <a href="<?php echo wp_nonce_url('?page=gopixel-redirections&action=delete_redirect&id=' . urlencode($rule['id']), 'delete_redirect_' . $rule['id']); ?>" class="button button-small button-link-delete" onclick="return confirm('Delete this redirection rule?');">
-                                                <?php _e('Delete', 'gopixel-seo-studio'); ?>
+                                            <a href="<?php echo esc_url(wp_nonce_url('?page=gopixel-redirections&action=delete_redirect&id=' . urlencode($rule['id']), 'delete_redirect_' . $rule['id'])); ?>" class="button button-small button-link-delete" onclick="return confirm('Delete this redirection rule?');">
+                                                <?php esc_html_e('Delete', 'gopixel-seo-studio'); ?>
                                             </a>
                                         </td>
                                     </tr>
                                 <?php endforeach; else: ?>
                                     <tr>
                                         <td colspan="6" style="text-align:center;padding:32px 16px;color:#64748b;">
-                                            <div style="font-size:15px;font-weight:600;color:#0f172a;margin-bottom:6px;"><?php _e('No Redirection Rules Created Yet', 'gopixel-seo-studio'); ?></div>
-                                            <div><?php _e('Use the form above to add your first 301 or 302 URL redirect.', 'gopixel-seo-studio'); ?></div>
+                                            <div style="font-size:15px;font-weight:600;color:#0f172a;margin-bottom:6px;"><?php esc_html_e('No Redirection Rules Created Yet', 'gopixel-seo-studio'); ?></div>
+                                            <div><?php esc_html_e('Use the form above to add your first 301 or 302 URL redirect.', 'gopixel-seo-studio'); ?></div>
                                         </td>
                                     </tr>
                                 <?php endif; ?>
@@ -1467,13 +1469,13 @@ if (!class_exists('GoPixel_Admin')) {
                     <div style="background:#fff;padding:20px;border-radius:12px;border:1px solid #e2e8f0;">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
                             <div>
-                                <h3 style="margin:0;"><?php _e('404 Error Log Monitor', 'gopixel-seo-studio'); ?></h3>
-                                <p style="margin:4px 0 0 0;color:#64748b;font-size:13px;"><?php _e('Tracks real-time broken links requested by visitors and search engine spiders.', 'gopixel-seo-studio'); ?></p>
+                                <h3 style="margin:0;"><?php esc_html_e('404 Error Log Monitor', 'gopixel-seo-studio'); ?></h3>
+                                <p style="margin:4px 0 0 0;color:#64748b;font-size:13px;"><?php esc_html_e('Tracks real-time broken links requested by visitors and search engine spiders.', 'gopixel-seo-studio'); ?></p>
                             </div>
                             <?php if (!empty($logs_404)): ?>
                                 <form method="post" action="?page=gopixel-redirections&tab=404-monitor" onsubmit="return confirm('Clear all recorded 404 errors?');">
                                     <?php wp_nonce_field('gopixel_clear_404_nonce'); ?>
-                                    <input type="submit" name="gopixel_clear_404" class="button button-secondary" value="<?php _e('Clear 404 Logs', 'gopixel-seo-studio'); ?>" />
+                                    <input type="submit" name="gopixel_clear_404" class="button button-secondary" value="<?php esc_attr_e('Clear 404 Logs', 'gopixel-seo-studio'); ?>" />
                                 </form>
                             <?php endif; ?>
                         </div>
@@ -1481,11 +1483,11 @@ if (!class_exists('GoPixel_Admin')) {
                         <table class="widefat fixed striped" style="border:1px solid #f1f5f9;">
                             <thead>
                                 <tr>
-                                    <th style="width:40%;"><?php _e('Broken URI', 'gopixel-seo-studio'); ?></th>
-                                    <th style="width:80px;text-align:center;"><?php _e('Hits', 'gopixel-seo-studio'); ?></th>
-                                    <th style="width:25%;"><?php _e('Referrer', 'gopixel-seo-studio'); ?></th>
-                                    <th style="width:140px;"><?php _e('Last Accessed', 'gopixel-seo-studio'); ?></th>
-                                    <th style="width:140px;text-align:right;"><?php _e('Action', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:40%;"><?php esc_html_e('Broken URI', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:80px;text-align:center;"><?php esc_html_e('Hits', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:25%;"><?php esc_html_e('Referrer', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:140px;"><?php esc_html_e('Last Accessed', 'gopixel-seo-studio'); ?></th>
+                                    <th style="width:140px;text-align:right;"><?php esc_html_e('Action', 'gopixel-seo-studio'); ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -1509,15 +1511,15 @@ if (!class_exists('GoPixel_Admin')) {
                                         </td>
                                         <td style="text-align:right;">
                                             <a href="?page=gopixel-redirections&tab=redirects&prefill_source=<?php echo urlencode($log['uri']); ?>" class="button button-primary button-small">
-                                                <?php _e('Redirect 301', 'gopixel-seo-studio'); ?> &rarr;
+                                                <?php esc_html_e('Redirect 301', 'gopixel-seo-studio'); ?> &rarr;
                                             </a>
                                         </td>
                                     </tr>
                                 <?php endforeach; else: ?>
                                     <tr>
                                         <td colspan="5" style="text-align:center;padding:32px 16px;color:#64748b;">
-                                            <div style="font-size:15px;font-weight:600;color:#16a34a;margin-bottom:6px;">&#10003; <?php _e('Zero 404 Errors Logged', 'gopixel-seo-studio'); ?></div>
-                                            <div><?php _e('Any dead links hit by visitors or Googlebot will automatically appear here with 1-click 301 redirection fixes.', 'gopixel-seo-studio'); ?></div>
+                                            <div style="font-size:15px;font-weight:600;color:#16a34a;margin-bottom:6px;">&#10003; <?php esc_html_e('Zero 404 Errors Logged', 'gopixel-seo-studio'); ?></div>
+                                            <div><?php esc_html_e('Any dead links hit by visitors or Googlebot will automatically appear here with 1-click 301 redirection fixes.', 'gopixel-seo-studio'); ?></div>
                                         </td>
                                     </tr>
                                 <?php endif; ?>
@@ -1533,13 +1535,13 @@ if (!class_exists('GoPixel_Admin')) {
             settings_errors('gopixel_messages');
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php _e('Instant Indexing (IndexNow)', 'gopixel-seo-studio'); ?></h1>
-                <p><?php _e('Instantly notify Bing, Yandex, and Naver whenever you publish or update content.', 'gopixel-seo-studio'); ?></p>
+                <h1><?php esc_html_e('Instant Indexing (IndexNow)', 'gopixel-seo-studio'); ?></h1>
+                <p><?php esc_html_e('Instantly notify Bing, Yandex, and Naver whenever you publish or update content.', 'gopixel-seo-studio'); ?></p>
                 <form method="post" action="">
                     <?php wp_nonce_field('gopixel_index_nonce'); ?>
-                    <p><label><strong><?php _e('URLs to Submit (one per line):', 'gopixel-seo-studio'); ?></strong></label></p>
-                    <textarea name="indexnow_urls" rows="6" class="large-text" placeholder="<?php echo home_url('/my-new-post'); ?>"></textarea>
-                    <p class="submit"><input type="submit" name="gopixel_submit_urls" class="button button-primary" value="<?php _e('Submit URLs to Search Engines', 'gopixel-seo-studio'); ?>" /></p>
+                    <p><label><strong><?php esc_html_e('URLs to Submit (one per line):', 'gopixel-seo-studio'); ?></strong></label></p>
+                    <textarea name="indexnow_urls" rows="6" class="large-text" placeholder="<?php echo esc_attr(home_url('/my-new-post')); ?>"></textarea>
+                    <p class="submit"><input type="submit" name="gopixel_submit_urls" class="button button-primary" value="<?php esc_attr_e('Submit URLs to Search Engines', 'gopixel-seo-studio'); ?>" /></p>
                 </form>
             </div>
             <?php

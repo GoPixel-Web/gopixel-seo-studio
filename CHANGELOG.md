@@ -4,6 +4,15 @@ All notable changes to GoPixel SEO Studio are documented here.
 
 The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published; there are no sections for them.
 
+## [4.1.0] — 2026-12-06
+
+### Changed
+
+- First stable release of the 4.1 line; the `-rc` suffix is gone. No functional change since 4.1.0-rc.3.
+- WordPress.org review pass over the generated PHP: admin, settings and editor screens now escape their output with `esc_html_e()`, `esc_attr_e()`, `esc_url()` and `esc_attr()` instead of raw `_e()` and unescaped echoes, with translator comments wherever a string carries a placeholder. Every file still passes `php -l` on PHP 7.4 and PHP 8.4.
+- Form and query handling: identifiers are printed through `absint()`/`esc_attr()`, GA4, Webmaster Tools and sitemap URLs through `esc_url()`, `parse_url` calls moved to `wp_parse_url`, and sitemap/feed timestamps use `gmdate()`.
+- Plugin readme: refreshed short description, a screenshots section, and the 4.1.0 changelog and upgrade notice.
+
 ## [4.1.0-rc.3] — Release candidate
 
 ### Fixed

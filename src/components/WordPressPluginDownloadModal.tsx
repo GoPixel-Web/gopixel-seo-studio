@@ -69,7 +69,7 @@ export const WordPressPluginDownloadModal: React.FC<WordPressPluginDownloadModal
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white">GoPixel SEO Studio — WordPress Plugin Package</h2>
                 <span className="text-xs font-mono text-emerald-400">
-                  v4.1.0-rc.3 Ready to Install
+                  v4.1.0 Ready to Install
                 </span>
               </div>
               <p className="text-xs text-slate-400">
@@ -134,7 +134,7 @@ export const WordPressPluginDownloadModal: React.FC<WordPressPluginDownloadModal
               <div className="p-6 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="space-y-2 text-center md:text-left">
                   <div className="text-[11px] font-semibold text-indigo-300">
-                    WordPress 6.0–6.8 · v4.1.0-rc.3 Modular Architecture · {WORDPRESS_PLUGIN_FILES.length} Packaged Files
+                    WordPress 6.0–7.1 · v4.1.0 Modular Architecture · {WORDPRESS_PLUGIN_FILES.length} Packaged Files
                   </div>
                   <h3 className="text-xl font-bold text-white">
                     gopixel-seo-studio.zip
@@ -167,7 +167,7 @@ export const WordPressPluginDownloadModal: React.FC<WordPressPluginDownloadModal
                   </button>
                   <span className="text-[10px] text-slate-400">Upload to WordPress &gt; Plugins &gt; Add New</span>
                   <a
-                    href="https://tastewp.com/r/0Ju0wOa5"
+                    href="https://tastewp.com"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 hover:text-emerald-200 transition-colors"
@@ -330,7 +330,7 @@ export const WordPressPluginDownloadModal: React.FC<WordPressPluginDownloadModal
                 <h4 className="text-sm font-bold text-white">How to Install GoPixel SEO Studio on WordPress</h4>
 
                 <a
-                  href="https://tastewp.com/r/0Ju0wOa5"
+                  href="https://tastewp.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3 hover:bg-emerald-500/15 transition-colors"

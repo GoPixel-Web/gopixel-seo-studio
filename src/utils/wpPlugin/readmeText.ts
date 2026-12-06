@@ -1,24 +1,22 @@
 export const README_TXT = `=== GoPixel SEO Studio ===
-Contributors: gopixel, kiranmishra
-Tags: seo, ai visibility, llms.txt, schema, sitemap, news sitemap, video sitemap, podcast, redirections, 404 monitor, woocommerce, acf, amp, bbpress, buddypress, web stories
+Contributors: kiranmishra
+Tags: seo, schema, sitemap, ai visibility, llms.txt
 Requires at least: 6.0
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.1.0-rc.3
+Stable tag: 4.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Author: GoPixel (Developer: Kiran Mishra)
-Author URI: https://gopixel.in
 
-Enterprise modular WordPress SEO suite by GoPixel. Features toggleable module cards with dynamic WP Admin submenus, AI Visibility & GEO Audits, 14-point Site-Wide SEO Analyzer, 48 Schema.org JSON-LD types plus custom JSON-LD, News/Video/Web Stories Sitemaps, Podcast RSS, Link Counter, LLMs.txt, 404 Monitor, Redirections, Instant Indexing, Image SEO, WooCommerce, ACF, AMP, bbPress, and BuddyPress support.
+Modular SEO plugin for WordPress: 48 schema types, XML and news sitemaps, AI visibility, LLMs.txt, redirects, and a built-in site audit.
 
 == Description ==
 
-GoPixel SEO Studio 4.0 is engineered by GoPixel (Developer: Kiran Mishra) with a zero-bloat modular architecture. Toggle any module card on or off from the GoPixel SEO Dashboard to dynamically load only the hooks and WordPress Admin submenus you need.
+GoPixel SEO Studio 4.1 is engineered by GoPixel (Developer: Kiran Mishra) with a zero-bloat modular architecture. Toggle any module card on or off from the GoPixel SEO Dashboard to dynamically load only the hooks and WordPress Admin submenus you need.
 
-**Try it out on your free dummy site:** [Click here => https://tastewp.com](https://tastewp.com/r/0Ju0wOa5)
+**Try it out on a free dummy site:** [tastewp.com](https://tastewp.com)
 
-TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP, activate the plugin and test every module on a scratch site before it goes anywhere near a real WordPress installation.
+TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP, activate the plugin and test every module on a scratch site before it goes anywhere near a real WordPress installation. GoPixel receives nothing from that site and the link carries no tracking code.
 
 === 27 Modules & Integrations ===
 * **AI Visibility (GEO)**: Built-in AI citation readiness audit plus GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended robots.txt access controls.
@@ -50,16 +48,89 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 * Robots.txt Manager: virtual robots.txt through the WordPress \`robots_txt\` filter, with crawler directives and the sitemap pointer. It never reads or writes \`.htaccess\`.
 * RSS Feed Optimizer: attribution before and after feed entries with \`%site%\`, \`%url%\`, \`%link%\`, \`%title%\`, \`%author%\` and \`%year%\` variables, plus an optional media stripper.
 
+== External services ==
+
+GoPixel SEO Studio does not send any data to GoPixel or to any GoPixel server, and it never phones home for updates, statistics or licence checks. The services below are contacted only when the feature that uses them runs, and each one is off until you enable its module or save your own credentials for it.
+
+= Google Gemini API (generativelanguage.googleapis.com) =
+Used by the AI Visibility module and by the AI buttons in the block editor sidebar and the classic metabox. When you click one of those buttons, the post title and the post content, plus the focus keyword when you ask for keyword ideas, are sent to Google's Gemini API and the generated text is returned to your site. The request is authenticated with an API key that you create in Google AI Studio and save in GoPixel SEO Studio > General Settings; the key is stored in the gopixel_credentials option with autoload off and is only ever sent to Google. Nothing is sent while no key is saved, and no AI request happens without a click.
+* Service: Google Gemini API, https://ai.google.dev/gemini-api/terms
+* Privacy policy: https://policies.google.com/privacy
+
+= IndexNow (api.indexnow.org) =
+Used by the Instant Indexing module. When you publish or update a post, or press "Submit all URLs" on the Instant Indexing screen, the affected URLs and your IndexNow key are posted to the IndexNow endpoint, which shares them with the participating search engines: Bing, Yandex, Naver, Seznam and Yep.
+* Service: https://www.indexnow.org/
+* Privacy policy: https://privacy.microsoft.com/privacystatement
+
+= Bing sitemap ping (www.bing.com) =
+Used by the Analytics & Search Console module when "Ping search engines" is on. The address of your sitemap is sent to Bing's ping endpoint whenever the sitemap is rebuilt or a post is published.
+* Service: https://www.bing.com/webmasters/about
+* Privacy policy: https://privacy.microsoft.com/privacystatement
+
+= Google Analytics 4 (www.googletagmanager.com) =
+Loaded only when you paste your own GA4 measurement ID into the Analytics & Search Console module. From then on, visits to your site are measured by Google Analytics under your own account. No Analytics tag is printed while the field is empty.
+* Service: https://support.google.com/analytics/answer/9304153
+* Privacy policy: https://policies.google.com/privacy
+
+= Google Maps (maps.google.com) =
+The [gopixel_local_seo] shortcode can render a map of the business address you entered when "Show map" is enabled. The iframe is loaded from Google, so Google receives the visitor's IP address and the address you configured.
+* Service: https://developers.google.com/maps/documentation/embed
+* Privacy policy: https://policies.google.com/privacy
+
+Search engine verification codes for Google, Bing, Baidu, Yandex and Pinterest are only printed as meta tags in your own HTML. The plugin never contacts those services to verify anything.
+
 == Installation ==
 
-1. Want to try before installing? Launch a free dummy site at https://tastewp.com/r/0Ju0wOa5 and upload the ZIP there.
+1. Want to try before installing? Launch a free disposable WordPress site at https://tastewp.com and upload the ZIP there.
 2. Download \`gopixel-seo-studio.zip\`.
 3. In your WordPress Admin Dashboard, navigate to **Plugins > Add New > Upload Plugin**.
 4. Upload \`gopixel-seo-studio.zip\` and click **Install Now**, then **Activate Plugin**.
 5. Open **GoPixel SEO Studio** in the WordPress sidebar to toggle your desired modules on or off.
 6. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
 
+== Frequently Asked Questions ==
+
+= Does this plugin stop working when another SEO plugin is active? =
+No. When Rank Math, Yoast SEO, All in One SEO, SEOPress or Slim SEO is active, GoPixel pauses its own titles, meta descriptions, canonical, robots, Open Graph, Twitter and schema output plus its sitemaps, so the site never carries duplicate tags. Redirects, analytics, IndexNow, the post metabox and every GoPixel admin screen keep working, and a notice on the GoPixel screens tells you which plugin currently owns the frontend tags.
+
+= Does the plugin delete my data when I deactivate it? =
+No. Deactivating keeps every setting, redirect, log and SEO value. General Settings has an opt-in "Delete all data on uninstall" switch, off by default; when it is on, uninstalling removes this plugin's own options, its transients and the _gopixel_ post, term and user meta, and nothing else.
+
+= Does it edit .htaccess? =
+No. The robots.txt manager serves a virtual robots.txt through WordPress's robots_txt filter, so no file is written and .htaccess is never touched.
+
+= Which AI crawler rules does it add? =
+The robots.txt manager can allow or block GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot and Google-Extended, and it leaves the rest of your robots.txt rules alone.
+
+= Does it work with WooCommerce, ACF, AMP, bbPress and BuddyPress? =
+Yes. Each is a separate module card, off by default, that hooks into the matching plugin only while that plugin is active.
+
+= Do I need an API key? =
+Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, IndexNow, the SEO analyzer and every other module work without any third-party account.
+
+== Screenshots ==
+
+1. The dashboard module cards. Each module can be switched on or off on its own, and an inactive module loads no code.
+2. The remaining module cards: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, Schema, LLMs.txt, Link Counter, Image SEO, Instant Indexing and the sitemaps.
+3. The block editor sidebar with the GoPixel SEO panel: content score, focus keyword, SEO title and meta description.
+4. The same fields in the Elementor page settings panel, so the SEO values are edited where the page is built.
+5. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
+
 == Changelog ==
+
+= 4.1.0 =
+* Fixed: every translated string in the admin screens is now printed through esc_html_e() or esc_attr_e() instead of _e(), and printed counts, feed episode and season numbers, video durations, webmaster verification codes, the GA4 measurement ID and the IndexNow key are escaped or cast before output.
+* Fixed: parse_url() is replaced with wp_parse_url(), the sitemap lastmod uses gmdate() instead of date(), and the formatted strings carry translators comments.
+* Changed: the readme short description now fits the 150 characters the directory shows.
+
+= 4.1.0-rc.5 =
+* Fixed: the 4.1.0-rc.4 upgrade notice described the Elementor document settings fix, which shipped in 4.1.0-rc.3, instead of the 4.1.0-rc.4 changes. It now matches its changelog section.
+* Changed: the TasteWP links in the desktop app no longer carry a referral code. Plugin code is unchanged from 4.1.0-rc.4.
+
+= 4.1.0-rc.4 =
+* Fixed: WordPress.org plugin directory compliance. The readme now carries five tags instead of sixteen, documents every external service the plugin can contact, drops the TasteWP referral code, credits only a real WordPress.org contributor, and no longer repeats the Author and Author URI headers that belong in the plugin file. The readme also reports the plugin as tested up to WordPress 7.1 and gained the FAQ and Upgrade Notice sections.
+* Fixed: "Delete all data on uninstall" now removes only this plugin's own option names instead of every option that starts with gopixel_, so an unrelated plugin using that prefix keeps its settings.
+* Changed: the "another SEO plugin is active" notice on the GoPixel screens can be dismissed.
 
 = 4.1.0-rc.3 =
 * Fixed: the Elementor document settings panel now opens on the current SEO values. Elementor kept its own stale copy of the GoPixel SEO fields in its page settings, so after editing them from the GoPixel dashboard or the block editor the Elementor panel still showed the old values and publishing the page wrote them back over the newer ones. The panel now reads the shared post meta each time it loads.
@@ -165,4 +236,9 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 * **Author**: GoPixel
 * **Official Website**: https://gopixel.in
 * **Lead Developer**: Kiran Mishra
+
+== Upgrade Notice ==
+
+= 4.1.0 =
+First stable 4.1.0 release. WordPress.org compliance, escaped admin output, stricter uninstall cleanup and a shorter readme description. No settings change; existing data is kept.
 `;

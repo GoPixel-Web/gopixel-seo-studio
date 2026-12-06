@@ -159,7 +159,7 @@ if (!class_exists('GoPixel_TOC')) {
                     <?php endif; ?>
                 </div>
 
-                <<?php echo $list_tag; ?> class="gopixel-toc-list" style="margin:0;padding-left:<?php echo $is_ordered ? '20px' : '0'; ?>;list-style:<?php echo $is_ordered ? 'decimal' : 'none'; ?>;font-size:14px;line-height:1.7;">
+                <<?php echo esc_html($list_tag); ?> class="gopixel-toc-list" style="margin:0;padding-left:<?php echo $is_ordered ? '20px' : '0'; ?>;list-style:<?php echo $is_ordered ? 'decimal' : 'none'; ?>;font-size:14px;line-height:1.7;">
                     <?php
                     $base_level = $this->headings[0]['level'];
                     foreach ($this->headings as $h) :
@@ -171,7 +171,7 @@ if (!class_exists('GoPixel_TOC')) {
                             </a>
                         </li>
                     <?php endforeach; ?>
-                </<?php echo $list_tag; ?>>
+                </<?php echo esc_html($list_tag); ?>>
 
                 <script>
                 function gopixelToggleToc(id) {

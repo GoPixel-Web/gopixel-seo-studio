@@ -358,7 +358,7 @@ export const WordPressRankMathSettings: React.FC<WordPressRankMathSettingsProps>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-lg font-bold text-white tracking-tight">GoPixel SEO Studio</h1>
               <span className="text-slate-600">·</span>
-              <span className="text-xs font-mono text-indigo-300">WordPress Plugin v4.1.0-rc.3</span>
+              <span className="text-xs font-mono text-indigo-300">WordPress Plugin v4.1.0</span>
               <span className="text-slate-600">·</span>
               <span className="text-xs font-mono tabular-nums text-emerald-400">
                 {enabledRegistryModules.length}/{MODULE_REGISTRY.length} Modules Active
@@ -370,7 +370,7 @@ export const WordPressRankMathSettings: React.FC<WordPressRankMathSettingsProps>
                 https://gopixel.in
               </a>
               {' '}·{' '}
-              <a href="https://tastewp.com/r/0Ju0wOa5" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline font-semibold">
+              <a href="https://tastewp.com" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline font-semibold">
                 Try it out on your free dummy site
               </a>
             </p>

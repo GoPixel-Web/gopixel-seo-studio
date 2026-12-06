@@ -74,7 +74,7 @@ if (!class_exists('GoPixel_Image_Seo')) {
 
                 $filename = '';
                 if (preg_match('/src=["\\x27]([^"\\x27]+)["\\x27]/i', $attributes, $src_m)) {
-                    $path = parse_url($src_m[1], PHP_URL_PATH);
+                    $path = wp_parse_url($src_m[1], PHP_URL_PATH);
                     $filename = pathinfo((string) $path, PATHINFO_FILENAME);
                 }
 

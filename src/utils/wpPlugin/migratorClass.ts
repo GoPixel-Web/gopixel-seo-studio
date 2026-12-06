@@ -987,8 +987,8 @@ if (!class_exists('GoPixel_Migrator')) {
             }
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php _e('Migration & Import', 'gopixel-seo-studio'); ?></h1>
-                <p><?php _e('Move your SEO data from Rank Math, Yoast SEO or All in One SEO into GoPixel SEO Studio with one click. Source data is copied, never deleted.', 'gopixel-seo-studio'); ?></p>
+                <h1><?php esc_html_e('Migration & Import', 'gopixel-seo-studio'); ?></h1>
+                <p><?php esc_html_e('Move your SEO data from Rank Math, Yoast SEO or All in One SEO into GoPixel SEO Studio with one click. Source data is copied, never deleted.', 'gopixel-seo-studio'); ?></p>
 
                 <?php if (isset($_GET['gopixel_migration_done'])) : ?>
                     <?php
@@ -1001,15 +1001,15 @@ if (!class_exists('GoPixel_Migrator')) {
                     ?>
                     <div class="notice notice-success is-dismissible">
                         <p>
-                            <strong><?php echo esc_html(sprintf(__('%s import complete.', 'gopixel-seo-studio'), $done_name)); ?></strong>
-                            <?php echo esc_html(sprintf(__('%1$d posts updated, %2$d fields imported, %3$d redirects added, %4$d settings imported.', 'gopixel-seo-studio'), $done_posts, $done_fields, $done_redirects, $done_settings)); ?>
+                            <strong><?php echo esc_html(sprintf(/* translators: %s: name of the plugin the data was imported from. */ __('%s import complete.', 'gopixel-seo-studio'), $done_name)); ?></strong>
+                            <?php echo esc_html(sprintf(/* translators: 1: posts updated, 2: fields imported, 3: redirects added, 4: settings imported. */ __('%1$d posts updated, %2$d fields imported, %3$d redirects added, %4$d settings imported.', 'gopixel-seo-studio'), $done_posts, $done_fields, $done_redirects, $done_settings)); ?>
                         </p>
                     </div>
                 <?php endif; ?>
 
                 <?php if (isset($_GET['gopixel_migration_error'])) : ?>
                     <div class="notice notice-error is-dismissible">
-                        <p><strong><?php _e('The import could not be completed.', 'gopixel-seo-studio'); ?></strong>
+                        <p><strong><?php esc_html_e('The import could not be completed.', 'gopixel-seo-studio'); ?></strong>
                         <?php
                         if (!empty($_GET['gopixel_error_detail'])) {
                             echo ' ' . esc_html(sanitize_text_field(rawurldecode(wp_unslash($_GET['gopixel_error_detail']))));
@@ -1036,9 +1036,9 @@ if (!class_exists('GoPixel_Migrator')) {
                             <p style="color:#475569;font-size:13px;min-height:54px;"><?php echo esc_html($source['description']); ?></p>
 
                             <div style="display:flex;gap:16px;margin:12px 0 16px;font-size:12px;color:#334155;">
-                                <span><strong><?php echo intval($stats['posts']); ?></strong> <?php _e('posts', 'gopixel-seo-studio'); ?></span>
-                                <span><strong><?php echo intval($stats['settings']); ?></strong> <?php _e('settings', 'gopixel-seo-studio'); ?></span>
-                                <span><strong><?php echo intval($stats['redirects']); ?></strong> <?php _e('redirects', 'gopixel-seo-studio'); ?></span>
+                                <span><strong><?php echo intval($stats['posts']); ?></strong> <?php esc_html_e('posts', 'gopixel-seo-studio'); ?></span>
+                                <span><strong><?php echo intval($stats['settings']); ?></strong> <?php esc_html_e('settings', 'gopixel-seo-studio'); ?></span>
+                                <span><strong><?php echo intval($stats['redirects']); ?></strong> <?php esc_html_e('redirects', 'gopixel-seo-studio'); ?></span>
                             </div>
 
                             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
@@ -1047,16 +1047,16 @@ if (!class_exists('GoPixel_Migrator')) {
                                 <?php wp_nonce_field(self::NONCE, 'gopixel_migration_nonce'); ?>
                                 <label style="display:block;font-size:12px;color:#475569;margin-bottom:12px;">
                                     <input type="checkbox" name="gopixel_overwrite" value="1" />
-                                    <?php _e('Overwrite existing GoPixel values (default keeps values you already set)', 'gopixel-seo-studio'); ?>
+                                    <?php esc_html_e('Overwrite existing GoPixel values (default keeps values you already set)', 'gopixel-seo-studio'); ?>
                                 </label>
                                 <button type="submit" class="button button-primary" <?php disabled($total, 0); ?>>
-                                    <?php _e('Import from this plugin', 'gopixel-seo-studio'); ?>
+                                    <?php esc_html_e('Import from this plugin', 'gopixel-seo-studio'); ?>
                                 </button>
                             </form>
 
                             <?php if (is_array($last) && !empty($last['time'])) : ?>
                                 <p style="margin:12px 0 0;font-size:11px;color:#64748b;">
-                                    <?php echo esc_html(sprintf(__('Last import: %1$s (%2$d posts, %3$d redirects)', 'gopixel-seo-studio'), $last['time'], intval($last['posts']), intval($last['redirects']))); ?>
+                                    <?php echo esc_html(sprintf(/* translators: 1: date of the last import, 2: number of posts, 3: number of redirects. */ __('Last import: %1$s (%2$d posts, %3$d redirects)', 'gopixel-seo-studio'), $last['time'], intval($last['posts']), intval($last['redirects']))); ?>
                                 </p>
                             <?php endif; ?>
                         </div>
@@ -1064,9 +1064,9 @@ if (!class_exists('GoPixel_Migrator')) {
                 </div>
 
                 <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin-top:20px;max-width:960px;">
-                    <h3 style="margin-top:0;"><?php _e('What gets imported', 'gopixel-seo-studio'); ?></h3>
+                    <h3 style="margin-top:0;"><?php esc_html_e('What gets imported', 'gopixel-seo-studio'); ?></h3>
                     <p style="margin-bottom:0;color:#475569;font-size:13px;">
-                        <?php _e('Per-post titles, descriptions, focus keywords, canonical URLs, robots directives, social title/description/image, supported schema type, global title separator, webmaster verification codes, and exact-match redirects. Unsupported source template variables are removed. Nothing is changed in the source plugin, so you can switch back at any time.', 'gopixel-seo-studio'); ?>
+                        <?php esc_html_e('Per-post titles, descriptions, focus keywords, canonical URLs, robots directives, social title/description/image, supported schema type, global title separator, webmaster verification codes, and exact-match redirects. Unsupported source template variables are removed. Nothing is changed in the source plugin, so you can switch back at any time.', 'gopixel-seo-studio'); ?>
                     </p>
                 </div>
             </div>

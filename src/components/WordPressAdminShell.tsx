@@ -334,7 +334,7 @@ export const WordPressAdminShell: React.FC<WordPressAdminShellProps> = ({
               </div>
 
               <a
-                href="https://tastewp.com/r/0Ju0wOa5"
+                href="https://tastewp.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Try it out on your free dummy site (TasteWP)"

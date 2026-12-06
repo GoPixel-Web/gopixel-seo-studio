@@ -157,11 +157,11 @@ if (!class_exists('GoPixel_Analyzer')) {
             $has_links = preg_match_all('~href=["\\x27]([^"\\x27]+)["\\x27]~i', $content, $links);
             $internal_links = 0;
             $external_links = 0;
-            $site_host = parse_url(home_url(), PHP_URL_HOST);
+            $site_host = wp_parse_url(home_url(), PHP_URL_HOST);
 
             if (!empty($links[1])) {
                 foreach ($links[1] as $url) {
-                    $link_host = parse_url($url, PHP_URL_HOST);
+                    $link_host = wp_parse_url($url, PHP_URL_HOST);
                     if (empty($link_host) || stripos($url, $site_host) !== false || substr($url, 0, 1) === '/' || substr($url, 0, 1) === '#') {
                         $internal_links++;
                     } else {

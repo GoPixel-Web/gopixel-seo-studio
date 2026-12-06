@@ -221,7 +221,7 @@ if (!class_exists('GoPixel_Redirections')) {
                 $new_url = get_permalink($post_after->ID);
 
                 if ($old_url && $new_url && $old_url !== $new_url) {
-                    $old_path = parse_url($old_url, PHP_URL_PATH);
+                    $old_path = wp_parse_url($old_url, PHP_URL_PATH);
                     self::add_redirect($old_path, $new_url, 301);
                 }
             }

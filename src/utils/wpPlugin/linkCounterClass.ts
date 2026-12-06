@@ -55,7 +55,7 @@ if (!class_exists('GoPixel_Link_Counter')) {
                 return array('internal' => 0, 'external' => 0, 'targets' => array());
             }
 
-            $site_host = parse_url(home_url(), PHP_URL_HOST);
+            $site_host = wp_parse_url(home_url(), PHP_URL_HOST);
 
             if (preg_match_all('/<a\\s[^>]*href=["\\x27]([^"\\x27]+)["\\x27]/i', $html, $matches)) {
                 foreach ($matches[1] as $href) {
@@ -67,7 +67,7 @@ if (!class_exists('GoPixel_Link_Counter')) {
                         $internal++;
                         $targets[] = home_url($href);
                     } else {
-                        $host = parse_url($href, PHP_URL_HOST);
+                        $host = wp_parse_url($href, PHP_URL_HOST);
                         if ($host && $site_host && strcasecmp($host, $site_host) === 0) {
                             $internal++;
                             $targets[] = $href;

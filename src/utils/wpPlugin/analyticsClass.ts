@@ -59,7 +59,7 @@ if (!class_exists('GoPixel_Analytics')) {
             $ga4_id = esc_attr(trim($opts['ga4_id']));
             ?>
 <!-- Google Analytics 4 (GA4) injected by GoPixel SEO Studio -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo $ga4_id; ?>"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo esc_attr($ga4_id); ?>"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}

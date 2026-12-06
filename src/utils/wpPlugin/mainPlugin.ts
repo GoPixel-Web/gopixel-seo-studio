@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 27 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.1.0-rc.3
+ * Version:           4.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.1.0-rc.3');
+    define('GOPIXEL_SEO_VERSION', '4.1.0');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -882,20 +882,20 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                 </div>
                 <div class="gopixel-metabox-fields" style="display:flex;flex-direction:column;gap:12px;">
                     <p style="margin:0;">
-                        <label><strong><?php _e('Focus Keyword:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                        <label><strong><?php esc_html_e('Focus Keyword:', 'gopixel-seo-studio'); ?></strong></label><br/>
                         <input type="text" name="gopixel_focus_keyword" value="<?php echo esc_attr($focus_kw); ?>" class="large-text" placeholder="e.g., WordPress SEO optimization" />
                     </p>
                     <p style="margin:0;">
-                        <label><strong><?php _e('SEO Title:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                        <label><strong><?php esc_html_e('SEO Title:', 'gopixel-seo-studio'); ?></strong></label><br/>
                         <input type="text" name="gopixel_title" value="<?php echo esc_attr($title); ?>" class="large-text" placeholder="Custom SERP title (supports %acf(field)%)" />
                     </p>
                     <p style="margin:0;">
-                        <label><strong><?php _e('Meta Description:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                        <label><strong><?php esc_html_e('Meta Description:', 'gopixel-seo-studio'); ?></strong></label><br/>
                         <textarea name="gopixel_description" rows="3" class="large-text" placeholder="Compelling 155-character snippet..."><?php echo esc_textarea($description); ?></textarea>
                     </p>
                     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
                         <p style="margin:0;">
-                            <label><strong><?php _e('Schema Type:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <label><strong><?php esc_html_e('Schema Type:', 'gopixel-seo-studio'); ?></strong></label><br/>
                             <select name="gopixel_schema_type" style="width:100%;">
                                 <?php foreach ($schema_types as $st): ?>
                                     <option value="<?php echo esc_attr($st); ?>" <?php selected($schema_type, $st); ?>><?php echo esc_html($st); ?></option>
@@ -903,14 +903,14 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                             </select>
                         </p>
                         <p style="margin:0;">
-                            <label><strong><?php _e('Robots Index:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <label><strong><?php esc_html_e('Robots Index:', 'gopixel-seo-studio'); ?></strong></label><br/>
                             <select name="gopixel_robots_index" style="width:100%;">
                                 <option value="index" <?php selected($robots_index, 'index'); ?>>Index (Default)</option>
                                 <option value="noindex" <?php selected($robots_index, 'noindex'); ?>>Noindex</option>
                             </select>
                         </p>
                         <p style="margin:0;">
-                            <label><strong><?php _e('Robots Follow:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <label><strong><?php esc_html_e('Robots Follow:', 'gopixel-seo-studio'); ?></strong></label><br/>
                             <select name="gopixel_robots_follow" style="width:100%;">
                                 <option value="follow" <?php selected($robots_follow, 'follow'); ?>>Follow (Default)</option>
                                 <option value="nofollow" <?php selected($robots_follow, 'nofollow'); ?>>Nofollow</option>
@@ -919,32 +919,32 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                         <p style="margin:0;">
-                            <label><strong><?php _e('Canonical URL:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <label><strong><?php esc_html_e('Canonical URL:', 'gopixel-seo-studio'); ?></strong></label><br/>
                             <input type="url" name="gopixel_canonical_url" value="<?php echo esc_attr($canonical); ?>" style="width:100%;" placeholder="https://..." />
                         </p>
                         <p style="margin:0;display:flex;gap:18px;align-items:flex-end;">
-                            <label><input type="checkbox" name="gopixel_robots_noarchive" value="1" <?php checked($noarchive, '1'); ?> /> <?php _e('No Archive', 'gopixel-seo-studio'); ?></label>
-                            <label><input type="checkbox" name="gopixel_robots_nosnippet" value="1" <?php checked($nosnippet, '1'); ?> /> <?php _e('No Snippet', 'gopixel-seo-studio'); ?></label>
+                            <label><input type="checkbox" name="gopixel_robots_noarchive" value="1" <?php checked($noarchive, '1'); ?> /> <?php esc_html_e('No Archive', 'gopixel-seo-studio'); ?></label>
+                            <label><input type="checkbox" name="gopixel_robots_nosnippet" value="1" <?php checked($nosnippet, '1'); ?> /> <?php esc_html_e('No Snippet', 'gopixel-seo-studio'); ?></label>
                         </p>
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                         <p style="margin:0;">
-                            <label><strong><?php _e('Social Title:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <label><strong><?php esc_html_e('Social Title:', 'gopixel-seo-studio'); ?></strong></label><br/>
                             <input type="text" name="gopixel_social_title" value="<?php echo esc_attr($social_title); ?>" class="large-text" placeholder="Open Graph / Twitter title" />
                         </p>
                         <p style="margin:0;">
-                            <label><strong><?php _e('Social Image URL:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                            <label><strong><?php esc_html_e('Social Image URL:', 'gopixel-seo-studio'); ?></strong></label><br/>
                             <input type="url" name="gopixel_social_image" value="<?php echo esc_attr($social_image); ?>" class="large-text" placeholder="https://..." />
                         </p>
                     </div>
                     <p style="margin:0;">
-                        <label><strong><?php _e('Social Description:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                        <label><strong><?php esc_html_e('Social Description:', 'gopixel-seo-studio'); ?></strong></label><br/>
                         <textarea name="gopixel_social_description" rows="2" class="large-text" placeholder="Open Graph / Twitter description"><?php echo esc_textarea($social_desc); ?></textarea>
                     </p>
                     <p style="margin:0;">
-                        <label><strong><?php _e('Custom Schema JSON-LD:', 'gopixel-seo-studio'); ?></strong></label><br/>
+                        <label><strong><?php esc_html_e('Custom Schema JSON-LD:', 'gopixel-seo-studio'); ?></strong></label><br/>
                         <textarea name="gopixel_schema_data" rows="5" class="large-text code" style="font-family:monospace;" placeholder='{ "@context": "https://schema.org", "@type": "Thing" }'><?php echo esc_textarea($schema_data); ?></textarea>
-                        <span class="description"><?php _e('Used only when Schema Type is set to Custom. Enter a valid JSON-LD object; invalid JSON is discarded on save.', 'gopixel-seo-studio'); ?></span>
+                        <span class="description"><?php esc_html_e('Used only when Schema Type is set to Custom. Enter a valid JSON-LD object; invalid JSON is discarded on save.', 'gopixel-seo-studio'); ?></span>
                     </p>
                 </div>
             </div>

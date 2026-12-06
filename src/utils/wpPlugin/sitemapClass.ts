@@ -78,7 +78,7 @@ if (!class_exists('GoPixel_Sitemap')) {
             foreach ($types as $type) {
                 echo '  <sitemap>' . "\\n";
                 echo '    <loc>' . esc_url(home_url('/' . $type . '-sitemap.xml')) . '</loc>' . "\\n";
-                echo '    <lastmod>' . esc_html(date('Y-m-d\\TH:i:s+00:00')) . '</lastmod>' . "\\n";
+                echo '    <lastmod>' . esc_html(gmdate('Y-m-d\\TH:i:s+00:00')) . '</lastmod>' . "\\n";
                 echo '  </sitemap>' . "\\n";
             }
 

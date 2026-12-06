@@ -61,7 +61,7 @@ if (!class_exists('GoPixel_Video_Image_Sitemap')) {
             $type = get_query_var('gopixel_sitemap');
 
             if (!$type) {
-                $req_uri = isset($_SERVER['REQUEST_URI']) ? parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '';
+                $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '';
                 if ($req_uri === '/video-sitemap.xml') {
                     $type = 'video';
                 } elseif ($req_uri === '/image-sitemap.xml') {
@@ -126,7 +126,7 @@ if (!class_exists('GoPixel_Video_Image_Sitemap')) {
                     echo "      <video:title>" . esc_html(get_the_title($post->ID)) . "</video:title>\\n";
                     echo "      <video:description>" . esc_html(wp_strip_all_tags(get_the_excerpt($post->ID))) . "</video:description>\\n";
                     echo "      <video:player_loc>" . esc_url($video_url) . "</video:player_loc>\\n";
-                    echo "      <video:duration>" . $duration . "</video:duration>\\n";
+                    echo "      <video:duration>" . absint($duration) . "</video:duration>\\n";
                     echo "      <video:family_friendly>" . (!empty($opts['family_friendly']) ? 'yes' : 'no') . "</video:family_friendly>\\n";
                     echo "      <video:publication_date>" . esc_html(get_the_date('c', $post->ID)) . "</video:publication_date>\\n";
                     echo "    </video:video>\\n";

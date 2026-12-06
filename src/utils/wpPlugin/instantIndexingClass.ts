@@ -74,7 +74,7 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
             header('X-Robots-Tag: noindex');
 
             // Plain text key file: intentionally not HTML-escaped or wrapped.
-            echo $key;
+            echo esc_html($key);
             exit;
         }
 
@@ -92,15 +92,15 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
 
             // IndexNow rejects the whole batch when any URL belongs to another host
             // (or uses a non-HTTP scheme), so validate before sending.
-            $host  = strtolower((string) parse_url(home_url(), PHP_URL_HOST));
+            $host  = strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST));
             $valid = array();
             foreach ((array) $urls as $url) {
                 $url = esc_url_raw(trim((string) $url));
                 if ('' === $url) {
                     continue;
                 }
-                $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-                $url_host = strtolower((string) parse_url($url, PHP_URL_HOST));
+                $scheme = strtolower((string) wp_parse_url($url, PHP_URL_SCHEME));
+                $url_host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
                 if (!in_array($scheme, array('http', 'https'), true) || $url_host !== $host) {
                     continue;
                 }

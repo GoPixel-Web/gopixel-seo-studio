@@ -52,32 +52,32 @@ class GoPixel_Webmaster_Tools {
 
         if (!empty($options['google_verify'])) {
             $code = esc_attr(trim($options['google_verify']));
-            echo '<meta name="google-site-verification" content="' . $code . '" />' . "\\n";
+            echo '<meta name="google-site-verification" content="' . esc_attr($code) . '" />' . "\\n";
         }
 
         if (!empty($options['bing_verify'])) {
             $code = esc_attr(trim($options['bing_verify']));
-            echo '<meta name="msvalidate.01" content="' . $code . '" />' . "\\n";
+            echo '<meta name="msvalidate.01" content="' . esc_attr($code) . '" />' . "\\n";
         }
 
         if (!empty($options['baidu_verify'])) {
             $code = esc_attr(trim($options['baidu_verify']));
-            echo '<meta name="baidu-site-verification" content="' . $code . '" />' . "\\n";
+            echo '<meta name="baidu-site-verification" content="' . esc_attr($code) . '" />' . "\\n";
         }
 
         if (!empty($options['yandex_verify'])) {
             $code = esc_attr(trim($options['yandex_verify']));
-            echo '<meta name="yandex-verification" content="' . $code . '" />' . "\\n";
+            echo '<meta name="yandex-verification" content="' . esc_attr($code) . '" />' . "\\n";
         }
 
         if (!empty($options['pinterest_verify'])) {
             $code = esc_attr(trim($options['pinterest_verify']));
-            echo '<meta name="p:domain_verify" content="' . $code . '" />' . "\\n";
+            echo '<meta name="p:domain_verify" content="' . esc_attr($code) . '" />' . "\\n";
         }
 
         if (!empty($options['norton_verify'])) {
             $code = esc_attr(trim($options['norton_verify']));
-            echo '<meta name="norton-safeweb-site-verification" content="' . $code . '" />' . "\\n";
+            echo '<meta name="norton-safeweb-site-verification" content="' . esc_attr($code) . '" />' . "\\n";
         }
     }
 }

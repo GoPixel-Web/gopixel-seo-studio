@@ -59,7 +59,7 @@ if (!class_exists('GoPixel_Breadcrumbs')) {
                 }
             } elseif (is_search()) {
                 $crumbs[] = array(
-                    'name' => sprintf(__('Search results for "%s"', 'gopixel-seo-studio'), get_search_query()),
+                    'name' => sprintf(/* translators: %s: the search query typed by the visitor. */ __('Search results for "%s"', 'gopixel-seo-studio'), get_search_query()),
                     'url' => '',
                 );
             }
