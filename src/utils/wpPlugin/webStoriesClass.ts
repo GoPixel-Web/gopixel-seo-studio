@@ -115,7 +115,7 @@ if (!class_exists('GoPixel_Web_Stories')) {
         public function maybe_render_sitemap() {
             $flag = get_query_var('gopixel_webstory_sitemap');
             if (!$flag) {
-                $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '';
+                $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_parse_url(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH) : '';
                 if ($req_uri === '/web-story-sitemap.xml') {
                     $flag = 1;
                 }

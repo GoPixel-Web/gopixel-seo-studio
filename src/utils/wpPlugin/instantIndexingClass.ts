@@ -46,7 +46,7 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
         }
 
         public static function serve_api_key_file() {
-            $request_uri  = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
+            $request_uri  = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
             $request_path = trim((string) wp_parse_url($request_uri, PHP_URL_PATH), '/');
 
             // Only a .txt request can match, so an ordinary page view never reads or

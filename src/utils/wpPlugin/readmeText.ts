@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, ai visibility, llms.txt
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.1.2
+Stable tag: 4.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,11 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
 
 == Changelog ==
+
+= 4.1.3 =
+* Changed: the plugin now passes WordPress Plugin Check with no errors and no warnings. Unprefixed bootstrap globals were renamed, request data is unslashed and sanitized before use, and the Rank Math importer writes copied keys through add_metadata() instead of a raw meta table insert.
+* Changed: direct queries against the plugin's own tables and the read-only admin notice flags that were previously reported as issues now carry phpcs:ignore annotations with a stated reason, and every one of them is a prepared query or a table name from a plugin-owned allow-list.
+* Fixed: the podcast episode meta box unslashes the audio URL and duration it saves, the Elementor style handle is registered with a version, and the podcast feed's meta query is annotated.
 
 = 4.1.2 =
 * Changed: the Google Analytics 4 tag is registered with wp_enqueue_script() and wp_add_inline_script() instead of being printed into the page, so consent plugins can remove it by handle.
@@ -245,6 +250,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.1.3 =
+Maintenance release: WordPress Plugin Check now reports no errors and no warnings. No settings change; existing data is kept.
 
 = 4.1.2 =
 Maintenance release: the GA4 tag now loads through the WordPress script API and Plugin Check reports no errors. No settings change; existing data is kept.

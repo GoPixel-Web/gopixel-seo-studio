@@ -40,25 +40,28 @@ class GoPixel_Builder_SEO {
      * Detect which supported builder is currently open, if any.
      */
     public static function detect_builder() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query flags that only report which builder is open; nothing is saved here.
+        $query = array_map('sanitize_text_field', (array) wp_unslash($_GET));
+
         if (function_exists('bricks_is_builder') && bricks_is_builder()) {
             return 'bricks';
         }
-        if (isset($_GET['bricks'])) {
+        if (isset($query['bricks'])) {
             return 'bricks';
         }
         if (function_exists('et_fb_enabled') && et_fb_enabled()) {
             return 'divi';
         }
-        if (isset($_GET['et_fb']) && '1' === (string) $_GET['et_fb']) {
+        if (isset($query['et_fb']) && '1' === (string) $query['et_fb']) {
             return 'divi';
         }
         if (class_exists('FLBuilderModel') && method_exists('FLBuilderModel', 'is_builder_active') && FLBuilderModel::is_builder_active()) {
             return 'beaver';
         }
-        if (isset($_GET['fl_builder'])) {
+        if (isset($query['fl_builder'])) {
             return 'beaver';
         }
-        if (isset($_GET['page']) && false !== strpos(sanitize_text_field(wp_unslash($_GET['page'])), 'seedprod')) {
+        if (isset($query['page']) && false !== strpos($query['page'], 'seedprod')) {
             return 'seedprod';
         }
         return '';
@@ -68,13 +71,17 @@ class GoPixel_Builder_SEO {
      * Resolve the post being edited in the current builder request.
      */
     private static function resolve_post_id() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only builder request IDs; the REST and AJAX endpoints verify their own nonce and capability.
+        $query = (array) wp_unslash($_GET);
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- read-only builder request IDs; the REST and AJAX endpoints verify their own nonce and capability.
+        $body = (array) wp_unslash($_POST);
         foreach (array('post_id', 'post', 'page_id', 'id') as $key) {
-            if (!empty($_GET[$key])) {
-                return absint($_GET[$key]);
+            if (!empty($query[$key])) {
+                return absint($query[$key]);
             }
         }
-        if (!empty($_POST['post_id'])) {
-            return absint($_POST['post_id']);
+        if (!empty($body['post_id'])) {
+            return absint($body['post_id']);
         }
         if (function_exists('get_the_ID')) {
             $current = get_the_ID();
@@ -172,14 +179,18 @@ class GoPixel_Builder_SEO {
     public function ajax_save() {
         $post_id = self::verify_request();
 
-        $title  = isset($_POST['title']) ? wp_unslash($_POST['title']) : '';
-        $desc   = isset($_POST['description']) ? wp_unslash($_POST['description']) : '';
-        $focus  = isset($_POST['focusKeyword']) ? sanitize_text_field(wp_unslash($_POST['focusKeyword'])) : '';
-        $canon  = isset($_POST['canonical']) ? esc_url_raw(wp_unslash($_POST['canonical'])) : '';
-        $index  = isset($_POST['robotsIndex']) ? sanitize_text_field(wp_unslash($_POST['robotsIndex'])) : 'index';
-        $follow = isset($_POST['robotsFollow']) ? sanitize_text_field(wp_unslash($_POST['robotsFollow'])) : 'follow';
-        $type   = isset($_POST['schemaType']) ? sanitize_text_field(wp_unslash($_POST['schemaType'])) : 'Article';
-        $json   = isset($_POST['schemaData']) ? wp_unslash($_POST['schemaData']) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- self::verify_request() above verifies the AJAX nonce and the edit_post capability.
+        $body = (array) wp_unslash($_POST);
+
+        $title  = isset($body['title']) ? sanitize_text_field($body['title']) : '';
+        $desc   = isset($body['description']) ? sanitize_textarea_field($body['description']) : '';
+        $focus  = isset($body['focusKeyword']) ? sanitize_text_field($body['focusKeyword']) : '';
+        $canon  = isset($body['canonical']) ? esc_url_raw($body['canonical']) : '';
+        $index  = isset($body['robotsIndex']) ? sanitize_text_field($body['robotsIndex']) : 'index';
+        $follow = isset($body['robotsFollow']) ? sanitize_text_field($body['robotsFollow']) : 'follow';
+        $type   = isset($body['schemaType']) ? sanitize_text_field($body['schemaType']) : 'Article';
+        // Raw JSON-LD is validated with json_decode() before it is stored.
+        $json   = isset($body['schemaData']) ? (string) $body['schemaData'] : '';
 
         if (class_exists('GoPixel_SEO_Studio_Plugin')) {
             $title = GoPixel_SEO_Studio_Plugin::sanitize_dynamic_meta($title);

@@ -358,7 +358,9 @@ class GoPixel_Elementor {
     public function enqueue_elementor_scripts() {
         wp_register_style(
             'gopixel-elementor-style',
-            false
+            false,
+            array(),
+            GOPIXEL_SEO_VERSION
         );
         wp_enqueue_style('gopixel-elementor-style');
         wp_add_inline_style('gopixel-elementor-style', '

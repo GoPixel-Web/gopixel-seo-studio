@@ -93,6 +93,7 @@ if (!class_exists('GoPixel_Migrator')) {
             if ('' === $table) {
                 return false;
             }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off schema probe for a custom table; nothing worth caching.
             $found = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table)));
             return $found === $table;
         }
@@ -104,7 +105,9 @@ if (!class_exists('GoPixel_Migrator')) {
             $keys = self::post_meta_keys($source);
             if (!empty($keys)) {
                 $placeholders = implode(',', array_fill(0, count($keys), '%s'));
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- aggregate over postmeta for the import preview; not worth caching.
                 $meta_count = intval($wpdb->get_var($wpdb->prepare(
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $placeholders is a generated list of %s placeholders for the array bound on the next line.
                     "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key IN ($placeholders)",
                     $keys
                 )));
@@ -113,6 +116,7 @@ if (!class_exists('GoPixel_Migrator')) {
             $table_count = 0;
             $table = self::posts_table($source);
             if ('' !== $table && self::table_exists($table)) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name comes from this class's own allow-list ($wpdb->prefix . 'aioseo_posts').
                 $table_count = intval($wpdb->get_var("SELECT COUNT(DISTINCT post_id) FROM $table"));
             }
 
@@ -139,6 +143,7 @@ if (!class_exists('GoPixel_Migrator')) {
             if ('' === $table || !self::table_exists($table)) {
                 return 0;
             }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name comes from this class's own allow-list ($wpdb->prefix . '<source>_redirections').
             return intval($wpdb->get_var("SELECT COUNT(*) FROM $table"));
         }
 
@@ -192,19 +197,23 @@ if (!class_exists('GoPixel_Migrator')) {
             $keys = self::post_meta_keys($source);
             if (!empty($keys)) {
                 $placeholders = implode(',', array_fill(0, count($keys), '%s'));
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- ID list for the import run; postmeta is not cache-keyed per query.
                 $ids = $wpdb->get_col($wpdb->prepare(
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $placeholders is a generated list of %s placeholders for the array bound on the next line.
                     "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key IN ($placeholders)",
                     $keys
                 ));
             }
 
             if ('rankmath' === $source && !empty($keys)) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- ID list for the import run; the LIKE scan has no cache to reuse.
                 $schema_ids = $wpdb->get_col("SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key LIKE 'rank_math_schema_%'");
                 $ids = array_merge($ids, $schema_ids);
             }
 
             $table = self::posts_table($source);
             if ('' !== $table && self::table_exists($table)) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name comes from this class's own allow-list ($wpdb->prefix . 'aioseo_posts').
                 $ids = array_merge($ids, $wpdb->get_col("SELECT post_id FROM $table"));
             }
 
@@ -536,6 +545,7 @@ if (!class_exists('GoPixel_Migrator')) {
                 $rows = array();
                 $table = self::posts_table('aioseo');
                 if (self::table_exists($table)) {
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name comes from this class's own allow-list; rows are cached in the static below.
                     $results = $wpdb->get_results("SELECT * FROM $table", ARRAY_A);
                     if (is_array($results)) {
                         foreach ($results as $row) {
@@ -817,6 +827,7 @@ if (!class_exists('GoPixel_Migrator')) {
 
         private static function import_rankmath_redirects($table) {
             global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name comes from this class's own allow-list ($wpdb->prefix . 'rank_math_redirections').
             $rows = $wpdb->get_results("SELECT sources, url_to, header_code FROM $table", ARRAY_A);
             if (!is_array($rows)) {
                 return 0;
@@ -857,6 +868,7 @@ if (!class_exists('GoPixel_Migrator')) {
 
         private static function import_yoast_redirects($table) {
             global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name comes from this class's own allow-list ($wpdb->prefix . 'yoast_seo_redirects').
             $rows = $wpdb->get_results("SELECT origin, target, type, format FROM $table", ARRAY_A);
             if (!is_array($rows)) {
                 return 0;
@@ -884,6 +896,7 @@ if (!class_exists('GoPixel_Migrator')) {
 
         private static function import_aioseo_redirects($table) {
             global $wpdb;
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- scheme probe on the allow-listed redirects table; table names cannot be placeholders.
             $columns = $wpdb->get_col("SHOW COLUMNS FROM $table", 0);
             if (!is_array($columns) || !in_array('source_url', $columns, true)) {
                 return 0;
@@ -895,6 +908,7 @@ if (!class_exists('GoPixel_Migrator')) {
             }
             $code_col = in_array('redirect_code', $columns, true) ? 'redirect_code' : (in_array('redirect_type', $columns, true) ? 'redirect_type' : '');
             $select = 'source_url, ' . $target_col . ('' !== $code_col ? ', ' . $code_col : '');
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $select and $table are column names read back from SHOW COLUMNS on the allow-listed table, never user input.
             $rows = $wpdb->get_results("SELECT $select FROM $table", ARRAY_A);
             if (!is_array($rows)) {
                 return 0;
@@ -990,19 +1004,27 @@ if (!class_exists('GoPixel_Migrator')) {
             if (!is_array($history)) {
                 $history = array();
             }
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only import result flags read after the redirect; nothing is saved on this request.
+            $gopixel_query = array_map('sanitize_text_field', (array) wp_unslash($_GET));
+            $gopixel_done_source    = isset($gopixel_query['gopixel_migration_done']) ? sanitize_key($gopixel_query['gopixel_migration_done']) : '';
+            $gopixel_done_posts     = isset($gopixel_query['gopixel_posts']) ? absint($gopixel_query['gopixel_posts']) : 0;
+            $gopixel_done_fields    = isset($gopixel_query['gopixel_fields']) ? absint($gopixel_query['gopixel_fields']) : 0;
+            $gopixel_done_redirects = isset($gopixel_query['gopixel_redirects']) ? absint($gopixel_query['gopixel_redirects']) : 0;
+            $gopixel_done_settings  = isset($gopixel_query['gopixel_settings']) ? absint($gopixel_query['gopixel_settings']) : 0;
+            $gopixel_error_detail   = isset($gopixel_query['gopixel_error_detail']) ? sanitize_text_field(rawurldecode($gopixel_query['gopixel_error_detail'])) : '';
             ?>
             <div class="wrap gopixel-wrap">
                 <h1><?php esc_html_e('Migration & Import', 'gopixel-seo-studio'); ?></h1>
                 <p><?php esc_html_e('Move your SEO data from Rank Math, Yoast SEO or All in One SEO into GoPixel SEO Studio with one click. Source data is copied, never deleted.', 'gopixel-seo-studio'); ?></p>
 
-                <?php if (isset($_GET['gopixel_migration_done'])) : ?>
+                <?php if ('' !== $gopixel_done_source) : ?>
                     <?php
-                    $done_source = sanitize_key(wp_unslash($_GET['gopixel_migration_done']));
+                    $done_source = $gopixel_done_source;
                     $done_name = isset($sources[$done_source]) ? $sources[$done_source]['name'] : $done_source;
-                    $done_posts = isset($_GET['gopixel_posts']) ? absint($_GET['gopixel_posts']) : 0;
-                    $done_fields = isset($_GET['gopixel_fields']) ? absint($_GET['gopixel_fields']) : 0;
-                    $done_redirects = isset($_GET['gopixel_redirects']) ? absint($_GET['gopixel_redirects']) : 0;
-                    $done_settings = isset($_GET['gopixel_settings']) ? absint($_GET['gopixel_settings']) : 0;
+                    $done_posts = $gopixel_done_posts;
+                    $done_fields = $gopixel_done_fields;
+                    $done_redirects = $gopixel_done_redirects;
+                    $done_settings = $gopixel_done_settings;
                     ?>
                     <div class="notice notice-success is-dismissible">
                         <p>
@@ -1012,12 +1034,12 @@ if (!class_exists('GoPixel_Migrator')) {
                     </div>
                 <?php endif; ?>
 
-                <?php if (isset($_GET['gopixel_migration_error'])) : ?>
+                <?php if (isset($gopixel_query['gopixel_migration_error'])) : ?>
                     <div class="notice notice-error is-dismissible">
                         <p><strong><?php esc_html_e('The import could not be completed.', 'gopixel-seo-studio'); ?></strong>
                         <?php
-                        if (!empty($_GET['gopixel_error_detail'])) {
-                            echo ' ' . esc_html(sanitize_text_field(rawurldecode(wp_unslash($_GET['gopixel_error_detail']))));
+                        if ('' !== $gopixel_error_detail) {
+                            echo ' ' . esc_html($gopixel_error_detail);
                         }
                         ?>
                         </p>

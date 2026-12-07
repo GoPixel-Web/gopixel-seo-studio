@@ -100,17 +100,17 @@ if (!class_exists('GoPixel_Podcast')) {
         }
 
         public function save_episode_meta($post_id, $post) {
-            if (!isset($_POST['gopixel_podcast_nonce']) || !wp_verify_nonce($_POST['gopixel_podcast_nonce'], 'gopixel_podcast_meta')) {
+            if (!isset($_POST['gopixel_podcast_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['gopixel_podcast_nonce'])), 'gopixel_podcast_meta')) {
                 return;
             }
             if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
             if (!current_user_can('edit_post', $post_id)) return;
 
             if (isset($_POST['gopixel_podcast_audio_url'])) {
-                update_post_meta($post_id, '_gopixel_podcast_audio_url', esc_url_raw($_POST['gopixel_podcast_audio_url']));
+                update_post_meta($post_id, '_gopixel_podcast_audio_url', esc_url_raw(wp_unslash($_POST['gopixel_podcast_audio_url'])));
             }
             if (isset($_POST['gopixel_podcast_duration'])) {
-                update_post_meta($post_id, '_gopixel_podcast_duration', sanitize_text_field($_POST['gopixel_podcast_duration']));
+                update_post_meta($post_id, '_gopixel_podcast_duration', sanitize_text_field(wp_unslash($_POST['gopixel_podcast_duration'])));
             }
             if (isset($_POST['gopixel_podcast_file_size'])) {
                 update_post_meta($post_id, '_gopixel_podcast_file_size', intval($_POST['gopixel_podcast_file_size']));
@@ -172,8 +172,10 @@ if (!class_exists('GoPixel_Podcast')) {
                 'post_type'      => 'post',
                 'post_status'    => 'publish',
                 'posts_per_page' => 50,
+                // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- the feed needs only episodes that have an audio file; the key is indexed.
                 'meta_key'       => '_gopixel_podcast_audio_url',
                 'meta_compare'   => '!=',
+                // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- paired with the indexed meta_key above.
                 'meta_value'     => '',
             ));
 

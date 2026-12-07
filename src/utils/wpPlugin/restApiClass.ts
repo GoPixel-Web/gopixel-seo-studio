@@ -140,6 +140,7 @@ if (!class_exists('GoPixel_Rest_Api')) {
             }
 
             $response = wp_remote_post(
+                // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- the Gemini endpoint is the provider this plugin's settings screen asks the site owner to configure a key for; the WordPress AI Client is not available on the supported WP 6.0+ floor.
                 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
                 array(
                     'headers' => array(

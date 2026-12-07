@@ -58,7 +58,7 @@ class GoPixel_LLMs_Txt {
 
         if (!$is_llms && !$is_full) {
             // Also check request URI directly in case rewrites are pending flush
-            $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '';
+            $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_parse_url(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH) : '';
             if ($req_uri === '/llms.txt') {
                 $is_llms = true;
             } elseif ($req_uri === '/llms-full.txt') {

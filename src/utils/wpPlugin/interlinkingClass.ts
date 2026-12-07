@@ -169,6 +169,7 @@ if (!class_exists('GoPixel_Interlinking')) {
             if (is_singular()) {
                 global $post;
                 if ($post) {
+                    // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- a single post exclusion so the current post is not suggested as its own related link.
                     $args['post__not_in'] = array($post->ID);
                     $cats = wp_get_post_categories($post->ID);
                     if (!empty($cats)) {

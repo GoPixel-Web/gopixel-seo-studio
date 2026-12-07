@@ -219,13 +219,16 @@ if (!class_exists('GoPixel_Admin')) {
                 } elseif ('' !== $submitted_key) {
                     gopixel_seo_set_credential('gemini_api_key', $submitted_key);
                 }
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by this plugin's sanitize_schema_type() allow-list.
                 $opts['default_schema_type'] = (isset($_POST['default_schema_type']) ? GoPixel_SEO_Studio_Plugin::sanitize_schema_type(wp_unslash($_POST['default_schema_type'])) : 'Article');
                 $opts['title_separator'] = (isset($_POST['title_separator']) ? sanitize_text_field(wp_unslash($_POST['title_separator'])) : '');
                 $opts['auto_generate_slug'] = isset($_POST['auto_generate_slug']);
                 $opts['noindex_empty_taxonomies'] = isset($_POST['noindex_empty_taxonomies']);
                 $opts['auto_image_alt'] = isset($_POST['auto_image_alt']);
                 $opts['auto_image_title'] = isset($_POST['auto_image_title']);
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by this class's sanitize_verification_code() allow-list.
                 $opts['google_site_verification'] = self::sanitize_verification_code(isset($_POST['google_site_verification']) ? wp_unslash($_POST['google_site_verification']) : '');
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by this class's sanitize_verification_code() allow-list.
                 $opts['bing_site_verification'] = self::sanitize_verification_code(isset($_POST['bing_site_verification']) ? wp_unslash($_POST['bing_site_verification']) : '');
                 update_option('gopixel_seo_options', $opts);
                 update_option('gopixel_delete_data_on_uninstall', isset($_POST['delete_data_on_uninstall']) ? 1 : 0);
@@ -300,7 +303,9 @@ if (!class_exists('GoPixel_Admin')) {
 
             // Save Webmaster Tools
             if (isset($_POST['gopixel_save_webmaster']) && check_admin_referer('gopixel_webmaster_nonce')) {
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the pasted value is parsed for its content="" attribute by $extract_code below, which sanitizes the result.
                 $google_raw = isset($_POST['google_verify']) ? trim(wp_unslash($_POST['google_verify'])) : '';
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the pasted value is parsed for its content="" attribute by $extract_code below, which sanitizes the result.
                 $bing_raw   = isset($_POST['bing_verify']) ? trim(wp_unslash($_POST['bing_verify'])) : '';
 
                 // Helper to extract content="value" if user pasted a full <meta> tag
@@ -317,9 +322,13 @@ if (!class_exists('GoPixel_Admin')) {
                 $webmaster_opts = array(
                     'google_verify'    => $google_v,
                     'bing_verify'      => $bing_v,
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by this class's sanitize_verification_code() allow-list.
                     'baidu_verify'     => self::sanitize_verification_code(isset($_POST['baidu_verify']) ? wp_unslash($_POST['baidu_verify']) : ''),
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by this class's sanitize_verification_code() allow-list.
                     'yandex_verify'    => self::sanitize_verification_code(isset($_POST['yandex_verify']) ? wp_unslash($_POST['yandex_verify']) : ''),
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by this class's sanitize_verification_code() allow-list.
                     'pinterest_verify' => self::sanitize_verification_code(isset($_POST['pinterest_verify']) ? wp_unslash($_POST['pinterest_verify']) : ''),
+                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by this class's sanitize_verification_code() allow-list.
                     'norton_verify'    => self::sanitize_verification_code(isset($_POST['norton_verify']) ? wp_unslash($_POST['norton_verify']) : ''),
                 );
                 update_option('gopixel_webmaster_options', $webmaster_opts);
@@ -395,10 +404,10 @@ if (!class_exists('GoPixel_Admin')) {
             }
 
             // Delete Redirection Rule
-            if (isset($_GET['action']) && $_GET['action'] === 'delete_redirect' && isset($_GET['id']) && check_admin_referer('delete_redirect_' . $_GET['id'])) {
-                $id = sanitize_text_field($_GET['id']);
+            $gopixel_delete_id = isset($_GET['id']) ? sanitize_text_field(wp_unslash($_GET['id'])) : '';
+            if (isset($_GET['action']) && 'delete_redirect' === sanitize_key(wp_unslash($_GET['action'])) && '' !== $gopixel_delete_id && check_admin_referer('delete_redirect_' . $gopixel_delete_id)) {
                 if (class_exists('GoPixel_Redirections')) {
-                    GoPixel_Redirections::delete_redirect($id);
+                    GoPixel_Redirections::delete_redirect($gopixel_delete_id);
                     add_settings_error('gopixel_messages', 'gopixel_redirect_del', __('Redirection rule deleted.', 'gopixel-seo-studio'), 'updated');
                 }
             }
@@ -433,10 +442,12 @@ if (!class_exists('GoPixel_Admin')) {
          * back by restore_pending_notices() on the redirect target.
          */
         private static function maybe_redirect_after_save() {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- this helper only builds the Post/Redirect/Get target; every handler verifies its own nonce before it saves anything.
             if (empty($_POST['_wpnonce']) || empty($_POST['_wp_http_referer'])) {
                 return;
             }
 
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the handler that processed the request already verified its nonce; this only reads the referer.
             $referer = esc_url_raw(wp_unslash($_POST['_wp_http_referer']));
             if (false === strpos($referer, 'page=gopixel')) {
                 return;
@@ -457,6 +468,7 @@ if (!class_exists('GoPixel_Admin')) {
          * Prints the notices stashed by maybe_redirect_after_save().
          */
         private static function restore_pending_notices() {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag that restores notices; nothing is saved here.
             if (empty($_GET['gopixel_saved'])) {
                 return;
             }
@@ -1334,13 +1346,15 @@ if (!class_exists('GoPixel_Admin')) {
 
         public static function render_redirections_page() {
             settings_errors('gopixel_messages');
-            $active_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'redirects';
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only tab switch; nothing is saved here.
+            $active_tab = isset($_GET['tab']) ? sanitize_text_field(wp_unslash($_GET['tab'])) : 'redirects';
             $redirects = class_exists('GoPixel_Redirections') ? GoPixel_Redirections::get_redirects() : array();
             $logs_404 = get_option('gopixel_404_logs', array());
             if (!is_array($logs_404)) {
                 $logs_404 = array();
             }
-            $prefill = isset($_GET['prefill_source']) ? sanitize_text_field($_GET['prefill_source']) : '';
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only prefill value; nothing is saved here.
+            $prefill = isset($_GET['prefill_source']) ? sanitize_text_field(wp_unslash($_GET['prefill_source'])) : '';
             ?>
             <div class="wrap gopixel-wrap">
                 <h1 style="display:flex;align-items:center;gap:12px;">

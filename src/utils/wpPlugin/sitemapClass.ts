@@ -46,8 +46,10 @@ if (!class_exists('GoPixel_Sitemap')) {
 
         public static function render_sitemap() {
             $sitemap = get_query_var('gopixel_sitemap');
-            if (empty($sitemap) && isset($_GET['sitemap']) && $_GET['sitemap'] == '1') {
-                $sitemap = isset($_GET['type']) ? sanitize_key($_GET['type']) : 'index';
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only sitemap query flags; nothing is saved here.
+            $gopixel_query = array_map('sanitize_text_field', (array) wp_unslash($_GET));
+            if (empty($sitemap) && isset($gopixel_query['sitemap']) && '1' === $gopixel_query['sitemap']) {
+                $sitemap = isset($gopixel_query['type']) ? sanitize_key($gopixel_query['type']) : 'index';
             }
 
             if (empty($sitemap)) {

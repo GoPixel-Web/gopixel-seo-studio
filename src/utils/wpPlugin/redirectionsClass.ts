@@ -147,7 +147,7 @@ if (!class_exists('GoPixel_Redirections')) {
                 return;
             }
 
-            $raw_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '/';
+            $raw_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '/';
             $current_uri = self::request_path($raw_uri);
 
             foreach ($redirects as $key => $rule) {
@@ -174,6 +174,7 @@ if (!class_exists('GoPixel_Redirections')) {
                     }
 
                     if (isset($rule['target']) && self::is_safe_target($rule['target'])) {
+                        // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the target was validated by is_safe_target(); a redirect rule may legitimately point at an external URL the site owner configured.
                         wp_redirect($rule['target'], $code);
                         exit;
                     }
@@ -291,7 +292,7 @@ if (!class_exists('GoPixel_Redirections')) {
          * Sanitised, size-limited request path used by the 404 monitor.
          */
         private static function current_uri() {
-            $raw = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
+            $raw = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
             $path = strtok((string) $raw, '?');
             if (false === $path || '/' === $path || '' === $path) {
                 return '';

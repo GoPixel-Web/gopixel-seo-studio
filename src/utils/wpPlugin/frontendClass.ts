@@ -140,7 +140,7 @@ if (!class_exists('GoPixel_Frontend')) {
                 $og_desc = get_bloginfo('description');
                 $og_url = $canonical;
                 if (empty($og_url)) {
-                    $path = isset($_SERVER['REQUEST_URI']) ? strtok(wp_unslash($_SERVER['REQUEST_URI']), '?') : '/';
+                    $path = isset($_SERVER['REQUEST_URI']) ? strtok(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])), '?') : '/';
                     $og_url = home_url($path);
                 }
                 $og_type = 'website';

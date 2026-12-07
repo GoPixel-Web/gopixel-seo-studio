@@ -61,7 +61,7 @@ if (!class_exists('GoPixel_Video_Image_Sitemap')) {
             $type = get_query_var('gopixel_sitemap');
 
             if (!$type) {
-                $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '';
+                $req_uri = isset($_SERVER['REQUEST_URI']) ? wp_parse_url(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH) : '';
                 if ($req_uri === '/video-sitemap.xml') {
                     $type = 'video';
                 } elseif ($req_uri === '/image-sitemap.xml') {

@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 27 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.1.2
+ * Version:           4.1.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.1.2');
+    define('GOPIXEL_SEO_VERSION', '4.1.3');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -91,10 +91,10 @@ $gopixel_includes = array(
     'includes/class-gopixel-web-stories.php',
 );
 
-foreach ($gopixel_includes as $inc) {
-    $inc_path = GOPIXEL_SEO_PATH . $inc;
-    if (file_exists($inc_path)) {
-        require_once $inc_path;
+foreach ($gopixel_includes as $gopixel_inc) {
+    $gopixel_inc_path = GOPIXEL_SEO_PATH . $gopixel_inc;
+    if (file_exists($gopixel_inc_path)) {
+        require_once $gopixel_inc_path;
     }
 }
 
@@ -313,8 +313,9 @@ if (!function_exists('gopixel_seo_studio_copy_rank_math_meta')) {
         $last_meta_id = 0;
 
         do {
-            // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table and $object_id_column are matched against the allow-list above; every value is bound in prepare().
+            // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $table and $object_id_column are matched against the allow-list above; every value is bound in prepare().
             $rows = $wpdb->get_results($wpdb->prepare(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table and column names cannot be bound as placeholders; both come from the allow-list above.
                 "SELECT meta_id, {$object_id_column} AS object_id, meta_key, meta_value FROM {$table} WHERE meta_key LIKE %s AND meta_id > %d ORDER BY meta_id ASC LIMIT %d",
                 $wpdb->esc_like('_rank_math_') . '%',
                 $last_meta_id,
@@ -327,8 +328,9 @@ if (!function_exists('gopixel_seo_studio_copy_rank_math_meta')) {
 
                 // Check the table directly: the meta cache may predate this import and
                 // would make every re-run look like the copy is still missing.
-                // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table and $object_id_column are matched against the allow-list above; every value is bound in prepare().
+                // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $table and $object_id_column are matched against the allow-list above; every value is bound in prepare().
                 $existing = $wpdb->get_var($wpdb->prepare(
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table and column names cannot be bound as placeholders; both come from the allow-list above.
                     "SELECT meta_id FROM {$table} WHERE {$object_id_column} = %d AND meta_key = %s LIMIT 1",
                     (int) $row->object_id,
                     $new_key
@@ -337,12 +339,9 @@ if (!function_exists('gopixel_seo_studio_copy_rank_math_meta')) {
                     continue;
                 }
 
-                $wpdb->insert($table, array(
-                    $object_id_column => (int) $row->object_id,
-                    'meta_key'        => $new_key,
-                    'meta_value'      => $row->meta_value,
-                ));
-                wp_cache_delete((int) $row->object_id, $object_type . '_meta');
+                // Core metadata API: it targets the same table, skips the unslash of an
+                // already-stored value and flushes the matching meta cache for us.
+                add_metadata($object_type, (int) $row->object_id, $new_key, $row->meta_value);
             }
         } while (count((array) $rows) === $batch_size);
     }
@@ -1001,7 +1000,8 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                     continue;
                 }
 
-                $raw = wp_unslash($_POST[$f]);
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every branch of the switch below sanitizes the value before it is stored.
+                $raw = wp_unslash((string) $_POST[$f]);
 
                 switch ($f) {
                     case 'gopixel_schema_data':
@@ -1039,6 +1039,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
 
             // Unchecked checkboxes post nothing, so an absent field means off.
             foreach (array('gopixel_robots_noarchive', 'gopixel_robots_nosnippet') as $flag) {
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- passed straight into this class's own allow-list sanitizer.
                 $on = isset($_POST[$flag]) ? self::sanitize_robots_flag(wp_unslash($_POST[$flag])) : '';
                 if ('' === $on) {
                     delete_post_meta($post_id, '_' . $flag);
@@ -1048,8 +1049,10 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             }
 
             if (class_exists('GoPixel_Analyzer') && isset($_POST['gopixel_focus_keyword'])) {
-                $kw      = sanitize_text_field($_POST['gopixel_focus_keyword']);
+                $kw      = sanitize_text_field(wp_unslash($_POST['gopixel_focus_keyword']));
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by this class's sanitize_dynamic_meta(), which keeps the %token% placeholders.
                 $title   = !empty($_POST['gopixel_title']) ? self::sanitize_dynamic_meta(wp_unslash($_POST['gopixel_title'])) : get_the_title($post_id);
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by this class's sanitize_dynamic_meta(), which keeps the %token% placeholders.
                 $desc    = !empty($_POST['gopixel_description']) ? self::sanitize_dynamic_meta(wp_unslash($_POST['gopixel_description'])) : '';
                 $slug    = $post->post_name;
                 $content = apply_filters('gopixel_seo_analyze_content', $post->post_content, $post_id);
