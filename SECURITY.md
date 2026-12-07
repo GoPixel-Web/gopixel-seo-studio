@@ -2,12 +2,13 @@
 
 ## Supported versions
 
-GoPixel SEO Studio is in public beta. Security fixes are applied to the latest 4.0.x beta only.
+GoPixel SEO Studio is in public beta. Security fixes are applied to the latest 4.1.x beta only.
 
 | Version | Supported |
 | --- | --- |
-| 4.0.14 | ✅ Current beta |
-| Earlier 4.0.x | ❌ Upgrade to 4.0.14 |
+| 4.1.3 | ✅ Current beta |
+| Earlier 4.1.x | ❌ Upgrade to 4.1.3 |
+| 4.0.x | ❌ Upgrade to 4.1.3 |
 | 3.x and older | ❌ Unsupported |
 
 ## Reporting a vulnerability
