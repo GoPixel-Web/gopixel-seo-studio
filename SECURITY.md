@@ -2,11 +2,11 @@
 
 ## Supported versions
 
-GoPixel SEO Studio is in public beta. Security fixes are applied to the latest 4.1.x beta only.
+Security fixes are applied to the latest 4.1.x release only.
 
 | Version | Supported |
 | --- | --- |
-| 4.1.3 | ✅ Current beta |
+| 4.1.3 | ✅ Current release |
 | Earlier 4.1.x | ❌ Upgrade to 4.1.3 |
 | 4.0.x | ❌ Upgrade to 4.1.3 |
 | 3.x and older | ❌ Unsupported |
@@ -32,7 +32,7 @@ Do not include live credentials, customer data, or destructive payloads. If you 
 
 ## What to expect
 
-This is a volunteer-maintained beta. Reports are reviewed as time allows; there is no bug bounty and no guaranteed response or fix deadline. You will receive an acknowledgement through the private advisory when the report has been triaged. Please allow a reasonable window for a fix and coordinated disclosure before publishing details.
+This is a volunteer-maintained project. Reports are reviewed as time allows; there is no bug bounty and no guaranteed response or fix deadline. You will receive an acknowledgement through the private advisory when the report has been triaged. Please allow a reasonable window for a fix and coordinated disclosure before publishing details.
 
 ## Scope
 
@@ -59,6 +59,6 @@ Out of scope:
 - If a key is exposed, revoke it in Google AI Studio and issue a new one. Removing the commit is not sufficient.
 - The plugin does not require a GoPixel account or a hosted API key for its core SEO features.
 
-## Beta safety
+## Upgrade safety
 
-Beta software can contain defects with real SEO consequences. Keep a verified restorable backup, test on staging, and review redirects, robots directives, schema and sitemap output before enabling a module on a live site.
+Plugin updates can introduce defects with real SEO consequences. Keep a verified restorable backup, test on staging, and review redirects, robots directives, schema and sitemap output before enabling a module on a live site.

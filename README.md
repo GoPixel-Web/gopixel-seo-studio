@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.3"><img src="https://img.shields.io/badge/version-4.1.3-4f46e5?style=for-the-badge" alt="Version 4.1.3" /></a>
-  <a href="#beta-limitations"><img src="https://img.shields.io/badge/status-public%20beta-f59e0b?style=for-the-badge" alt="Public beta" /></a>
+  <a href="https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.3"><img src="https://img.shields.io/badge/status-stable-16a34a?style=for-the-badge" alt="Stable release" /></a>
   <a href="https://wordpress.org/"><img src="https://img.shields.io/badge/WordPress-6.0%2B-21759b?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress 6.0+" /></a>
   <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-7.4%2B-777bb4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 7.4+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-34d399?style=for-the-badge" alt="GPL-2.0-or-later" /></a>
@@ -36,7 +36,7 @@
 >
 > TasteWP spins up a disposable WordPress install in your browser. Upload `gopixel-seo-studio.zip`, switch the modules on and test them on a scratch site — no hosting, no database and no risk to a real WordPress install.
 
-> **Public beta — test before you deploy.** GoPixel SEO Studio 4.1.3 is the current build of the 4.1 line, published as a public beta of the project: feature-complete, tested on WordPress 6.1.1 and 7.1.5 with PHP 7.4, 8.3 and 8.4, but without a support SLA. Test it on a staging copy of your site, keep a verified backup you can restore, and review every change before enabling it on a live site. Beta software can still contain defects that affect indexing, redirects or stored data; there is no rollback guarantee.
+> **Stable release.** GoPixel SEO Studio 4.1.3 is the final build of the 4.1 line: feature-complete, tested on WordPress 6.1.1 and 7.1.5 with PHP 7.4, 8.3 and 8.4. As with any SEO plugin, install the update on a staging copy first and keep a verified backup you can restore — the plugin writes redirects, meta values and imported data, and it has no rollback. Review the [limitations](#limitations-and-known-issues) below before enabling a module on a live site.
 
 ---
 
@@ -52,7 +52,7 @@ The 4.1.3 release ships **27 dashboard modules**, **48 Schema.org JSON-LD types*
 
 | | |
 | --- | --- |
-| **Version** | 4.1.3 — public beta |
+| **Version** | 4.1.3 — stable release |
 | **Dashboard modules** | 27, each with its own toggle |
 | **Schema types** | 48 JSON-LD types plus custom raw JSON-LD |
 | **Audits** | 14 site-wide checks · 15 per-post checks |
@@ -82,7 +82,7 @@ The 4.1.3 release ships **27 dashboard modules**, **48 Schema.org JSON-LD types*
 
 ## Quick start
 
-### Install the beta
+### Install the plugin
 
 1. **Try it first (recommended):** [try it out on your free dummy site](https://tastewp.com/r/0Ju0wOa5) — TasteWP launches a disposable WordPress install in the browser.
 2. Download [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip).
@@ -374,13 +374,13 @@ Release/versioning rules live in [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`
 
 ---
 
-## Beta limitations
+## Limitations and known issues
 
 Read this before enabling the plugin on any site you care about.
 
 | Area | 4.1.3 status |
 | --- | --- |
-| **Production use** | Not supported. Use a staging site and a verified restorable backup. |
+| **Production use** | Supported for the WordPress and PHP versions listed above. Test the update on staging first and keep a verified restorable backup. |
 | **Rollback** | No automatic rollback. Disabling a module stops its output, but it does not undo redirects, meta changes or imported data. |
 | **`.htaccess` editor** | Not implemented. The plugin only manages a virtual `robots.txt`; WordPress core owns `.htaccess`. |
 | **CAPTCHA** | Not implemented. The plugin ships no comment, login or form CAPTCHA; pair it with a dedicated anti-spam plugin. |
@@ -399,7 +399,7 @@ If any of these gaps block your use case, open an issue rather than assuming the
 | Document | What is inside |
 | --- | --- |
 | [**Beta launch guide (PDF)**](GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf) | 11-page overview: install, module map, configuration, testing and launch checklist. |
-| [**CHANGELOG.md**](CHANGELOG.md) | Full release history from 4.0.14 Beta to 4.1.3. |
+| [**CHANGELOG.md**](CHANGELOG.md) | Full release history from 4.0.14 Beta to the 4.1.3 final build. |
 | [**CONTRIBUTING.md**](CONTRIBUTING.md) | Development setup, generated-PHP rules, release checklist and PR expectations. |
 | [**SECURITY.md**](SECURITY.md) | Supported versions and private vulnerability reporting. |
 | [**AGENTS.md**](AGENTS.md) | Internal version-bump and ZIP-build procedure. |
@@ -489,7 +489,7 @@ See [**CHANGELOG.md**](CHANGELOG.md) for 4.0.1–4.0.7 fixes, including the 4.0.
 
 When reporting a bug, include the plugin version, WordPress and PHP versions, active theme, the modules enabled, exact reproduction steps, and the relevant PHP or browser console error. Remove personal data and license keys from logs.
 
-This is a public beta maintained around other work. There is no guaranteed response time or support SLA.
+This is a volunteer-maintained project. There is no guaranteed response time or support SLA.
 
 ---
 
@@ -508,7 +508,7 @@ See [LICENSE](LICENSE) for the complete GPLv2 text, or <https://www.gnu.org/lice
 ---
 
 <p align="center">
-  <strong>GoPixel SEO Studio 4.1.3 · Public Beta</strong><br />
+  <strong>GoPixel SEO Studio 4.1.3 · Stable Release</strong><br />
   Built by <a href="https://gopixel.in">GoPixel</a> · Lead developer Kiran Mishra<br />
   <sub>Test on staging. Keep a backup. Ship carefully.</sub>
 </p>

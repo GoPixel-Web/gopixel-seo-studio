@@ -125,6 +125,6 @@ WordPress Plugin Check on the packaged ZIP: **0 errors, 0 warnings** (the 4.1.2 
 
 - Verified against the declared platform floor: every PHP file passes `php -l` under PHP 7.4.33, and the admin screens, the virtual `robots.txt`, the RSS feed and the 301/410/451 redirect paths were exercised on a real WordPress 6.1 install running PHP 7.4 with an empty `debug.log`.
 
-## Beta status
+## Release status
 
-4.1.3 is the current build and is still published as a public beta: feature-complete, tested on WordPress 6.1.1 and 7.1.5 with PHP 7.4, 8.3 and 8.4, but without a support SLA. Test on a staging copy, keep a verified restorable backup, and review every change before enabling it on a live site.
+4.1.3 is the current release: the final build of the 4.1 line, feature-complete and tested on WordPress 6.1.1 and 7.1.5 with PHP 7.4, 8.3 and 8.4. There is no support SLA. As with any SEO plugin, install the update on a staging copy first and keep a verified restorable backup, then review redirects, robots directives, schema and sitemap output before enabling a module on a live site.

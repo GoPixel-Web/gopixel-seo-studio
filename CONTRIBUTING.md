@@ -1,6 +1,6 @@
 # Contributing to GoPixel SEO Studio
 
-Thanks for helping improve GoPixel SEO Studio. This is a public beta, so careful testing and honest bug reports are as valuable as code.
+Thanks for helping improve GoPixel SEO Studio. This is a volunteer-maintained project, so careful testing and honest bug reports are as valuable as code.
 
 By contributing, you agree that your contribution is licensed under **GPL-2.0-or-later**, the same license as the project.
 
@@ -102,7 +102,7 @@ Keep a pull request focused. A useful PR includes:
 - Documentation and changelog updates when behavior changes.
 - Confirmation that the change is GPL-compatible.
 
-Avoid drive-by refactors, dependency upgrades and formatting churn in a bug-fix PR. If a change affects the beta limitations or a documented feature, update the README as part of the same PR.
+Avoid drive-by refactors, dependency upgrades and formatting churn in a bug-fix PR. If a change affects the documented limitations or a feature, update the README as part of the same PR.
 
 ## Commit messages
 
