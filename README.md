@@ -59,7 +59,7 @@ The 4.1.3 release ships **27 dashboard modules**, **48 Schema.org JSON-LD types*
 | **WordPress** | 6.0 or newer — tested on 6.1.1 and 7.1.5 |
 | **PHP** | 7.4 or newer — tested on 7.4, 8.3 and 8.4 |
 | **License** | GPL-2.0-or-later |
-| **Package** | [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip) · [v4.1.0 release](https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.3) |
+| **Package** | [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip) · [v4.1.3 release](https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.3) |
 | **Builder support** | Elementor · Divi · SeedProd · Beaver Builder · Bricks Builder · Gutenberg · classic editor |
 | **Launch guide** | [`GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf`](GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf) |
 | **Free demo site** | [Try it out on your free dummy site](https://tastewp.com/r/0Ju0wOa5) |
