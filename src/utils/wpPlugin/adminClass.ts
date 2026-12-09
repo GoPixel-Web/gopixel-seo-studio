@@ -570,6 +570,16 @@ if (!class_exists('GoPixel_Admin')) {
                 array('id' => 'file_editor', 'name' => 'robots.txt Manager', 'cat' => 'Technical', 'page' => 'gopixel-file-editor', 'desc' => 'Edit the virtual robots.txt served by WordPress: crawler directives, AI bot rules, and the sitemap pointer.'),
                 array('id' => 'rss_feed', 'name' => 'RSS Feed Optimizer', 'cat' => 'Core SEO', 'page' => 'gopixel-rss', 'desc' => 'Append source attribution before and after feed entries and strip embedded media from RSS.'),
             );
+
+            /**
+             * Filter the dashboard module list. The Pro add-on appends its own
+             * modules, so they show up with the same cards and toggles.
+             */
+            $modules = apply_filters('gopixel_seo_modules', $modules);
+
+            if (!is_array($modules)) {
+                $modules = array();
+            }
             $cat_styles = array(
                 'AI & Audits'  => 'ai',
                 'Core SEO'     => 'core',

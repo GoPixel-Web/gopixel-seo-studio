@@ -11,6 +11,7 @@ were never published.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 4.2.0 | 2026-12-09 | The `gopixel_seo_modules` and `gopixel_seo_module_defaults` filters and `is_pro()`, so a separate Pro add-on registers its modules in the same Modules screen. No module changed and no setting moved. |
 | 4.1.9 | 2026-12-09 | Instant Indexing covers custom post types and WooCommerce products: the publish hooks now register on `init` at priority 99, after other plugins register their post types. |
 | 4.1.8 | 2026-12-09 | A nofollow auto link keeps one `rel` attribute, a multi-line Table of Contents heading is found, IndexNow skips a site that discourages search engines, and the 404 log link is escaped. |
 | 4.1.7 | 2026-12-09 | The Instant Indexing screen reports the real result, a self-redirect is refused, the posts page and paged titles are correct, queued IndexNow events are cleared, and FactCheck and ImageObject fall back to a valid WebPage. |
@@ -30,7 +31,7 @@ were never published.
 
 ## Release status
 
-4.1.9 is the current release. WordPress Plugin Check on the packaged ZIP, run on WordPress 7.2,
+4.2.0 is the current release. WordPress Plugin Check on the packaged ZIP, run on WordPress 7.2,
 reports 0 errors and 0 warnings. As with any SEO plugin, install the update on a staging copy
 first and keep a verified restorable backup, then review redirects, robots directives, schema and
 sitemap output before you enable a module on a live site. There is no support SLA.

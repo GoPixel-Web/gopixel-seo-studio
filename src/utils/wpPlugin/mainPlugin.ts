@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 27 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.1.9
+ * Version:           4.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.1.9');
+    define('GOPIXEL_SEO_VERSION', '4.2.0');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -429,7 +429,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
          * integration modules stay off until the site owner enables them.
          */
         public static function get_default_modules() {
-            return array(
+            $defaults = array(
                 'ai_visibility'    => false,
                 'seo_analyzer'     => true,
                 'monitor_404'      => true,
@@ -458,6 +458,12 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                 'file_editor'      => true,
                 'rss_feed'         => false,
             );
+
+            /**
+             * Filter the default module set. The Pro add-on adds its own module
+             * slugs here, so the toggle handler and "Enable All" know them.
+             */
+            return apply_filters('gopixel_seo_module_defaults', $defaults);
         }
 
         public static function get_active_modules() {
@@ -471,6 +477,14 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
         public static function is_module_active($slug) {
             $modules = self::get_active_modules();
             return !empty($modules[$slug]);
+        }
+
+        /**
+         * True when the Pro add-on is installed and licensed. The Pro plugin
+         * defines GoPixel_SEO_Pro_License; this plugin never ships that class.
+         */
+        public static function is_pro() {
+            return (bool) apply_filters('gopixel_seo_is_pro', class_exists('GoPixel_SEO_Pro_License'));
         }
 
         /**
