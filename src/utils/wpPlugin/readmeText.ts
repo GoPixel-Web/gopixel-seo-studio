@@ -2,9 +2,9 @@ export const README_TXT = `=== GoPixel SEO Studio ===
 Contributors: kiranmishra
 Tags: seo, schema, sitemap, ai visibility, llms.txt
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.1.3
+Stable tag: 4.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,11 +62,6 @@ Used by the Instant Indexing module. When you publish or update a post, or press
 * Service: https://www.indexnow.org/
 * Privacy policy: https://privacy.microsoft.com/privacystatement
 
-= Bing sitemap ping (www.bing.com) =
-Used by the Analytics & Search Console module when "Ping search engines" is on. The address of your sitemap is sent to Bing's ping endpoint whenever the sitemap is rebuilt or a post is published.
-* Service: https://www.bing.com/webmasters/about
-* Privacy policy: https://privacy.microsoft.com/privacystatement
-
 = Google Analytics 4 (www.googletagmanager.com) =
 Loaded only when you paste your own GA4 measurement ID into the Analytics & Search Console module. From then on, visits to your site are measured by Google Analytics under your own account. No Analytics tag is printed while the field is empty.
 * Service: https://support.google.com/analytics/answer/9304153
@@ -118,6 +113,22 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
 
 == Changelog ==
+
+= 4.1.4 =
+* Fixed: the XML sitemap is no longer capped at 100 posts. Each map is split into post-sitemap.xml, post-sitemap2.xml and so on, the saved items-per-page limit is used, and the index lists every part.
+* Fixed: lastmod dates are written in GMT, and the sitemap index shows the real newest modified date of each sub-sitemap instead of the current time.
+* Fixed: SEO title templates such as %title% %sep% %sitename% are resolved in the Open Graph, Twitter Card and JSON-LD output instead of being printed raw.
+* Fixed: schema output no longer invents data. FAQPage answers, HowTo steps, QAPage answers and ItemList entries built from the meta description are gone, and so are the Event start date, the JobPosting employment type and the AudioObject audio format.
+* Fixed: redirects and the 404 log keep percent-encoded URLs, so a non-English slug no longer becomes a rule for the date archive. A new redirect also removes the rule that points back at its source, which stops redirect loops.
+* Fixed: the canonical URL of a paged single post uses /post/2/ and covers comment pages through cpage.
+* Fixed: rewrite rules flush late on init, after the modules have registered their routes.
+* Fixed: the WordPress core sitemap is disabled while this plugin's sitemap module is on.
+* Fixed: robots.txt no longer gives an allowed AI crawler a group that skips the general rules.
+* Changed: Instant Indexing is off on new installations and is switched on from the Modules screen.
+* Changed: the image module no longer adds loading="lazy", so WordPress core decides and the first image stays eager.
+* Changed: the dead Bing sitemap ping is removed, together with the settings that did nothing: the image, video and web story sitemap toggles and auto-generate slugs.
+* Changed: the [toc] and [author_box] shortcode aliases are removed. Use [gopixel_toc] and [gopixel_author_box].
+* Changed: "Tested up to" is 7.2.
 
 = 4.1.3 =
 * Changed: the plugin now passes WordPress Plugin Check with no errors and no warnings. Unprefixed bootstrap globals were renamed, request data is unslashed and sanitized before use, and the Rank Math importer writes copied keys through add_metadata() instead of a raw meta table insert.
@@ -250,6 +261,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.1.4 =
+Bug-fix release: uncapped XML sitemaps, correct lastmod and canonical URLs, real redirect handling for non-English slugs, no invented schema data and no raw %title% placeholders. Instant Indexing is opt-in on new installs. Review your redirects and the Modules screen after the update.
 
 = 4.1.3 =
 Maintenance release: WordPress Plugin Check now reports no errors and no warnings. No settings change; existing data is kept.

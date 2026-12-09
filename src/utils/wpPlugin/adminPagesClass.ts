@@ -113,7 +113,6 @@ if (!class_exists('GoPixel_Admin_Pages')) {
                     'auto_title'    => isset($_POST['auto_title']),
                     'title_format'  => (isset($_POST['title_format']) ? sanitize_text_field(wp_unslash($_POST['title_format'])) : ''),
                     'casing'        => (isset($_POST['casing']) ? sanitize_text_field(wp_unslash($_POST['casing'])) : ''),
-                    'add_lazy_load' => isset($_POST['add_lazy_load']),
                 ));
                 add_settings_error('gopixel_messages', 'gopixel_img_saved', __('Image SEO settings saved.', 'gopixel-seo-studio'), 'updated');
             }
@@ -526,7 +525,7 @@ if (!class_exists('GoPixel_Admin_Pages')) {
                                 <option value="none" <?php selected($opts['casing'], 'none'); ?>>Unchanged</option>
                             </select>
                         </td></tr>
-                        <tr><th>Native Lazy Loading</th><td><label><input type="checkbox" name="add_lazy_load" <?php checked(!empty($opts['add_lazy_load'])); ?> /> Add <code>loading="lazy"</code> to post images</label></td></tr>
+                        <tr><th>Native Lazy Loading</th><td><?php esc_html_e('Handled by WordPress core, so the first image stays eager for a fast LCP.', 'gopixel-seo-studio'); ?></td></tr>
                     </table>
                     <p class="submit"><input type="submit" name="gopixel_save_image_seo" class="button button-primary" value="Save Image SEO Settings" /></p>
                 </form>

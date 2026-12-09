@@ -44,9 +44,12 @@ if (!class_exists('GoPixel_Frontend')) {
                     return '';
                 }
 
-                $paged = (int) get_query_var('page');
+                // WordPress serves the second page of a single post at
+                // /post-title/2/, and comment pages use cpage. Both must match, or the
+                // canonical points at a URL that 404s.
+                $paged = max((int) get_query_var('page'), (int) get_query_var('cpage'), (int) get_query_var('paged'));
                 if ($paged > 1) {
-                    $canonical = trailingslashit($canonical) . user_trailingslashit('page/' . $paged);
+                    $canonical = user_trailingslashit(trailingslashit($canonical) . $paged);
                 }
 
                 return $canonical;
@@ -129,6 +132,10 @@ if (!class_exists('GoPixel_Frontend')) {
                 $custom_title = get_post_meta($post->ID, '_gopixel_title', true);
                 $og_title = get_post_meta($post->ID, '_gopixel_social_title', true) ?: ($custom_title ?: get_the_title($post->ID));
                 $og_desc = get_post_meta($post->ID, '_gopixel_social_description', true) ?: ($meta_desc ?: wp_trim_words(strip_shortcodes($post->post_content), 30));
+                // Templates like %title% %sep% %sitename% must be resolved here too, or
+                // the raw placeholders reach the page.
+                $og_title = self::replace_vars($og_title, $post);
+                $og_desc  = self::replace_vars($og_desc, $post);
                 $og_url = $canonical;
                 $og_type = ('post' === get_post_type($post)) ? 'article' : 'website';
                 $og_img = get_post_meta($post->ID, '_gopixel_social_image', true);

@@ -59,7 +59,9 @@ if (!class_exists('GoPixel_Redirections')) {
             if (empty($path)) {
                 $path = '/';
             }
-            return untrailingslashit($path);
+            // Decoded, so a UTF-8 slug (/à¤¹à¤¿à¤‚à¤¦à¥€) matches whether the rule or the
+            // request carries the percent-encoded form.
+            return untrailingslashit(rawurldecode($path));
         }
 
         /**
@@ -95,13 +97,29 @@ if (!class_exists('GoPixel_Redirections')) {
             }
 
             $redirects = self::get_redirects();
-            $source = untrailingslashit(sanitize_text_field($source));
+            // esc_url_raw() keeps the percent-encoded bytes of a non-English slug;
+            // sanitize_text_field() dropped them and left a rule for /2026/12 only.
+            $source = untrailingslashit(esc_url_raw(trim((string) $source)));
             if ('' === $source) {
                 self::$last_error = 'source';
                 return false;
             }
             if ('/' !== substr($source, 0, 1)) {
                 $source = '/' . $source;
+            }
+
+            // Changing a slug A->B and later back to A leaves rules A->B and B->A,
+            // which redirect each other forever. Drop the rule that now points at A.
+            if (!$is_status_only) {
+                $target_path = self::request_path($target);
+                foreach ($redirects as $key => $rule) {
+                    if (!isset($rule['code']) || in_array((int) $rule['code'], array(410, 451), true)) {
+                        continue;
+                    }
+                    if (self::request_path(isset($rule['source']) ? $rule['source'] : '') === $target_path) {
+                        unset($redirects[$key]);
+                    }
+                }
             }
 
             $id = md5($source);
@@ -147,7 +165,7 @@ if (!class_exists('GoPixel_Redirections')) {
                 return;
             }
 
-            $raw_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '/';
+            $raw_uri = isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '/';
             $current_uri = self::request_path($raw_uri);
 
             foreach ($redirects as $key => $rule) {
@@ -271,7 +289,9 @@ if (!class_exists('GoPixel_Redirections')) {
                 $logs[$id]['hits']++;
                 $logs[$id]['last_accessed'] = current_time('mysql');
             } else {
-                $referer = wp_get_referer();
+                // Raw, so an external referer is kept; wp_get_referer() drops it and a
+                // broken backlink shows up as "Direct".
+                $referer = wp_get_raw_referer();
                 $logs[$id] = array(
                     'uri' => $uri,
                     'hits' => 1,
@@ -292,7 +312,7 @@ if (!class_exists('GoPixel_Redirections')) {
          * Sanitised, size-limited request path used by the 404 monitor.
          */
         private static function current_uri() {
-            $raw = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+            $raw = isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '';
             $path = strtok((string) $raw, '?');
             if (false === $path || '/' === $path || '' === $path) {
                 return '';
@@ -303,7 +323,7 @@ if (!class_exists('GoPixel_Redirections')) {
                 return '';
             }
 
-            $path = untrailingslashit(sanitize_text_field($path));
+            $path = untrailingslashit(sanitize_text_field(rawurldecode($path)));
 
             return substr($path, 0, 255);
         }

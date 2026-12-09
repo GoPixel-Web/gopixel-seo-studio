@@ -222,7 +222,6 @@ if (!class_exists('GoPixel_Admin')) {
                 // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by this plugin's sanitize_schema_type() allow-list.
                 $opts['default_schema_type'] = (isset($_POST['default_schema_type']) ? GoPixel_SEO_Studio_Plugin::sanitize_schema_type(wp_unslash($_POST['default_schema_type'])) : 'Article');
                 $opts['title_separator'] = (isset($_POST['title_separator']) ? sanitize_text_field(wp_unslash($_POST['title_separator'])) : '');
-                $opts['auto_generate_slug'] = isset($_POST['auto_generate_slug']);
                 $opts['noindex_empty_taxonomies'] = isset($_POST['noindex_empty_taxonomies']);
                 $opts['auto_image_alt'] = isset($_POST['auto_image_alt']);
                 $opts['auto_image_title'] = isset($_POST['auto_image_title']);
@@ -364,19 +363,9 @@ if (!class_exists('GoPixel_Admin')) {
                     'exclude_admins'   => isset($_POST['exclude_admins']),
                     'anonymize_ip'     => isset($_POST['anonymize_ip']),
                     'gsc_property'     => (isset($_POST['gsc_property']) ? sanitize_text_field(wp_unslash($_POST['gsc_property'])) : ''),
-                    'last_ping_time'   => isset($current['last_ping_time']) ? $current['last_ping_time'] : '',
-                    'last_ping_status' => isset($current['last_ping_status']) ? $current['last_ping_status'] : '',
                 );
                 update_option('gopixel_analytics_options', $analytics_opts);
                 add_settings_error('gopixel_messages', 'gopixel_analytics_saved', __('Google Analytics & Search Console settings saved successfully.', 'gopixel-seo-studio'), 'updated');
-            }
-
-            // Ping sitemaps (Bing)
-            if (isset($_POST['gopixel_ping_sitemaps']) && check_admin_referer('gopixel_ping_nonce')) {
-                if (class_exists('GoPixel_Analytics')) {
-                    $results = GoPixel_Analytics::ping_sitemaps();
-                    add_settings_error('gopixel_messages', 'gopixel_ping_sent', sprintf(/* translators: %s: response from the Bing sitemap ping. */ __('XML sitemap pinged. Bing: %s', 'gopixel-seo-studio'), esc_html($results['bing'])), 'updated');
-                }
             }
 
             // Add Redirection Rule
@@ -423,9 +412,6 @@ if (!class_exists('GoPixel_Admin')) {
             // Save Sitemap Settings
             if (isset($_POST['gopixel_save_sitemap']) && check_admin_referer('gopixel_sitemap_nonce')) {
                 $sitemap_opts = array(
-                    'enable_images'       => isset($_POST['enable_images']),
-                    'enable_videos'       => isset($_POST['enable_videos']),
-                    'enable_webstories'   => isset($_POST['enable_webstories']),
                     'items_per_page'      => (isset($_POST['items_per_page']) ? intval(wp_unslash($_POST['items_per_page'])) : 0),
                     'exclude_empty_terms' => isset($_POST['exclude_empty_terms']),
                 );
@@ -623,7 +609,7 @@ if (!class_exists('GoPixel_Admin')) {
                                 <div class="gopixel-module-tags">
                                     <span class="gopixel-cat-chip"><?php echo esc_html($mod['cat']); ?></span>
                                     <span class="gopixel-state-dot <?php echo $is_active ? 'is-on' : 'is-off'; ?>" aria-hidden="true"></span>
-                                    <span class="gopixel-state-text"><?php echo $is_active ? 'Active' : 'Inactive'; ?></span>
+                                    <span class="gopixel-state-text"><?php echo $is_active ? esc_html__('Active', 'gopixel-seo-studio') : esc_html__('Inactive', 'gopixel-seo-studio'); ?></span>
                                 </div>
                             </div>
                             <h3><?php echo esc_html($mod['name']); ?></h3>
@@ -1000,12 +986,6 @@ if (!class_exists('GoPixel_Admin')) {
                             </td>
                         </tr>
                         <tr>
-                            <th><label><?php esc_html_e('Auto-Generate Slugs', 'gopixel-seo-studio'); ?></label></th>
-                            <td>
-                                <label><input type="checkbox" name="auto_generate_slug" value="1" <?php checked(!empty($opts['auto_generate_slug'])); ?> /> <?php esc_html_e('Automatically sanitize and hyphenate post slugs', 'gopixel-seo-studio'); ?></label>
-                            </td>
-                        </tr>
-                        <tr>
                             <th><label><?php esc_html_e('Noindex Empty Taxonomies', 'gopixel-seo-studio'); ?></label></th>
                             <td>
                                 <label><input type="checkbox" name="noindex_empty_taxonomies" value="1" <?php checked(!empty($opts['noindex_empty_taxonomies'])); ?> /> <?php esc_html_e('Prevent search crawl budget waste on empty archives', 'gopixel-seo-studio'); ?></label>
@@ -1024,10 +1004,7 @@ if (!class_exists('GoPixel_Admin')) {
         public static function render_sitemap_page() {
             settings_errors('gopixel_messages');
             $opts = get_option('gopixel_sitemap_options', array(
-                'enable_images'       => true,
-                'enable_videos'       => true,
-                'enable_webstories'   => true,
-                'items_per_page'      => 100,
+                'items_per_page'      => 1000,
                 'exclude_empty_terms' => true,
             ));
             ?>
@@ -1069,39 +1046,10 @@ if (!class_exists('GoPixel_Admin')) {
                         <h3><?php esc_html_e('Sitemap Configuration', 'gopixel-seo-studio'); ?></h3>
                         <table class="form-table">
                             <tr>
-                                <th><label><?php esc_html_e('Image Sitemap', 'gopixel-seo-studio'); ?></label></th>
-                                <td>
-                                    <label>
-                                        <input type="checkbox" name="enable_images" value="1" <?php checked(!empty($opts['enable_images'])); ?> />
-                                        <strong><?php esc_html_e('Generate Google Image Sitemap with captions, titles, and alt attributes', 'gopixel-seo-studio'); ?></strong>
-                                    </label>
-                                    <p class="description"><?php esc_html_e('Enables /image-sitemap.xml and includes image:image schema markup.', 'gopixel-seo-studio'); ?></p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th><label><?php esc_html_e('Video Sitemap', 'gopixel-seo-studio'); ?></label></th>
-                                <td>
-                                    <label>
-                                        <input type="checkbox" name="enable_videos" value="1" <?php checked(!empty($opts['enable_videos'])); ?> />
-                                        <strong><?php esc_html_e('Generate Google Video Sitemap for embedded YouTube, Vimeo, and MP4 videos', 'gopixel-seo-studio'); ?></strong>
-                                    </label>
-                                    <p class="description"><?php esc_html_e('Enables /video-sitemap.xml with video:video, video:player_loc, and thumbnail tags.', 'gopixel-seo-studio'); ?></p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th><label><?php esc_html_e('Web Stories Sitemap', 'gopixel-seo-studio'); ?></label></th>
-                                <td>
-                                    <label>
-                                        <input type="checkbox" name="enable_webstories" value="1" <?php checked(!empty($opts['enable_webstories'])); ?> />
-                                        <?php esc_html_e('Include AMP and Google Web Stories in dedicated sitemap index', 'gopixel-seo-studio'); ?>
-                                    </label>
-                                </td>
-                            </tr>
-                            <tr>
                                 <th><label for="items_per_page"><?php esc_html_e('Max Items Per Sitemap', 'gopixel-seo-studio'); ?></label></th>
                                 <td>
-                                    <input type="number" id="items_per_page" name="items_per_page" value="<?php echo esc_attr(!empty($opts['items_per_page']) ? $opts['items_per_page'] : 100); ?>" min="10" max="50000" class="small-text" />
-                                    <p class="description"><?php esc_html_e('Default is 100. Google supports up to 50,000 URLs per individual sitemap file.', 'gopixel-seo-studio'); ?></p>
+                                    <input type="number" id="items_per_page" name="items_per_page" value="<?php echo esc_attr(!empty($opts['items_per_page']) ? $opts['items_per_page'] : 1000); ?>" min="10" max="50000" class="small-text" />
+                                    <p class="description"><?php esc_html_e('Default is 1000. Each map is split into post-sitemap.xml, post-sitemap2.xml and so on above this limit. Google supports up to 50,000 URLs per file.', 'gopixel-seo-studio'); ?></p>
                                 </td>
                             </tr>
                             <tr>
@@ -1215,7 +1163,6 @@ if (!class_exists('GoPixel_Admin')) {
         public static function render_analytics_page() {
             settings_errors('gopixel_messages');
             $opts = class_exists('GoPixel_Analytics') ? GoPixel_Analytics::get_options() : get_option('gopixel_analytics_options', array());
-            $sitemap_url = home_url('/sitemap_index.xml');
             ?>
             <div class="wrap gopixel-wrap">
                 <h1><?php esc_html_e('Google Analytics 4 & Search Console Integration', 'gopixel-seo-studio'); ?></h1>
@@ -1242,15 +1189,6 @@ if (!class_exists('GoPixel_Admin')) {
                         </div>
                     </div>
 
-                    <div style="background:#fff;padding:18px;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                        <div style="font-size:12px;text-transform:uppercase;color:#64748b;font-weight:700;">Sitemap Auto-Ping</div>
-                        <div style="font-size:14px;font-weight:600;color:#0f172a;margin-top:6px;">
-                            <?php echo !empty($opts['last_ping_status']) ? esc_html($opts['last_ping_status']) : 'Pending first ping'; ?>
-                        </div>
-                        <div style="font-size:11px;color:#64748b;margin-top:4px;">
-                            Last: <?php echo !empty($opts['last_ping_time']) ? esc_html($opts['last_ping_time']) : 'Never'; ?>
-                        </div>
-                    </div>
                 </div>
 
                 <div style="background:#fff;padding:24px;border-radius:12px;border:1px solid #e2e8f0;max-width:960px;">
@@ -1326,18 +1264,6 @@ if (!class_exists('GoPixel_Admin')) {
                         <p class="submit">
                             <input type="submit" name="gopixel_save_analytics" class="button button-primary button-large" value="<?php esc_attr_e('Save Analytics & Console Settings', 'gopixel-seo-studio'); ?>" />
                         </p>
-                    </form>
-
-                    <hr style="margin:30px 0;border:0;border-top:1px solid #e2e8f0;" />
-
-                    <h2><?php esc_html_e('Instant Sitemap Search Engine Ping', 'gopixel-seo-studio'); ?></h2>
-                    <p><?php esc_html_e('Directly notify Bing that your XML sitemap has updated. Google retired its sitemap ping endpoint in 2023, so submit the sitemap in Google Search Console instead:', 'gopixel-seo-studio'); ?></p>
-                    <div style="background:#f8fafc;padding:12px 16px;border-radius:6px;border:1px solid #e2e8f0;margin-bottom:16px;">
-                        <strong>Sitemap URL:</strong> <code><?php echo esc_html($sitemap_url); ?></code>
-                    </div>
-                    <form method="post" action="">
-                        <?php wp_nonce_field('gopixel_ping_nonce'); ?>
-                        <input type="submit" name="gopixel_ping_sitemaps" class="button button-secondary" value="<?php esc_attr_e('Ping Bing Now', 'gopixel-seo-studio'); ?>" />
                     </form>
                 </div>
             </div>

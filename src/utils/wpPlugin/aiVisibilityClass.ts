@@ -49,7 +49,8 @@ if (!class_exists('GoPixel_AI_Visibility')) {
 
         public function output_ai_discovery_links() {
             $opts = self::get_options();
-            if (!empty($opts['expose_llms_link'])) {
+            // The file only exists while the LLMs Txt module is on.
+            if (!empty($opts['expose_llms_link']) && class_exists('GoPixel_SEO_Studio_Plugin') && GoPixel_SEO_Studio_Plugin::is_module_active('llms_txt')) {
                 echo '<link rel="alternate" type="text/markdown" title="LLMs Index" href="' . esc_url(home_url('/llms.txt')) . '" />' . "\\n";
             }
         }
@@ -67,12 +68,21 @@ if (!class_exists('GoPixel_AI_Visibility')) {
                 'Google-Extended' => !empty($opts['allow_google_ext']),
             );
 
-            $rules = "\\n# GoPixel SEO Studio - AI Visibility Crawler Directives\\n";
+            // Only blocked bots get a group. An 'Allow: /' group makes that bot skip
+            // the 'User-agent: *' rules, so it would lose every Disallow above. Allowed
+            // bots simply inherit the general rules.
+            $rules = "";
             foreach ($bots as $agent => $allowed) {
+                if ($allowed) {
+                    continue;
+                }
                 $rules .= "User-agent: " . $agent . "\\n";
-                $rules .= $allowed ? "Allow: /\\n" : "Disallow: /\\n";
+                $rules .= "Disallow: /\\n";
             }
-            return $output . $rules;
+            if ('' === $rules) {
+                return $output;
+            }
+            return $output . "\\n# GoPixel SEO Studio - AI Visibility Crawler Directives\\n" . $rules;
         }
 
         /**

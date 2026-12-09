@@ -34,8 +34,6 @@ if (!class_exists('GoPixel_Analytics')) {
                 'anonymize_ip'         => true,
                 'enhanced_conversions' => false,
                 'gsc_property'         => '',
-                'last_ping_time'       => '',
-                'last_ping_status'     => '',
             );
             $opts = get_option('gopixel_analytics_options', array());
             return wp_parse_args($opts, $defaults);
@@ -85,26 +83,6 @@ if (!class_exists('GoPixel_Analytics')) {
             wp_add_inline_script('gopixel-ga4', $gtag);
         }
 
-        /**
-         * Notifies Bing that the XML sitemap changed. Google retired its sitemap
-         * ping endpoint in 2023, so calling it would only produce a timeout.
-         */
-        public static function ping_sitemaps() {
-            $sitemap_url = home_url('/sitemap_index.xml');
-            $results = array();
-
-            $bing_ping = 'https://www.bing.com/ping?sitemap=' . urlencode($sitemap_url);
-            $resp_b = wp_remote_get($bing_ping, array('timeout' => 8));
-            $results['bing'] = !is_wp_error($resp_b) ? wp_remote_retrieve_response_code($resp_b) : 'Timeout/Error';
-
-            // Update option with ping time
-            $opts = self::get_options();
-            $opts['last_ping_time'] = current_time('mysql');
-            $opts['last_ping_status'] = 'Bing: ' . $results['bing'];
-            update_option('gopixel_analytics_options', $opts);
-
-            return $results;
-        }
     }
 }
 `;

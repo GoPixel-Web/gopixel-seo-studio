@@ -30,7 +30,6 @@ if (!class_exists('GoPixel_Image_Seo')) {
                     'auto_title'     => true,
                     'title_format'   => '%title%',
                     'casing'         => 'titlecase',
-                    'add_lazy_load'  => true,
                 )
             );
         }
@@ -58,7 +57,7 @@ if (!class_exists('GoPixel_Image_Seo')) {
             }
 
             $opts = self::get_options();
-            if (empty($opts['auto_alt']) && empty($opts['auto_title']) && empty($opts['add_lazy_load'])) {
+            if (empty($opts['auto_alt']) && empty($opts['auto_title'])) {
                 return $content;
             }
 
@@ -95,10 +94,6 @@ if (!class_exists('GoPixel_Image_Seo')) {
                 if (!empty($opts['auto_title']) && !preg_match('~\\btitle\\s*=~i', $attributes)) {
                     $title_text = $replace_vars($opts['title_format']);
                     $attributes .= ' title="' . esc_attr($title_text) . '"';
-                }
-
-                if (!empty($opts['add_lazy_load']) && !preg_match('~\\bloading\\s*=~i', $attributes)) {
-                    $attributes .= ' loading="lazy"';
                 }
 
                 return '<img ' . $attributes . '>';

@@ -15,6 +15,9 @@ if (!class_exists('GoPixel_Sitemap')) {
             add_action('init', array(__CLASS__, 'add_rewrite_rules'));
             add_filter('query_vars', array(__CLASS__, 'register_query_vars'));
             add_action('template_redirect', array(__CLASS__, 'render_sitemap'));
+            // One sitemap on the site. Without this, /wp-sitemap.xml stays live next to
+            // /sitemap_index.xml and the two can disagree.
+            add_filter('wp_sitemaps_enabled', '__return_false');
         }
 
         public static function add_rewrite_rules() {
@@ -24,7 +27,28 @@ if (!class_exists('GoPixel_Sitemap')) {
             add_rewrite_rule('^sitemap\\.xml$', 'index.php?gopixel_sitemap=index', 'top');
             // Only the sitemaps this module generates. A catch-all here would shadow the
             // video, image, news and web story sitemaps and serve the post sitemap instead.
-            add_rewrite_rule('^(post|page|product|category)-sitemap\\.xml$', 'index.php?gopixel_sitemap=$matches[1]', 'top');
+            // Each map is split into post-sitemap.xml, post-sitemap2.xml, ... so a
+            // large site keeps every URL in the sitemap instead of the first 100.
+            add_rewrite_rule('^(post|page|product|category)-sitemap([0-9]*)\\.xml$', 'index.php?gopixel_sitemap=$matches[1]&gopixel_sitemap_page=$matches[2]', 'top');
+        }
+
+        /**
+         * Saved sitemap settings. Only these keys are read, and every one of them
+         * changes the output.
+         */
+        private static function get_options() {
+            $opts = get_option('gopixel_sitemap_options', array());
+            if (!is_array($opts)) {
+                $opts = array();
+            }
+            $per_page = isset($opts['items_per_page']) ? intval($opts['items_per_page']) : 0;
+            if ($per_page < 1) {
+                $per_page = 1000;
+            }
+            return array(
+                'items_per_page'      => min(50000, $per_page),
+                'exclude_empty_terms' => isset($opts['exclude_empty_terms']) ? (bool) $opts['exclude_empty_terms'] : true,
+            );
         }
 
         /**
@@ -41,6 +65,7 @@ if (!class_exists('GoPixel_Sitemap')) {
 
         public static function register_query_vars($vars) {
             $vars[] = 'gopixel_sitemap';
+            $vars[] = 'gopixel_sitemap_page';
             return $vars;
         }
 
@@ -67,7 +92,8 @@ if (!class_exists('GoPixel_Sitemap')) {
             if ($sitemap === 'index') {
                 self::render_sitemap_index();
             } else {
-                self::render_sub_sitemap($sitemap);
+                $page = max(1, (int) get_query_var('gopixel_sitemap_page'));
+                self::render_sub_sitemap($sitemap, $page);
             }
             exit;
         }
@@ -76,79 +102,149 @@ if (!class_exists('GoPixel_Sitemap')) {
             echo '<?xml version="1.0" encoding="UTF-8"?>' . "\\n";
             echo '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\\n";
 
-            $types = array_merge(self::get_sitemap_post_types(), array('category'));
+            $opts     = self::get_options();
+            $per_page = $opts['items_per_page'];
+            $types    = array_merge(self::get_sitemap_post_types(), array('category'));
+
             foreach ($types as $type) {
-                echo '  <sitemap>' . "\\n";
-                echo '    <loc>' . esc_url(home_url('/' . $type . '-sitemap.xml')) . '</loc>' . "\\n";
-                echo '    <lastmod>' . esc_html(gmdate('Y-m-d\\TH:i:s+00:00')) . '</lastmod>' . "\\n";
-                echo '  </sitemap>' . "\\n";
+                $ids = ('category' === $type) ? array() : self::get_sitemap_ids($type);
+                $total = ('category' === $type) ? count(self::get_sitemap_terms()) : count($ids);
+
+                $pages = max(1, (int) ceil($total / $per_page));
+                for ($page = 1; $page <= $pages; $page++) {
+                    // The list is ordered by modified date, so the first entry of each
+                    // part is that part's real lastmod.
+                    $lastmod = '';
+                    if (!empty($ids)) {
+                        $first = array_slice($ids, ($page - 1) * $per_page, 1);
+                        if (!empty($first)) {
+                            $lastmod = get_post_modified_time('c', true, $first[0]);
+                        }
+                    }
+
+                    echo '  <sitemap>' . "\\n";
+                    echo '    <loc>' . esc_url(home_url('/' . $type . '-sitemap' . ($page > 1 ? $page : '') . '.xml')) . '</loc>' . "\\n";
+                    if ('' !== $lastmod) {
+                        echo '    <lastmod>' . esc_html($lastmod) . '</lastmod>' . "\\n";
+                    }
+                    echo '  </sitemap>' . "\\n";
+                }
             }
 
             echo '</sitemapindex>';
         }
 
-        private static function render_sub_sitemap($type) {
+        private static function render_sub_sitemap($type, $page = 1) {
             if (!in_array($type, array_merge(array('category'), self::get_sitemap_post_types()), true)) {
                 return;
             }
 
+            $opts     = self::get_options();
+            $per_page = $opts['items_per_page'];
+            $offset   = ($page - 1) * $per_page;
+
             echo '<?xml version="1.0" encoding="UTF-8"?>' . "\\n";
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\\n";
 
-            if ($type === 'category') {
-                $categories = get_categories(array('hide_empty' => true));
-                foreach ($categories as $cat) {
+            if ('category' === $type) {
+                $terms = array_slice(self::get_sitemap_terms(), $offset, $per_page);
+                foreach ($terms as $term) {
+                    $link = get_term_link($term);
+                    if (is_wp_error($link)) {
+                        continue;
+                    }
                     echo '  <url>' . "\\n";
-                    echo '    <loc>' . esc_url(get_category_link($cat->term_id)) . '</loc>' . "\\n";
+                    echo '    <loc>' . esc_url($link) . '</loc>' . "\\n";
                     echo '    <changefreq>weekly</changefreq>' . "\\n";
                     echo '    <priority>0.6</priority>' . "\\n";
                     echo '  </url>' . "\\n";
                 }
             } else {
-                $post_type = $type;
-                $query = new WP_Query(array(
-                    'post_type' => $post_type,
-                    'post_status' => 'publish',
-                    'posts_per_page' => 100,
-                    'orderby' => 'modified',
-                    'order' => 'DESC',
-                ));
-
-                while ($query->have_posts()) {
-                    $query->the_post();
-                    $post_id = get_the_ID();
-
-                    // Check if post is marked noindex
-                    $robots = get_post_meta($post_id, '_gopixel_robots_index', true);
-                    if ($robots === 'noindex') {
+                $ids = array_slice(self::get_sitemap_ids($type), $offset, $per_page);
+                foreach ($ids as $post_id) {
+                    $loc = get_permalink($post_id);
+                    if (!$loc) {
                         continue;
                     }
-
-                    // Out-of-stock products are noindexed by the WooCommerce module.
-                    if ('product' === $type && function_exists('wc_get_product')) {
-                        $woo_opts = get_option('gopixel_woocommerce_options', array());
-                        if (is_array($woo_opts) && !empty($woo_opts['noindex_out_of_stock'])) {
-                            $product = wc_get_product($post_id);
-                            if ($product && !$product->is_in_stock()) {
-                                continue;
-                            }
-                        }
-                    }
-
-                    $loc = get_permalink($post_id);
-                    $lastmod = get_the_modified_date('Y-m-d\\TH:i:s+00:00', $post_id);
+                    // GMT in ISO 8601 form, so the timezone suffix is true.
+                    $lastmod = get_post_modified_time('c', true, $post_id);
 
                     echo '  <url>' . "\\n";
                     echo '    <loc>' . esc_url($loc) . '</loc>' . "\\n";
                     echo '    <lastmod>' . esc_html($lastmod) . '</lastmod>' . "\\n";
-                    echo '    <changefreq>' . ($post_type === 'page' ? 'monthly' : 'weekly') . '</changefreq>' . "\\n";
-                    echo '    <priority>' . ($post_type === 'page' || $post_type === 'product' ? '0.8' : '0.7') . '</priority>' . "\\n";
+                    echo '    <changefreq>' . ('page' === $type ? 'monthly' : 'weekly') . '</changefreq>' . "\\n";
+                    echo '    <priority>' . ('page' === $type || 'product' === $type ? '0.8' : '0.7') . '</priority>' . "\\n";
                     echo '  </url>' . "\\n";
                 }
-                wp_reset_postdata();
             }
 
             echo '</urlset>';
+        }
+
+        /**
+         * Categories in the taxonomy map. Respects the saved "exclude empty"
+         * setting instead of always hiding empty terms.
+         */
+        private static function get_sitemap_terms() {
+            $opts  = self::get_options();
+            $terms = get_terms(array(
+                'taxonomy'   => 'category',
+                'hide_empty' => $opts['exclude_empty_terms'],
+            ));
+            return is_array($terms) ? $terms : array();
+        }
+
+        /**
+         * Published IDs that belong in a map, newest first: noindex posts and out-of-
+         * stock products are left out, exactly as the old inline filter did. The index
+         * and the sub-sitemaps share this list, so the page counts always agree.
+         */
+        private static function get_sitemap_ids($type) {
+            static $cache = array();
+            if (isset($cache[$type])) {
+                return $cache[$type];
+            }
+
+            $ids = get_posts(array(
+                'post_type'              => $type,
+                'post_status'            => 'publish',
+                'posts_per_page'         => -1,
+                'orderby'                => 'modified',
+                'order'                  => 'DESC',
+                'fields'                 => 'ids',
+                'no_found_rows'          => true,
+                'ignore_sticky_posts'    => true,
+                'update_post_term_cache' => false,
+                // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Required: noindex posts must stay out of the sitemap, and the meta key is indexed.
+                'meta_query'             => array(
+                    array(
+                        'relation' => 'OR',
+                        array('key' => '_gopixel_robots_index', 'compare' => 'NOT EXISTS'),
+                        array('key' => '_gopixel_robots_index', 'value' => 'noindex', 'compare' => '!='),
+                    ),
+                ),
+            ));
+            if (!is_array($ids)) {
+                $ids = array();
+            }
+
+            // Out-of-stock products are noindexed by the WooCommerce module.
+            if ('product' === $type && function_exists('wc_get_product')) {
+                $woo_opts = get_option('gopixel_woocommerce_options', array());
+                if (is_array($woo_opts) && !empty($woo_opts['noindex_out_of_stock'])) {
+                    $kept = array();
+                    foreach ($ids as $post_id) {
+                        $product = wc_get_product($post_id);
+                        if (!$product || $product->is_in_stock()) {
+                            $kept[] = $post_id;
+                        }
+                    }
+                    $ids = $kept;
+                }
+            }
+
+            $cache[$type] = array_values($ids);
+            return $cache[$type];
         }
 
     }

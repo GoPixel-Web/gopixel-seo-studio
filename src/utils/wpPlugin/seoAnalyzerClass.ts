@@ -111,7 +111,7 @@ if (!class_exists('GoPixel_SEO_Analyzer')) {
                 'category' => 'Technical SEO',
                 'title'    => 'Schema.org JSON-LD Structured Data',
                 'status'   => $schema_on ? 'passed' : 'failed',
-                'metric'   => $schema_on ? 'Active' : 'Inactive',
+                'metric'   => $schema_on ? __('Active', 'gopixel-seo-studio') : __('Inactive', 'gopixel-seo-studio'),
                 'detail'   => $schema_on ? 'Structured data graph active for posts and pages.' : 'Schema module is disabled.',
                 'fix'      => 'Enable Schema (Structured Data) to qualify for Google Rich Results.',
             );

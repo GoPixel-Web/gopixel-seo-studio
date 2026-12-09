@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 27 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.1.3
+ * Version:           4.1.4
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.1.3');
+    define('GOPIXEL_SEO_VERSION', '4.1.4');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -196,7 +196,7 @@ function gopixel_seo_studio_activation() {
         update_option('gopixel_seo_options', array(
             'enable_content_ai'         => true,
             'default_schema_type'       => 'Article',
-            'auto_generate_slug'        => true,
+
             'noindex_empty_taxonomies'  => true,
             'auto_image_alt'            => true,
             'auto_image_title'          => true,
@@ -370,7 +370,7 @@ if (!function_exists('gopixel_seo_studio_migrate_module_defaults')) {
             'llms_txt'         => true,
             'link_counter'     => true,
             'image_seo'        => true,
-            'instant_indexing' => true,
+            'instant_indexing' => false,
             'sitemap'          => true,
             'news_sitemap'     => true,
             'video_sitemap'    => true,
@@ -436,7 +436,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                 'llms_txt'         => true,
                 'link_counter'     => false,
                 'image_seo'        => true,
-                'instant_indexing' => true,
+                'instant_indexing' => false,
                 'sitemap'          => true,
                 'news_sitemap'     => false,
                 'video_sitemap'    => false,
@@ -661,7 +661,8 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
 
             // Sitemap and feed routes change between versions. Flush once after an
             // update so /sitemap.xml and friends resolve without a manual Permalinks save.
-            $this->maybe_flush_rewrite_rules();
+            // Late on init, because the modules add their routes at init priority 10.
+            add_action('init', array($this, 'maybe_flush_rewrite_rules'), 99);
 
             // Block-editor saves finish after wp_after_insert_post, so hook the REST
             // completion action for every public type to store the score then.
@@ -681,7 +682,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
          * only affects the stored rules after a flush, so without this an installed
          * site keeps the previous sitemap and feed routes until Permalinks is saved.
          */
-        private function maybe_flush_rewrite_rules() {
+        public function maybe_flush_rewrite_rules() {
             if (get_option('gopixel_rewrite_rules_version') === GOPIXEL_SEO_VERSION) {
                 return;
             }
@@ -1124,8 +1125,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
 if (!function_exists('gopixel_the_breadcrumbs')) {
     function gopixel_the_breadcrumbs() {
         if (class_exists('GoPixel_Breadcrumbs')) {
-            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_html() returns breadcrumb markup built from escaped parts.
-            echo GoPixel_Breadcrumbs::get_html();
+            echo wp_kses_post(GoPixel_Breadcrumbs::get_html());
         }
     }
 }

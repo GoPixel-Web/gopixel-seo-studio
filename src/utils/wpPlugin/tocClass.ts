@@ -29,7 +29,6 @@ if (!class_exists('GoPixel_TOC')) {
 
             // Shortcodes
             add_shortcode('gopixel_toc', array($this, 'render_shortcode'));
-            add_shortcode('toc', array($this, 'render_shortcode'));
         }
 
         /**

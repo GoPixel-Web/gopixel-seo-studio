@@ -183,6 +183,14 @@ if (!class_exists('GoPixel_Schema')) {
             $permalink = get_permalink($post->ID);
             $title     = get_post_meta($post->ID, '_gopixel_title', true) ?: get_the_title($post->ID);
             $desc      = get_post_meta($post->ID, '_gopixel_description', true) ?: wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_content)), 30);
+            // SEO titles may be templates (%title% %sep% %sitename%). Keep the regex
+            // only resolver in one place, then strip markup from the JSON-LD text.
+            if (class_exists('GoPixel_Frontend')) {
+                $title = GoPixel_Frontend::replace_vars($title, $post);
+                $desc  = GoPixel_Frontend::replace_vars($desc, $post);
+            }
+            $title = wp_strip_all_tags($title);
+            $desc  = wp_strip_all_tags($desc);
             $image_url = has_post_thumbnail($post->ID) ? get_the_post_thumbnail_url($post->ID, 'full') : '';
             $author    = get_the_author_meta('display_name', $post->post_author);
             $published = get_the_date('c', $post->ID);
@@ -260,21 +268,17 @@ if (!class_exists('GoPixel_Schema')) {
                         'url'                 => $permalink,
                     );
 
+                // The answer of a FAQ is not the meta description, and a HowTo step
+                // is not the page title. Emitting those as Q&A or steps is made-up
+                // data, so these types describe the page only.
                 case 'FAQ':
                 case 'FAQPage':
                     return array(
-                        '@type'      => 'FAQPage',
-                        '@id'        => $permalink . '#faq',
-                        'mainEntity' => array(
-                            array(
-                                '@type'          => 'Question',
-                                'name'           => $title,
-                                'acceptedAnswer' => array(
-                                    '@type' => 'Answer',
-                                    'text'  => $desc,
-                                ),
-                            ),
-                        ),
+                        '@type'       => 'FAQPage',
+                        '@id'         => $permalink . '#faq',
+                        'name'        => $title,
+                        'description' => $desc,
+                        'url'         => $permalink,
                     );
 
                 case 'HowTo':
@@ -283,30 +287,16 @@ if (!class_exists('GoPixel_Schema')) {
                         '@id'         => $permalink . '#howto',
                         'name'        => $title,
                         'description' => $desc,
-                        'step'        => array(
-                            array(
-                                '@type'    => 'HowToStep',
-                                'position' => 1,
-                                'name'     => $title,
-                                'text'     => $desc,
-                            ),
-                        ),
+                        'url'         => $permalink,
                     );
 
                 case 'QAPage':
                     return array(
-                        '@type'      => 'QAPage',
-                        '@id'        => $permalink . '#qa',
-                        'mainEntity' => array(
-                            '@type'          => 'Question',
-                            'name'           => $title,
-                            'answerCount'    => 1,
-                            'acceptedAnswer' => array(
-                                '@type'  => 'Answer',
-                                'text'   => $desc,
-                                'author' => $base_author,
-                            ),
-                        ),
+                        '@type'       => 'QAPage',
+                        '@id'         => $permalink . '#qa',
+                        'name'        => $title,
+                        'description' => $desc,
+                        'url'         => $permalink,
                     );
 
                 case 'FactCheck':
@@ -379,11 +369,10 @@ if (!class_exists('GoPixel_Schema')) {
 
                 case 'AudioObject':
                     return array(
-                        '@type'          => 'AudioObject',
-                        '@id'            => $permalink . '#audio',
-                        'name'           => $title,
-                        'description'    => $desc,
-                        'encodingFormat' => 'audio/mpeg',
+                        '@type'       => 'AudioObject',
+                        '@id'         => $permalink . '#audio',
+                        'name'        => $title,
+                        'description' => $desc,
                     );
 
                 case 'PodcastSeries':
@@ -434,8 +423,6 @@ if (!class_exists('GoPixel_Schema')) {
                         '@id'         => $permalink . '#event',
                         'name'        => $title,
                         'description' => $desc,
-                        'startDate'   => $published,
-                        'eventStatus' => 'https://schema.org/EventScheduled',
                         'url'         => $permalink,
                     );
 
@@ -446,7 +433,6 @@ if (!class_exists('GoPixel_Schema')) {
                         'title'              => $title,
                         'description'        => $desc,
                         'datePosted'         => $published,
-                        'employmentType'     => 'FULL_TIME',
                         'hiringOrganization' => array('@id' => home_url('/#organization')),
                     );
 
@@ -467,15 +453,6 @@ if (!class_exists('GoPixel_Schema')) {
                         '@id'             => $permalink . '#itemlist',
                         'name'            => $title,
                         'description'     => $desc,
-                        'numberOfItems'   => 1,
-                        'itemListElement' => array(
-                            array(
-                                '@type'    => 'ListItem',
-                                'position' => 1,
-                                'name'     => $title,
-                                'url'      => $permalink,
-                            ),
-                        ),
                     );
 
                 case 'ImageObject':

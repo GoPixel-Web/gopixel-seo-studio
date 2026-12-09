@@ -25,7 +25,6 @@ if (!class_exists('GoPixel_Author_Box')) {
         private function __construct() {
             add_filter('the_content', array($this, 'maybe_auto_append_author_box'), 20);
             add_shortcode('gopixel_author_box', array($this, 'render_shortcode'));
-            add_shortcode('author_box', array($this, 'render_shortcode'));
         }
 
         /**
@@ -118,7 +117,7 @@ if (!class_exists('GoPixel_Author_Box')) {
                 <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
                     <div style="flex-shrink:0;">
                         <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_avatar() returns escaped img markup. ?>
-                        <?php echo $avatar_html; ?>
+                        <?php echo wp_kses_post($avatar_html); ?>
                     </div>
                     <div style="flex:1;min-width:240px;">
                         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
