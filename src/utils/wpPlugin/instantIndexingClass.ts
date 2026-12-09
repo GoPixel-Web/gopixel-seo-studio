@@ -21,6 +21,9 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
             add_action('publish_post', array(__CLASS__, 'auto_submit_on_publish'), 20, 2);
             add_action('publish_page', array(__CLASS__, 'auto_submit_on_publish'), 20, 2);
             add_action('init', array(__CLASS__, 'serve_api_key_file'));
+            // The publish request queues the submission, so saving a post never
+            // waits for IndexNow. WP-Cron runs the queued event a minute later.
+            add_action('gopixel_indexnow_submit', array(__CLASS__, 'submit_urls'), 10, 1);
         }
 
         /**
@@ -79,9 +82,25 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
         }
 
         public static function auto_submit_on_publish($post_id, $post) {
+            if (!$post || 'publish' !== $post->post_status) {
+                return;
+            }
+
+            // A noindex page is not in the index, so submitting it wastes the call.
+            $robots = get_post_meta($post_id, '_gopixel_robots_index', true);
+            if ('noindex' === $robots) {
+                return;
+            }
+
             $url = get_permalink($post_id);
-            if ($url) {
-                self::submit_urls(array($url));
+            if (!$url) {
+                return;
+            }
+
+            $args    = array(array($url));
+            $pending = wp_next_scheduled('gopixel_indexnow_submit', $args);
+            if (!$pending) {
+                wp_schedule_single_event(time() + 60, 'gopixel_indexnow_submit', $args);
             }
         }
 
@@ -127,7 +146,9 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
             $response = wp_remote_post($endpoint, array(
                 'headers' => array('Content-Type' => 'application/json; charset=utf-8'),
                 'body'    => wp_json_encode($payload),
-                'timeout' => 10,
+                // The endpoint answers quickly. A short limit keeps a slow
+                // network from holding a manual submission open.
+                'timeout' => 5,
             ));
 
             $code = 0;

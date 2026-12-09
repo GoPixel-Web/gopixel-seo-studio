@@ -60,13 +60,14 @@ if (!class_exists('GoPixel_TOC')) {
             }
 
             $this->headings = array();
-            $max_depth = intval($options['depth']);
+            $used_ids   = array();
+            $max_depth  = intval($options['depth']);
             if ($max_depth < 2) $max_depth = 3;
 
             // Pattern for H2, H3, H4
             $pattern = '~<h([2-4])(.*?)>(.*?)</h[2-4]>~i';
 
-            $content = preg_replace_callback($pattern, function($matches) use ($max_depth) {
+            $content = preg_replace_callback($pattern, function($matches) use ($max_depth, &$used_ids) {
                 $level = intval($matches[1]);
                 $attrs = $matches[2];
                 $title_html = $matches[3];
@@ -77,9 +78,11 @@ if (!class_exists('GoPixel_TOC')) {
                 }
 
                 // Check if ID attribute already exists
-                $id = '';
+                $has_id = false;
+                $id     = '';
                 if (preg_match('~id=["\\\'](.*?)["\\\']~i', $attrs, $id_match)) {
-                    $id = sanitize_title($id_match[1]);
+                    $id     = sanitize_title($id_match[1]);
+                    $has_id = ('' !== $id);
                 }
 
                 if (empty($id)) {
@@ -87,7 +90,15 @@ if (!class_exists('GoPixel_TOC')) {
                     if (empty($id)) {
                         $id = 'section-' . count($this->headings);
                     }
-                    // Inject id attribute
+                }
+
+                // Two headings with the same text must not share an anchor, or
+                // every link jumps to the first one. Existing IDs are kept as
+                // they are; only a generated ID is made unique and injected.
+                if ($has_id) {
+                    $used_ids[$id] = true;
+                } else {
+                    $id = self::unique_heading_id($id, $used_ids);
                     $attrs .= ' id="' . esc_attr($id) . '"';
                 }
 
@@ -122,7 +133,7 @@ if (!class_exists('GoPixel_TOC')) {
             $atts = shortcode_atts(array(
                 'title'       => !empty($options['title']) ? $options['title'] : 'Table of Contents',
                 'depth'       => !empty($options['depth']) ? $options['depth'] : 3,
-                'collapsible' => !empty($options['collapsible']) ? 'true' : 'true',
+                'collapsible' => !empty($options['collapsible']) ? 'true' : 'false',
                 'ordered'     => 'false',
                 'class'       => '',
             ), $atts, 'gopixel_toc');
@@ -139,7 +150,9 @@ if (!class_exists('GoPixel_TOC')) {
                 return ''; // No headings found
             }
 
-            $is_ordered = ($atts['ordered'] === 'true');
+            $is_ordered  = ($atts['ordered'] === 'true');
+            // The attribute may be "true", "false", "0" or "off".
+            $is_collapsible = !in_array(strtolower((string) $atts['collapsible']), array('false', 'no', '0', 'off'), true);
             $list_tag = $is_ordered ? 'ol' : 'ul';
             $unique_id = 'gopixel-toc-' . wp_rand(100, 999);
 
@@ -151,7 +164,7 @@ if (!class_exists('GoPixel_TOC')) {
                         <span style="font-size:16px;">📑</span>
                         <strong style="font-size:15px;color:#0f172a;letter-spacing:-0.2px;"><?php echo esc_html($atts['title']); ?></strong>
                     </div>
-                    <?php if ($atts['collapsible'] === 'true') : ?>
+                    <?php if ($is_collapsible) : ?>
                         <button type="button" onclick="gopixelToggleToc('<?php echo esc_js($unique_id); ?>')" style="background:transparent;border:1px solid #cbd5e1;padding:4px 10px;border-radius:6px;font-size:12px;cursor:pointer;color:#475569;font-weight:600;" aria-expanded="true">
                             <span class="gopixel-toc-toggle-text">Hide</span>
                         </button>
@@ -193,16 +206,40 @@ if (!class_exists('GoPixel_TOC')) {
             return ob_get_clean();
         }
 
+        /**
+         * Returns an ID that no earlier heading on this page has used.
+         */
+        private static function unique_heading_id($id, &$used) {
+            $base      = ('' !== (string) $id) ? (string) $id : 'section';
+            $candidate = $base;
+            $i         = 2;
+            while (isset($used[$candidate])) {
+                $candidate = $base . '-' . $i;
+                $i++;
+            }
+            $used[$candidate] = true;
+            return $candidate;
+        }
+
         private function extract_headings_from_raw($content, $max_depth) {
             $this->headings = array();
-            $pattern = '~<h([2-4])(.*?)>(.*?)</h[2-4]>~i';
+            $used_ids = array();
+            $pattern  = '~<h([2-4])(.*?)>(.*?)</h[2-4]>~i';
             if (preg_match_all($pattern, $content, $matches, PREG_SET_ORDER)) {
                 foreach ($matches as $m) {
                     $level = intval($m[1]);
                     if ($level <= $max_depth) {
                         $clean = wp_strip_all_tags($m[3]);
                         if (!empty(trim($clean))) {
-                            $id = sanitize_title($clean);
+                            // Use the ID the filter already put on the heading.
+                            $id = '';
+                            if (preg_match('~id=["\\\'](.*?)["\\\']~i', $m[2], $id_match)) {
+                                $id = sanitize_title($id_match[1]);
+                            }
+                            if (empty($id)) {
+                                $id = sanitize_title($clean);
+                            }
+                            $id = self::unique_heading_id($id, $used_ids);
                             $this->headings[] = array(
                                 'level' => $level,
                                 'title' => $clean,

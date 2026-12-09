@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, ai visibility, llms.txt
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.1.5
+Stable tag: 4.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 * **Site-Wide SEO Analyzer**: 14-point technical, basic SEO, performance, security, and AI readiness scanner inside WordPress Admin.
 * **404 Monitor**: Throttled 404 logging with referers, hit counts, and 1-click 301 redirect creation.
 * **Redirections Manager**: 301, 302, 307, 410, and 451 redirects with exact URL matching plus automatic slug-change redirects.
-* **Complete Schema (Structured Data)**: 48 Schema.org JSON-LD type presets (plus a Custom raw JSON-LD option), including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement. A type whose required fields the site does not hold (FAQPage, HowTo, QAPage, ItemList, Event, JobPosting, Review) is published as a valid WebPage entity, so the page stays in the graph without made-up values.
+* **Complete Schema (Structured Data)**: 48 Schema.org JSON-LD type presets (plus a Custom raw JSON-LD option), including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement. A type whose required fields the site does not hold (FAQPage, HowTo, QAPage, ItemList, Event, JobPosting, Review, Recipe) is published as a valid WebPage entity, so the page stays in the graph without made-up values.
 * **LLMs Txt**: Serves clean Markdown \`/llms.txt\` and \`/llms-full.txt\` indexes for AI models.
 * **Link Counter**: Tracks internal outbound, external outbound, and incoming internal links per post with orphan page filtering and a WP Posts admin column.
 * **Image SEO**: Automated missing ALT & Title attribute injection with dynamic variables (\`%title%\`, \`%filename%\`, \`%sitename%\`, \`%focuskw%\`). WordPress core handles the lazy-loading attribute.
@@ -113,6 +113,14 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
 
 == Changelog ==
+
+= 4.1.6 =
+* Fixed: the Rank Math importer no longer turns stored data into PHP objects. A redirect source list is read as JSON first, and a serialized value is accepted only as an array.
+* Fixed: the Table of Contents gives every heading its own anchor, so two headings with the same text no longer share one ID. The Collapsible setting is now honoured instead of always on.
+* Fixed: Instant Indexing submits from WP-Cron after the save instead of holding the publish request for up to 10 seconds. A noindex post is not submitted, and the request limit is 5 seconds.
+* Fixed: the sitemap caches its post ID list for an hour and clears the cache on every post save, so the slow noindex query does not run on each sitemap request.
+* Fixed: home and archive titles use the saved separator, the site name and the page number instead of the theme separator.
+* Fixed: a Recipe schema type without ingredients and instructions is published as a valid WebPage entity, so Search Console no longer reports an invalid item.
 
 = 4.1.5 =
 * Fixed: a password-protected post no longer leaks its text. The meta description, the Open Graph and Twitter descriptions and the schema description skip the post content while the password is required, and /llms-full.txt leaves protected posts out.
@@ -274,6 +282,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.1.6 =
+Bug-fix release: unique Table of Contents anchors, the Collapsible setting is honoured, Instant Indexing runs from WP-Cron and skips noindex posts, the sitemap caches its ID list, home and archive titles use the saved separator, and Recipe falls back to a valid WebPage. No settings change.
 
 = 4.1.5 =
 Security release: a password-protected post no longer leaks its text in meta tags, schema or /llms-full.txt, and the admin-bar score is limited to editors. Redirection sources keep their path and encoding, and comment-page canonicals point at the post.

@@ -462,7 +462,10 @@ if (!class_exists('GoPixel_Migrator')) {
                     if (0 !== strpos($meta_key, 'rank_math_schema_')) {
                         continue;
                     }
-                    $schema = maybe_unserialize(isset($values[0]) ? $values[0] : '');
+                    // get_post_meta() has already unserialized the value. Only a
+                    // stored array or a JSON string is accepted here, so a value
+                    // from the database never becomes a PHP object.
+                    $schema = isset($values[0]) ? $values[0] : '';
                     if (is_string($schema)) {
                         $schema = json_decode($schema, true);
                     }
@@ -839,11 +842,8 @@ if (!class_exists('GoPixel_Migrator')) {
                 if (empty($row['url_to'])) {
                     continue;
                 }
-                $sources = maybe_unserialize($row['sources']);
-                if (is_string($sources)) {
-                    $sources = json_decode($sources, true);
-                }
-                if (!is_array($sources)) {
+                $sources = self::decode_sources($row['sources']);
+                if (empty($sources)) {
                     continue;
                 }
                 foreach ($sources as $rule) {
@@ -864,6 +864,35 @@ if (!class_exists('GoPixel_Migrator')) {
                 update_option('gopixel_redirections', $list, false);
             }
             return $added;
+        }
+
+        /**
+         * Rank Math stores its source list as JSON or as a serialized PHP array.
+         * JSON is tried first. A serialized value is accepted only as an array,
+         * with objects refused, so an imported row cannot create PHP objects.
+         */
+        private static function decode_sources($raw) {
+            if (is_array($raw)) {
+                return $raw;
+            }
+            if (!is_string($raw) || '' === $raw) {
+                return array();
+            }
+
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                return $decoded;
+            }
+
+            if (function_exists('is_serialized') && is_serialized($raw)) {
+                // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, PluginCheck.Security.PHP.DiscouragedFunctions -- Legacy Rank Math data; objects are refused by allowed_classes.
+                $decoded = @unserialize(trim($raw), array('allowed_classes' => false));
+                if (is_array($decoded)) {
+                    return $decoded;
+                }
+            }
+
+            return array();
         }
 
         private static function import_yoast_redirects($table) {

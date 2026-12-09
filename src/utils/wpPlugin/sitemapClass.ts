@@ -18,6 +18,15 @@ if (!class_exists('GoPixel_Sitemap')) {
             // One sitemap on the site. Without this, /wp-sitemap.xml stays live next to
             // /sitemap_index.xml and the two can disagree.
             add_filter('wp_sitemaps_enabled', '__return_false');
+            // The ID lists are cached for an hour, so a save or delete clears them.
+            add_action('save_post', array(__CLASS__, 'clear_ids_cache'), 99);
+            add_action('deleted_post', array(__CLASS__, 'clear_ids_cache'));
+        }
+
+        public static function clear_ids_cache() {
+            foreach (self::get_sitemap_post_types() as $type) {
+                delete_transient('gopixel_sitemap_ids_' . $type);
+            }
         }
 
         public static function add_rewrite_rules() {
@@ -205,6 +214,15 @@ if (!class_exists('GoPixel_Sitemap')) {
                 return $cache[$type];
             }
 
+            // The meta_query below is the slow part of every sitemap request, so
+            // the result is cached for an hour and cleared on any post save.
+            $transient = 'gopixel_sitemap_ids_' . $type;
+            $stored    = get_transient($transient);
+            if (is_array($stored)) {
+                $cache[$type] = $stored;
+                return $stored;
+            }
+
             $ids = get_posts(array(
                 'post_type'              => $type,
                 'post_status'            => 'publish',
@@ -244,6 +262,7 @@ if (!class_exists('GoPixel_Sitemap')) {
             }
 
             $cache[$type] = array_values($ids);
+            set_transient($transient, $cache[$type], HOUR_IN_SECONDS);
             return $cache[$type];
         }
 

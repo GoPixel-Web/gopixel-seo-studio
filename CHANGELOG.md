@@ -2,7 +2,25 @@
 
 All notable changes to GoPixel SEO Studio are documented here.
 
-This file covers the **v4.0.14 Beta → v4.1.5 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+This file covers the **v4.0.14 Beta → v4.1.6 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+
+## [4.1.6] — 2026-12-09 — Second-audit fixes
+
+WordPress Plugin Check on the packaged ZIP, run on WordPress 7.2: **0 errors, 0 warnings**.
+
+### Fixed
+
+- The Rank Math importer no longer calls `maybe_unserialize()` on values it reads. `get_post_meta()` already unserializes a meta value, so the schema reader uses the stored array or JSON directly. The redirect source list goes through `decode_sources()`: JSON first, then a serialized value accepted only as an array with `allowed_classes => false`, so an imported row cannot create a PHP object.
+- `GoPixel_TOC` gives every heading a unique anchor. A generated ID that is already used gets a `-2`, `-3` suffix, and the TOC links use the same IDs, so two headings with the same text no longer jump to the first one. The shortcode default for `collapsible` follows the saved option instead of always `'true'`, and `collapsible="false"` removes the button.
+- Instant Indexing no longer blocks the publish request. `auto_submit_on_publish()` queues one `gopixel_indexnow_submit` WP-Cron event for the URL, skips a post with `_gopixel_robots_index` set to `noindex`, and the HTTP timeout is 5 seconds. A manual submission still runs at once and reports the real result.
+- The sitemap stores its post ID list, including the noindex `meta_query`, in an hour-long transient and deletes it on `save_post` and `deleted_post`, so the slow query does not run on every sitemap request.
+- Home and archive views build their own document title: `<view name> <separator> <site name>`, with `Page N` when paged. The separator is the saved `title_separator`. Archive names come from the term, author or post type, not from `get_the_archive_title()` with its "Category:" prefix.
+- A `Recipe` entity without `recipeIngredient` and `recipeInstructions` is published as a valid `WebPage` with `additionalType` set to `https://schema.org/Recipe`, like the other types whose required fields the site does not hold.
+
+### Changed
+
+- The readme lists Recipe among the types that fall back to `WebPage`.
+- Version strings, `Stable tag`, `package.json` and the readme changelog and upgrade notice are 4.1.6.
 
 ## [4.1.5] — 2026-12-09 — Security and validity release
 

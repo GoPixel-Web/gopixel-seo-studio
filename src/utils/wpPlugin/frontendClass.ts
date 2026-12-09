@@ -85,8 +85,13 @@ if (!class_exists('GoPixel_Frontend')) {
                         return self::replace_vars($custom_title, $post);
                     }
                 }
+                return $title;
             }
-            return $title;
+
+            // Home and archive views follow the saved separator and site name
+            // instead of the theme's separator, which the plugin does not control.
+            $context_title = self::get_context_title();
+            return ('' !== $context_title) ? $context_title : $title;
         }
 
         public static function filter_wp_title($title, $sep) {
@@ -98,8 +103,60 @@ if (!class_exists('GoPixel_Frontend')) {
                         return self::replace_vars($custom_title, $post);
                     }
                 }
+                return $title;
             }
-            return $title;
+
+            $context_title = self::get_context_title();
+            return ('' !== $context_title) ? $context_title : $title;
+        }
+
+        /**
+         * Builds the title of a home or archive view as
+         * "<view name> <separator> <site name>", with a page number when paged.
+         * Gallery views and other unmapped views keep the theme title.
+         */
+        private static function get_context_title() {
+            $options = get_option('gopixel_seo_options');
+            $sep     = (is_array($options) && !empty($options['title_separator'])) ? $options['title_separator'] : '-';
+            $site    = wp_strip_all_tags((string) get_bloginfo('name'));
+
+            if (is_front_page() || is_home()) {
+                $name    = $site;
+                $tagline = wp_strip_all_tags((string) get_bloginfo('description'));
+                if ('' !== $tagline) {
+                    $name .= ' ' . $sep . ' ' . $tagline;
+                }
+                return self::with_page_number($name);
+            }
+
+            $archive = '';
+            if (is_category() || is_tag() || is_tax()) {
+                $archive = wp_strip_all_tags((string) single_term_title('', false));
+            } elseif (is_author()) {
+                $archive = wp_strip_all_tags((string) get_the_author_meta('display_name', (int) get_queried_object_id()));
+            } elseif (is_post_type_archive()) {
+                $archive = wp_strip_all_tags((string) post_type_archive_title('', false));
+            } elseif (is_date()) {
+                $archive = wp_strip_all_tags((string) get_the_archive_title());
+            }
+
+            if ('' === $archive) {
+                return '';
+            }
+
+            return self::with_page_number($archive . ' ' . $sep . ' ' . $site);
+        }
+
+        private static function with_page_number($title) {
+            $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
+            if ($paged > 1) {
+                $title .= ' ' . sprintf(
+                    /* translators: %d: page number. */
+                    __('Page %d', 'gopixel-seo-studio'),
+                    $paged
+                );
+            }
+            return trim($title);
         }
 
         /**

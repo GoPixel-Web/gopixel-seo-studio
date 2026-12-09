@@ -10,17 +10,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.5"><img src="https://img.shields.io/badge/version-4.1.5-4f46e5?style=for-the-badge" alt="Version 4.1.5" /></a>
-  <a href="https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.5"><img src="https://img.shields.io/badge/status-stable-16a34a?style=for-the-badge" alt="Stable release" /></a>
+  <a href="https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.6"><img src="https://img.shields.io/badge/version-4.1.6-4f46e5?style=for-the-badge" alt="Version 4.1.6" /></a>
+  <a href="https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.6"><img src="https://img.shields.io/badge/status-stable-16a34a?style=for-the-badge" alt="Stable release" /></a>
   <a href="https://wordpress.org/"><img src="https://img.shields.io/badge/WordPress-6.0%2B-21759b?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress 6.0+" /></a>
   <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-7.4%2B-777bb4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 7.4+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-34d399?style=for-the-badge" alt="GPL-2.0-or-later" /></a>
 </p>
 
 <p align="center">
-  <a href="gopixel-seo-studio.zip"><img src="https://img.shields.io/badge/Download-GoPixel_SEO_Studio_4.1.5-4f46e5?style=for-the-badge&logo=wordpress&logoColor=white" alt="Download GoPixel SEO Studio 4.1.5" /></a>
+  <a href="gopixel-seo-studio.zip"><img src="https://img.shields.io/badge/Download-GoPixel_SEO_Studio_4.1.6-4f46e5?style=for-the-badge&logo=wordpress&logoColor=white" alt="Download GoPixel SEO Studio 4.1.6" /></a>
   &nbsp;
-  <a href="https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.5"><img src="https://img.shields.io/badge/Latest_release-v4.1.5-6d28d9?style=for-the-badge" alt="Latest release v4.1.5" /></a>
+  <a href="https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.6"><img src="https://img.shields.io/badge/Latest_release-v4.1.6-6d28d9?style=for-the-badge" alt="Latest release v4.1.6" /></a>
   &nbsp;
   <a href="GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf"><img src="https://img.shields.io/badge/Read-Launch_Guide-0f172a?style=for-the-badge" alt="Read the launch guide" /></a>
   &nbsp;
@@ -36,7 +36,7 @@
 >
 > TasteWP spins up a disposable WordPress install in your browser. Upload `gopixel-seo-studio.zip`, switch the modules on and test them on a scratch site — no hosting, no database and no risk to a real WordPress install.
 
-> **Stable release.** GoPixel SEO Studio 4.1.5 keeps the 4.1 feature set, adds the fixes from the third-party review, and closes a meta-tag leak on password-protected posts. Tested on WordPress 6.1.1 and 7.1.5 with PHP 7.4, 8.3 and 8.4. As with any SEO plugin, install the update on a staging copy first and keep a verified backup you can restore — the plugin writes redirects, meta values and imported data, and it has no rollback. Review the [limitations](#limitations-and-known-issues) below before enabling a module on a live site.
+> **Stable release.** GoPixel SEO Studio 4.1.6 keeps the 4.1 feature set and closes the remaining items from the second audit: safe Rank Math import data, unique Table of Contents anchors, Instant Indexing from WP-Cron, a cached sitemap ID list, home and archive title templates, and a valid WebPage fallback for Recipe. Tested on WordPress 6.1.1 and 7.2 with PHP 7.4, 8.3 and 8.4. As with any SEO plugin, install the update on a staging copy first and keep a verified backup you can restore — the plugin writes redirects, meta values and imported data, and it has no rollback. Review the [limitations](#limitations-and-known-issues) below before enabling a module on a live site.
 
 ---
 
@@ -44,7 +44,7 @@
 
 GoPixel SEO Studio is a self-hosted WordPress SEO plugin that puts technical SEO, content optimization, structured data and AI-search visibility in one modular control panel. Every dashboard module can be switched off, so a site only loads the features it actually uses.
 
-The 4.1.5 release ships **27 dashboard modules**, **48 Schema.org JSON-LD type settings** plus a **custom raw JSON-LD** option, a **14-check site-wide audit**, a **15-check per-post content analysis**, and **first-class SEO panels for Elementor, Divi, SeedProd, Beaver Builder and Bricks Builder**. It is built for publishers, agencies and site owners who want a focused alternative to bloated all-in-one SEO suites — without handing their content to a hosted SEO platform.
+The 4.1.6 release ships **27 dashboard modules**, **48 Schema.org JSON-LD type settings** plus a **custom raw JSON-LD** option, a **14-check site-wide audit**, a **15-check per-post content analysis**, and **first-class SEO panels for Elementor, Divi, SeedProd, Beaver Builder and Bricks Builder**. It is built for publishers, agencies and site owners who want a focused alternative to bloated all-in-one SEO suites — without handing their content to a hosted SEO platform.
 
 **Built by [GoPixel](https://gopixel.in). Lead developer: Kiran Mishra.**
 
@@ -52,14 +52,14 @@ The 4.1.5 release ships **27 dashboard modules**, **48 Schema.org JSON-LD type s
 
 | | |
 | --- | --- |
-| **Version** | 4.1.5 — stable release |
+| **Version** | 4.1.6 — stable release |
 | **Dashboard modules** | 27, each with its own toggle |
 | **Schema types** | 48 JSON-LD types plus custom raw JSON-LD |
 | **Audits** | 14 site-wide checks · 15 per-post checks |
-| **WordPress** | 6.0 or newer — tested on 6.1.1 and 7.1.5 |
+| **WordPress** | 6.0 or newer — tested on 6.1.1 and 7.2 |
 | **PHP** | 7.4 or newer — tested on 7.4, 8.3 and 8.4 |
 | **License** | GPL-2.0-or-later |
-| **Package** | [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip) · [v4.1.5 release](https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.5) |
+| **Package** | [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip) · [v4.1.6 release](https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.1.6) |
 | **Builder support** | Elementor · Divi · SeedProd · Beaver Builder · Bricks Builder · Gutenberg · classic editor |
 | **Launch guide** | [`GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf`](GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf) |
 | **Free demo site** | [Try it out on your free dummy site](https://tastewp.com/r/0Ju0wOa5) |
@@ -92,7 +92,7 @@ The 4.1.5 release ships **27 dashboard modules**, **48 Schema.org JSON-LD type s
 6. Go to **Settings → Permalinks** and click **Save Changes** once to register the sitemap, feed and redirect routes.
 7. Open the front end and confirm the modules you enabled are working before touching a production site.
 
-A fresh 4.1.5 install enables these core modules: SEO Analyzer, 404 Monitor, Redirections, Schema, LLMs.txt, Image SEO, XML Sitemap, Webmaster Tools and the robots.txt manager. Instant Indexing is off by default, because it sends data to an external service. Everything else is opt-in.
+A fresh 4.1.6 install enables these core modules: SEO Analyzer, 404 Monitor, Redirections, Schema, LLMs.txt, Image SEO, XML Sitemap, Webmaster Tools and the robots.txt manager. Instant Indexing is off by default, because it sends data to an external service. Everything else is opt-in.
 
 ### Verify the install
 
@@ -178,7 +178,7 @@ One-click import from Rank Math, Yoast SEO and All in One SEO for supported fiel
 
 ## Screenshots
 
-Every screen below is a real WordPress install with the 4.1.5 package active.
+Every screen below is a real WordPress install with the 4.1.6 package active.
 
 ### Module dashboard
 
@@ -311,7 +311,7 @@ This repository contains two deliverables:
 │       │   └── readmeText.ts         Generated WordPress readme/changelog
 │       └── wordpressPluginFiles.ts   ZIP assembly
 ├── server.ts                         Express server + optional Gemini API
-├── gopixel-seo-studio.zip            Current 4.1.5 package
+├── gopixel-seo-studio.zip            Current 4.1.6 package
 └── GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf
 ```
 
@@ -378,7 +378,7 @@ Release/versioning rules live in [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`
 
 Read this before enabling the plugin on any site you care about.
 
-| Area | 4.1.5 status |
+| Area | 4.1.6 status |
 | --- | --- |
 | **Production use** | Supported for the WordPress and PHP versions listed above. Test the update on staging first and keep a verified restorable backup. |
 | **Rollback** | No automatic rollback. Disabling a module stops its output, but it does not undo redirects, meta changes or imported data. |
@@ -399,7 +399,7 @@ If any of these gaps block your use case, open an issue rather than assuming the
 | Document | What is inside |
 | --- | --- |
 | [**Beta launch guide (PDF)**](GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf) | 11-page overview: install, module map, configuration, testing and launch checklist. |
-| [**CHANGELOG.md**](CHANGELOG.md) | Full release history from 4.0.14 Beta to the 4.1.5 final build. |
+| [**CHANGELOG.md**](CHANGELOG.md) | Full release history from 4.0.14 Beta to the 4.1.6 build. |
 | [**CONTRIBUTING.md**](CONTRIBUTING.md) | Development setup, generated-PHP rules, release checklist and PR expectations. |
 | [**SECURITY.md**](SECURITY.md) | Supported versions and private vulnerability reporting. |
 | [**AGENTS.md**](AGENTS.md) | Internal version-bump and ZIP-build procedure. |
@@ -423,6 +423,15 @@ Rewrite rules are registered on activation. Re-save **Settings → Permalinks** 
 ---
 
 ## Changelog highlights
+
+### 4.1.6
+
+- **Safe Rank Math import** — the importer no longer turns stored data into PHP objects. A redirect source list is read as JSON first, and a serialized value is accepted only as an array, with objects refused.
+- **Table of Contents fixes** — two headings with the same text get `same-heading` and `same-heading-2` instead of one shared anchor, and the Collapsible setting is honoured instead of always on.
+- **Instant Indexing leaves the save request** — a publish queues one WP-Cron event instead of a blocking call of up to 10 seconds, a noindex post is not submitted, and the request limit is 5 seconds.
+- **Sitemap caching** — the post ID list behind the noindex `meta_query` is cached for an hour and cleared on every post save, so a sitemap request does not run the slow query.
+- **Home and archive titles** — these views now use the saved title separator, the site name and the page number instead of the theme separator.
+- **Recipe is valid** — a Recipe type without ingredients and instructions is published as a valid `WebPage` entity with `additionalType`, like the other types whose required fields the plugin does not hold.
 
 ### 4.1.5
 
@@ -516,7 +525,7 @@ See [LICENSE](LICENSE) for the complete GPLv2 text, or <https://www.gnu.org/lice
 ---
 
 <p align="center">
-  <strong>GoPixel SEO Studio 4.1.5 · Stable Release</strong><br />
+  <strong>GoPixel SEO Studio 4.1.6 · Stable Release</strong><br />
   Built by <a href="https://gopixel.in">GoPixel</a> · Lead developer Kiran Mishra<br />
   <sub>Test on staging. Keep a backup. Ship carefully.</sub>
 </p>

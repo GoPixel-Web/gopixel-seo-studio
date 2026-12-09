@@ -427,15 +427,8 @@ if (!class_exists('GoPixel_Schema')) {
                     return self::build_webpage_schema($type, $permalink, $title, $desc);
 
                 case 'Recipe':
-                    return array(
-                        '@type'         => 'Recipe',
-                        '@id'           => $permalink . '#recipe',
-                        'name'          => $title,
-                        'description'   => $desc,
-                        'author'        => $base_author,
-                        'datePublished' => $published,
-                        'image'         => $image_url ? array($image_url) : array(),
-                    );
+                    // A recipe without ingredients and instructions is an invalid item.
+                    return self::build_webpage_schema($type, $permalink, $title, $desc);
 
                 case 'ImageObject':
                     return array(
