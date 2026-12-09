@@ -2,7 +2,29 @@
 
 All notable changes to GoPixel SEO Studio are documented here.
 
-This file covers the **v4.0.14 Beta → v4.1.4 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+This file covers the **v4.0.14 Beta → v4.1.5 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+
+## [4.1.5] — 2026-12-09 — Security and validity release
+
+WordPress Plugin Check on the packaged ZIP: **0 errors, 0 warnings**.
+
+### Fixed
+
+- A password-protected post no longer leaks its text. `post_password_required()` now guards the meta description, the Open Graph and Twitter description fallbacks and the schema description, so `post_content` is not used while the password is required. `/llms-full.txt` and `/llms.txt` leave protected posts out.
+- The admin-bar SEO score shows only to a user with `edit_post` on that post, not to every logged-in user.
+- `GoPixel_Redirections::normalize_source()` keeps the path of a source. It no longer passes a bare slug through `esc_url_raw()`, which prepended `http://` and stored a rule for `/http://old-page`, and it strips only whitespace, quotes and angle brackets so `%xx` bytes survive. The classic admin form reads the source with `wp_unslash()` and passes it to `normalize_source()` instead of `sanitize_text_field()`.
+- A redirect whose target is on another site no longer deletes a local rule that shares its path. `is_local_target()` gates the loop cleanup, and an empty or `/` target no longer removes rules.
+- The canonical URL of a comment page points at the post. `cpage > 1` returns the permalink, because comment pages live at `/post/comment-page-2/`, a URL this plugin does not build.
+- FAQPage, HowTo, QAPage, ItemList, Event, Festival, SportsEvent, MusicEvent, JobPosting and Review, whose required fields the plugin cannot supply, are published as a valid `WebPage` entity with `additionalType` set to the chosen Schema.org type. Search Console no longer sees an invalid item.
+- `/llms.txt` and `/llms-full.txt` list the newest posts first and skip protected posts.
+- The block editor sidebar uses `wp.editor.PluginSidebar` on WordPress 6.6 and later and keeps `wp.editPost` as the fallback, so it loads after the slot moved.
+- The AI tab in the block editor sidebar is shown only to a user with `manage_options`, because the REST endpoints require it. Authors and Editors no longer get a button that always fails.
+- Uninstall deletes the `gopixel_video_url` and `gopixel_video_duration` post meta, which carry no leading underscore and were not matched by the `_gopixel_%` pattern.
+
+### Changed
+
+- The readme states what the Gemini request sends: the focus keyword only, not the post title and content.
+- The readme calls the 48 entries Schema.org type settings and explains the `WebPage` fallback.
 
 ## [4.1.4] — 2026-12-09 — Review release
 
