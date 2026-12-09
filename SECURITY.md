@@ -6,9 +6,9 @@ Security fixes are applied to the latest 4.1.x release only.
 
 | Version | Supported |
 | --- | --- |
-| 4.1.8 | ✅ Current release |
-| Earlier 4.1.x | ❌ Upgrade to 4.1.8 |
-| 4.0.x | ❌ Upgrade to 4.1.8 |
+| 4.1.9 | ✅ Current release |
+| Earlier 4.1.x | ❌ Upgrade to 4.1.9 |
+| 4.0.x | ❌ Upgrade to 4.1.9 |
 | 3.x and older | ❌ Unsupported |
 
 ## Reporting a vulnerability

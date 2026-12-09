@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, ai visibility, llms.txt
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.1.8
+Stable tag: 4.1.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
 
 == Changelog ==
+
+= 4.1.9 =
+* Fixed: Instant Indexing now uses the post types that exist after init, so a custom post type and a WooCommerce product are submitted to IndexNow as described in 4.1.8.
 
 = 4.1.8 =
 * Fixed: an auto link with both "new tab" and "nofollow" gets one rel attribute, so the browser no longer drops nofollow.
@@ -299,6 +302,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.1.9 =
+Bug-fix release: Instant Indexing covers custom post types and WooCommerce products, because the publish hooks register after the post types are registered. No settings change.
 
 = 4.1.8 =
 Bug-fix release: a nofollow auto link keeps its rel attribute, a multi-line Table of Contents heading is found, and Instant Indexing covers custom post types and skips a site where search engines are discouraged. No settings change.

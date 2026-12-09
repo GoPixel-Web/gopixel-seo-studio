@@ -2,7 +2,16 @@
 
 All notable changes to GoPixel SEO Studio are documented here.
 
-This file covers the **v4.0.14 Beta → v4.1.8 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+This file covers the **v4.0.14 Beta → v4.1.9 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+
+## [4.1.9] — 2026-12-09 — IndexNow post types
+
+WordPress Plugin Check on the packaged ZIP, run on WordPress 7.2: **0 errors, 0 warnings**.
+
+### Fixed
+
+- Instant Indexing now covers custom post types and WooCommerce products. `init()` runs while the plugin file loads, before `init`, so `indexable_post_types()` returned `post`, `page` and `attachment` only. The `publish_{$post_type}` hooks now register in a separate `register_publish_hooks()` method on `init` at priority 99, after plugins and themes have registered their post types. `indexable_post_types()` is unchanged and still leaves attachments out.
+- Version strings, `Stable tag`, `package.json` and the readme changelog and upgrade notice are 4.1.9.
 
 ## [4.1.8] — 2026-12-09 — Final-audit fixes
 

@@ -18,15 +18,23 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
     class GoPixel_Instant_Indexing {
 
         public static function init() {
-            // Every public post type is covered, so a custom post type and a
-            // WooCommerce product are submitted too, not only posts and pages.
-            foreach (self::indexable_post_types() as $type) {
-                add_action('publish_' . $type, array(__CLASS__, 'auto_submit_on_publish'), 20, 2);
-            }
+            // The publish hooks register on 'init' because a custom post type and a
+            // WooCommerce product are not registered yet when this method runs.
+            add_action('init', array(__CLASS__, 'register_publish_hooks'), 99);
             add_action('init', array(__CLASS__, 'serve_api_key_file'));
             // The publish request queues the submission, so saving a post never
             // waits for IndexNow. WP-Cron runs the queued event a minute later.
             add_action('gopixel_indexnow_submit', array(__CLASS__, 'submit_urls'), 10, 1);
+        }
+
+        /**
+         * Hooks every public post type. This runs on 'init' at priority 99, after
+         * plugins and themes have registered their own post types.
+         */
+        public static function register_publish_hooks() {
+            foreach (self::indexable_post_types() as $type) {
+                add_action('publish_' . $type, array(__CLASS__, 'auto_submit_on_publish'), 20, 2);
+            }
         }
 
         /**
