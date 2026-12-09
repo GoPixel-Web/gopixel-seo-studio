@@ -2,8 +2,8 @@ export const MAIN_PLUGIN_PHP = `<?php
 /**
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
- * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 27 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.2.0
+ * Description:       Modular WordPress SEO plugin by GoPixel with 15 toggleable modules: XML Sitemap, 404 Monitor, Redirections, 48+ Schema Types, Image SEO, Instant Indexing, Link Counter, LLMs.txt, Local SEO, TOC, Author Box, Analytics, Webmaster Tools, robots.txt and RSS Feed. Twelve more modules ship in the GoPixel SEO Pro add-on.
+ * Version:           4.3.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.2.0');
+    define('GOPIXEL_SEO_VERSION', '4.3.0');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -430,8 +430,6 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
          */
         public static function get_default_modules() {
             $defaults = array(
-                'ai_visibility'    => false,
-                'seo_analyzer'     => true,
                 'monitor_404'      => true,
                 'redirections'     => true,
                 'schema'           => true,
@@ -440,19 +438,9 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                 'image_seo'        => true,
                 'instant_indexing' => false,
                 'sitemap'          => true,
-                'news_sitemap'     => false,
-                'video_sitemap'    => false,
-                'web_stories'      => false,
-                'podcast'          => false,
-                'acf'              => false,
-                'amp'              => false,
-                'bbpress'          => false,
-                'buddypress'       => false,
-                'woocommerce'      => false,
                 'local_seo'        => false,
                 'toc'              => false,
                 'author_box'       => false,
-                'interlinking'     => false,
                 'analytics'        => false,
                 'webmaster'        => true,
                 'file_editor'      => true,
@@ -574,9 +562,6 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             if (self::is_module_active('author_box') && class_exists('GoPixel_Author_Box')) {
                 GoPixel_Author_Box::init();
             }
-            if (self::is_module_active('interlinking') && class_exists('GoPixel_Interlinking')) {
-                GoPixel_Interlinking::init();
-            }
             if (self::is_module_active('llms_txt') && class_exists('GoPixel_LLMs_Txt')) {
                 GoPixel_LLMs_Txt::get_instance();
             }
@@ -589,44 +574,11 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
             if (self::is_module_active('rss_feed') && class_exists('GoPixel_RSS_Feed')) {
                 GoPixel_RSS_Feed::init();
             }
-            if (self::is_module_active('video_sitemap') && class_exists('GoPixel_Video_Image_Sitemap')) {
-                GoPixel_Video_Image_Sitemap::get_instance();
-            }
-            if (self::is_module_active('woocommerce') && class_exists('GoPixel_WooCommerce')) {
-                GoPixel_WooCommerce::get_instance();
-            }
             if (self::is_module_active('analytics') && class_exists('GoPixel_Analytics')) {
                 GoPixel_Analytics::get_instance();
             }
-            if (self::is_module_active('ai_visibility') && class_exists('GoPixel_AI_Visibility')) {
-                GoPixel_AI_Visibility::get_instance();
-            }
-            if (self::is_module_active('seo_analyzer') && class_exists('GoPixel_SEO_Analyzer')) {
-                GoPixel_SEO_Analyzer::get_instance();
-            }
             if (self::is_module_active('link_counter') && class_exists('GoPixel_Link_Counter')) {
                 GoPixel_Link_Counter::get_instance();
-            }
-            if (self::is_module_active('news_sitemap') && class_exists('GoPixel_News_Sitemap')) {
-                GoPixel_News_Sitemap::get_instance();
-            }
-            if (self::is_module_active('podcast') && class_exists('GoPixel_Podcast')) {
-                GoPixel_Podcast::get_instance();
-            }
-            if (self::is_module_active('acf') && class_exists('GoPixel_ACF')) {
-                GoPixel_ACF::get_instance();
-            }
-            if (self::is_module_active('amp') && class_exists('GoPixel_AMP')) {
-                GoPixel_AMP::get_instance();
-            }
-            if (self::is_module_active('bbpress') && class_exists('GoPixel_bbPress')) {
-                GoPixel_bbPress::get_instance();
-            }
-            if (self::is_module_active('buddypress') && class_exists('GoPixel_BuddyPress')) {
-                GoPixel_BuddyPress::get_instance();
-            }
-            if (self::is_module_active('web_stories') && class_exists('GoPixel_Web_Stories')) {
-                GoPixel_Web_Stories::get_instance();
             }
 
             if (class_exists('GoPixel_Migrator')) {

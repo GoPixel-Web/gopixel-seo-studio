@@ -612,6 +612,18 @@ export const ADMIN_CSS = `/* GoPixel SEO Studio WordPress Admin Styles */
 .gopixel-module-card.is-inactive:hover {
     opacity: 1;
 }
+.gopixel-module-card.is-locked {
+    opacity: 0.8;
+    border-style: dashed;
+    background: linear-gradient(160deg, #ffffff 0%, #f5f3ff 100%);
+}
+.gopixel-module-card.is-locked:hover {
+    opacity: 1;
+}
+.gopixel-module-card.is-locked .gopixel-state-text {
+    color: #6d28d9;
+    background: #ede9fe;
+}
 .gopixel-module-body,
 .gopixel-module-footer {
     position: relative;

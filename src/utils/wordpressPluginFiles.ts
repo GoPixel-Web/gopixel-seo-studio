@@ -13,7 +13,6 @@ import { REST_API_PHP } from './wpPlugin/restApiClass';
 import { LOCAL_SEO_PHP } from './wpPlugin/localSeoClass';
 import { TOC_PHP } from './wpPlugin/tocClass';
 import { AUTHOR_BOX_PHP } from './wpPlugin/authorBoxClass';
-import { INTERLINKING_PHP } from './wpPlugin/interlinkingClass';
 import { ELEMENTOR_PHP } from './wpPlugin/elementorClass';
 import { BUILDER_SEO_PHP } from './wpPlugin/builderSeoClass';
 import { BUILDER_SEO_JS, BUILDER_SEO_CSS } from './wpPlugin/builderSeoAssets';
@@ -21,19 +20,8 @@ import { LLMS_TXT_PHP } from './wpPlugin/llmsTxtClass';
 import { WEBMASTER_PHP } from './wpPlugin/webmasterClass';
 import { FILE_EDITOR_PHP } from './wpPlugin/fileEditorClass';
 import { RSS_FEED_PHP } from './wpPlugin/rssFeedClass';
-import { VIDEO_SITEMAP_PHP } from './wpPlugin/videoSitemapClass';
-import { WOOCOMMERCE_PHP } from './wpPlugin/woocommerceClass';
 import { ANALYTICS_PHP } from './wpPlugin/analyticsClass';
-import { AI_VISIBILITY_PHP } from './wpPlugin/aiVisibilityClass';
-import { SEO_ANALYZER_PHP } from './wpPlugin/seoAnalyzerClass';
 import { LINK_COUNTER_PHP } from './wpPlugin/linkCounterClass';
-import { NEWS_SITEMAP_PHP } from './wpPlugin/newsSitemapClass';
-import { PODCAST_PHP } from './wpPlugin/podcastClass';
-import { ACF_PHP } from './wpPlugin/acfClass';
-import { AMP_PHP } from './wpPlugin/ampClass';
-import { BBPRESS_PHP } from './wpPlugin/bbpressClass';
-import { BUDDYPRESS_PHP } from './wpPlugin/buddypressClass';
-import { WEB_STORIES_PHP } from './wpPlugin/webStoriesClass';
 import { ADMIN_PAGES_PHP } from './wpPlugin/adminPagesClass';
 import { MIGRATOR_PHP } from './wpPlugin/migratorClass';
 import { UNINSTALL_PHP } from './wpPlugin/uninstallFile';
@@ -53,7 +41,7 @@ export const WORDPRESS_PLUGIN_FILES: PluginFile[] = [
     name: 'gopixel-seo-studio.php',
     path: 'gopixel-seo-studio/gopixel-seo-studio.php',
     language: 'php',
-    description: 'Main GoPixel SEO Studio v4.2.0 entry file with centralized toggleable module registry and autoloader.',
+    description: 'Main GoPixel SEO Studio v4.3.0 entry file with centralized toggleable module registry and autoloader.',
     content: MAIN_PLUGIN_PHP,
   },
   {
@@ -78,74 +66,11 @@ export const WORDPRESS_PLUGIN_FILES: PluginFile[] = [
     content: ADMIN_PAGES_PHP,
   },
   {
-    name: 'class-gopixel-ai-visibility.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-ai-visibility.php',
-    language: 'php',
-    description: 'AI Visibility (GEO) audit engine and AI search crawler robots.txt directives (GPTBot, PerplexityBot, ClaudeBot, Google-Extended).',
-    content: AI_VISIBILITY_PHP,
-  },
-  {
-    name: 'class-gopixel-seo-analyzer.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-seo-analyzer.php',
-    language: 'php',
-    description: 'Site-wide technical SEO analyzer auditing WordPress configuration, SSL, permalinks, sitemaps, orphan posts, and security.',
-    content: SEO_ANALYZER_PHP,
-  },
-  {
     name: 'class-gopixel-link-counter.php',
     path: 'gopixel-seo-studio/includes/class-gopixel-link-counter.php',
     language: 'php',
     description: 'Internal outbound, external outbound, and incoming link counter with orphan post detection and WP Posts column.',
     content: LINK_COUNTER_PHP,
-  },
-  {
-    name: 'class-gopixel-news-sitemap.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-news-sitemap.php',
-    language: 'php',
-    description: 'Google News XML Sitemap (/news-sitemap.xml) with 48-hour sliding window, genres, and stock tickers.',
-    content: NEWS_SITEMAP_PHP,
-  },
-  {
-    name: 'class-gopixel-podcast.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-podcast.php',
-    language: 'php',
-    description: 'Apple Podcasts & Spotify compliant RSS feed (/feed/podcast), episode metabox, and PodcastEpisode JSON-LD Schema.',
-    content: PODCAST_PHP,
-  },
-  {
-    name: 'class-gopixel-acf.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-acf.php',
-    language: 'php',
-    description: 'Advanced Custom Fields (ACF) content scanner, %acf(field_name)% variables, and ACF Image Sitemap integration.',
-    content: ACF_PHP,
-  },
-  {
-    name: 'class-gopixel-amp.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-amp.php',
-    language: 'php',
-    description: 'Official AMP & AMPforWP compatibility outputting canonicals, OpenGraph, and JSON-LD Schema.',
-    content: AMP_PHP,
-  },
-  {
-    name: 'class-gopixel-bbpress.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-bbpress.php',
-    language: 'php',
-    description: 'bbPress Forums & Topics SEO templates, DiscussionForumPosting/QAPage Schema, and thin-archive noindex rules.',
-    content: BBPRESS_PHP,
-  },
-  {
-    name: 'class-gopixel-buddypress.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-buddypress.php',
-    language: 'php',
-    description: 'BuddyPress Member Profiles & Groups SEO with OpenGraph and ProfilePage / Person Schema.',
-    content: BUDDYPRESS_PHP,
-  },
-  {
-    name: 'class-gopixel-web-stories.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-web-stories.php',
-    language: 'php',
-    description: 'Google Web Stories compatibility with AMP-safe OpenGraph tags and /web-story-sitemap.xml.',
-    content: WEB_STORIES_PHP,
   },
   {
     name: 'class-gopixel-local-seo.php',
@@ -167,13 +92,6 @@ export const WORDPRESS_PLUGIN_FILES: PluginFile[] = [
     language: 'php',
     description: 'Author Box & E-E-A-T credentials card with Person Schema.org JSON-LD and [gopixel_author_box] shortcode.',
     content: AUTHOR_BOX_PHP,
-  },
-  {
-    name: 'class-gopixel-interlinking.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-interlinking.php',
-    language: 'php',
-    description: 'Smart Interlinking Engine matching keywords to target URLs safely in content and rendering [gopixel_related_links].',
-    content: INTERLINKING_PHP,
   },
   {
     name: 'class-gopixel-elementor.php',
@@ -216,20 +134,6 @@ export const WORDPRESS_PLUGIN_FILES: PluginFile[] = [
     language: 'php',
     description: 'RSS feed optimizer: before/after source attribution, token replacement and media stripping for scraper protection.',
     content: RSS_FEED_PHP,
-  },
-  {
-    name: 'class-gopixel-video-sitemap.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-video-sitemap.php',
-    language: 'php',
-    description: 'Google Video sitemap (/video-sitemap.xml) and Image sitemap (/image-sitemap.xml) with ACF hook support.',
-    content: VIDEO_SITEMAP_PHP,
-  },
-  {
-    name: 'class-gopixel-woocommerce.php',
-    path: 'gopixel-seo-studio/includes/class-gopixel-woocommerce.php',
-    language: 'php',
-    description: 'WooCommerce SEO optimization engine with Product Schema JSON-LD, stock, price, reviews, and clean store URLs.',
-    content: WOOCOMMERCE_PHP,
   },
   {
     name: 'class-gopixel-analytics.php',

@@ -1,26 +1,25 @@
 export const README_TXT = `=== GoPixel SEO Studio ===
 Contributors: kiranmishra
-Tags: seo, schema, sitemap, ai visibility, llms.txt
+Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.2.0
+Stable tag: 4.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Modular SEO plugin for WordPress: 48 schema type presets, XML and news sitemaps, AI visibility, LLMs.txt, redirects, and a built-in site audit.
+Modular SEO plugin for WordPress: 48 schema type presets, XML sitemaps, LLMs.txt, redirects, robots.txt, and a built-in content score.
 
 == Description ==
 
-GoPixel SEO Studio 4.1 is engineered by GoPixel (Developer: Kiran Mishra) with a zero-bloat modular architecture. Toggle any module card on or off from the GoPixel SEO Dashboard to dynamically load only the hooks and WordPress Admin submenus you need.
+GoPixel SEO Studio 4.3 is engineered by GoPixel (Developer: Kiran Mishra) with a zero-bloat modular architecture. Toggle any module card on or off from the GoPixel SEO Dashboard to dynamically load only the hooks and WordPress Admin submenus you need.
 
 **Try it out on a free dummy site:** [tastewp.com](https://tastewp.com)
 
 TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP, activate the plugin and test every module on a scratch site before it goes anywhere near a real WordPress installation. GoPixel receives nothing from that site and the link carries no tracking code.
 
-=== 27 Modules & Integrations ===
-* **AI Visibility (GEO)**: Built-in AI citation readiness audit plus GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended robots.txt access controls.
-* **Site-Wide SEO Analyzer**: 14-point technical, basic SEO, performance, security, and AI readiness scanner inside WordPress Admin.
+=== 15 Modules ===
+* **XML Sitemap**: Full \`/sitemap_index.xml\` with post, page, taxonomy and image sitemaps, plus correct \`lastmod\` values and canonical URLs.
 * **404 Monitor**: Throttled 404 logging with referers, hit counts, and 1-click 301 redirect creation.
 * **Redirections Manager**: 301, 302, 307, 410, and 451 redirects with exact URL matching plus automatic slug-change redirects.
 * **Complete Schema (Structured Data)**: 48 Schema.org JSON-LD type presets (plus a Custom raw JSON-LD option), including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement. A type whose required fields the site does not hold (FAQPage, HowTo, QAPage, ItemList, Event, JobPosting, Review, Recipe, FactCheck, ImageObject) is published as a valid WebPage entity, so the page stays in the graph without made-up values.
@@ -28,32 +27,40 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 * **Link Counter**: Tracks internal outbound, external outbound, and incoming internal links per post with orphan page filtering and a WP Posts admin column.
 * **Image SEO**: Automated missing ALT & Title attribute injection with dynamic variables (\`%title%\`, \`%filename%\`, \`%sitename%\`, \`%focuskw%\`). WordPress core handles the lazy-loading attribute.
 * **Instant Indexing**: IndexNow auto-ping (Bing, Yandex, Naver) with the provider's real HTTP response recorded in the submission log.
-* **XML & News Sitemap**: Full \`/sitemap_index.xml\` plus Google News compliant \`/news-sitemap.xml\` with 48-hour sliding window and genres.
+* **Local SEO & Knowledge Graph**: LocalBusiness JSON-LD with opening hours, plus the \`[gopixel_local_seo]\` shortcode.
+* **Table of Contents**: Automatic H2-H4 jump links plus the \`[gopixel_toc]\` shortcode.
+* **Author Box & E-E-A-T**: Author bio card and Person Schema through \`[gopixel_author_box]\`.
+* **Google Analytics 4 & Search Console**: Your own GA4 tag, loaded through the WordPress script API, and a sitemap ping to the search engines.
+* **Webmaster Tools**: Verification tags for Google, Bing, Baidu, Yandex and Pinterest.
+* **Robots.txt Manager**: A virtual robots.txt through the WordPress \`robots_txt\` filter, with crawler directives and the sitemap pointer. It never reads or writes \`.htaccess\`.
+* **RSS Feed Optimizer**: Attribution before and after feed entries with \`%site%\`, \`%url%\`, \`%link%\`, \`%title%\`, \`%author%\` and \`%year%\` variables, plus an optional media stripper.
+
+Breadcrumbs and the Content AI screen are built in and always on. They have no card and no toggle.
+
+=== GoPixel SEO Pro add-on ===
+
+Twelve modules live in the separate GoPixel SEO Pro plugin, which runs on top of this one and needs its own licence:
+* **AI Visibility (GEO)**: AI citation readiness audit plus GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended robots.txt access controls.
+* **Site-Wide SEO Analyzer**: 14-point technical, basic SEO, performance, security, and AI readiness scanner inside WordPress Admin.
+* **News Sitemap**: Google News compliant \`/news-sitemap.xml\` with a 48-hour sliding window and genres.
 * **Video Sitemap**: Auto-detects YouTube, Vimeo, Wistia, and HTML5 MP4 videos to build \`/video-sitemap.xml\` and \`VideoObject\` Schema.
-* **Google Web Stories**: Dedicated \`web-story\` CPT meta/OpenGraph hooks, AMP Story safe validation, and \`/web-story-sitemap.xml\`.
+* **Google Web Stories**: \`web-story\` CPT meta and OpenGraph hooks, AMP Story safe validation, and \`/web-story-sitemap.xml\`.
 * **Podcast**: Apple Podcasts & Spotify compliant \`/feed/podcast\` RSS feed with \`itunes:*\` tags plus \`PodcastSeries\` and \`PodcastEpisode\` JSON-LD.
 * **ACF (Advanced Custom Fields)**: Scans WYSIWYG, Repeater, Flexible Content, and Image fields into SEO scoring, sitemaps, and \`%acf(field)%\` variables.
 * **AMP Support**: Official AMP and AMPforWP canonical, meta, OpenGraph, and single-schema parity hooks.
 * **bbPress Support**: Forum and Topic meta templates, \`DiscussionForumPosting\` / \`QAPage\` Schema, and thin reply noindex rules.
 * **BuddyPress Support**: Member Profile & Group SEO titles, \`ProfilePage\` / \`Person\` Schema, and activity stream noindex controls.
 * **WooCommerce SEO**: Product & Offer JSON-LD with Brand, AggregateRating, and optional noindex for out-of-stock products.
+* **Smart Interlinking**: Automated keyword-to-URL linking and the \`[gopixel_related_links]\` widget.
 
-=== Additional Built-In Core Modules ===
-* Local SEO & Knowledge Graph (\`[gopixel_local_seo]\`)
-* Table of Contents (\`[gopixel_toc]\`)
-* Author Box & E-E-A-T (\`[gopixel_author_box]\`)
-* Smart Interlinking (\`[gopixel_related_links]\`)
-* Breadcrumbs (\`[gopixel_breadcrumbs]\`)
-* Google Analytics 4 & Search Console plus Webmaster Verification codes for Google, Bing, Baidu, Yandex, and Pinterest.
-* Robots.txt Manager: virtual robots.txt through the WordPress \`robots_txt\` filter, with crawler directives and the sitemap pointer. It never reads or writes \`.htaccess\`.
-* RSS Feed Optimizer: attribution before and after feed entries with \`%site%\`, \`%url%\`, \`%link%\`, \`%title%\`, \`%author%\` and \`%year%\` variables, plus an optional media stripper.
+The Modules screen shows one card for each Pro module. A Pro card stays locked and shows no toggle until the add-on is installed, licensed and the module is enabled.
 
 == External services ==
 
 GoPixel SEO Studio does not send any data to GoPixel or to any GoPixel server, and it never phones home for updates, statistics or licence checks. The services below are contacted only when the feature that uses them runs, and each one is off until you enable its module or save your own credentials for it.
 
 = Google Gemini API (generativelanguage.googleapis.com) =
-Used by the AI Visibility module and by the Content AI screen and the AI tab in the block editor sidebar, which only an administrator sees. When you click one of those buttons, the focus keyword you typed is sent to Google's Gemini API and the generated text is returned to your site. No post title and no post content is sent. The request is authenticated with an API key that you create in Google AI Studio and save in GoPixel SEO Studio > General Settings; the key is stored in the gopixel_credentials option with autoload off and is only ever sent to Google. Nothing is sent while no key is saved, and no AI request happens without a click.
+Used by the Content AI screen and the AI tab in the block editor sidebar, which only an administrator sees. When you click one of those buttons, the focus keyword you typed is sent to Google's Gemini API and the generated text is returned to your site. No post title and no post content is sent. The request is authenticated with an API key that you create in Google AI Studio and save in GoPixel SEO Studio > General Settings; the key is stored in the gopixel_credentials option with autoload off and is only ever sent to Google. Nothing is sent while no key is saved, and no AI request happens without a click.
 * Service: Google Gemini API, https://ai.google.dev/gemini-api/terms
 * Privacy policy: https://policies.google.com/privacy
 
@@ -81,7 +88,7 @@ Search engine verification codes for Google, Bing, Baidu, Yandex and Pinterest a
 3. In your WordPress Admin Dashboard, navigate to **Plugins > Add New > Upload Plugin**.
 4. Upload \`gopixel-seo-studio.zip\` and click **Install Now**, then **Activate Plugin**.
 5. Open **GoPixel SEO Studio** in the WordPress sidebar to toggle your desired modules on or off.
-6. Visit **Settings > Permalinks** and click **Save Changes** once if activating new sitemap or podcast feed routes.
+6. Visit **Settings > Permalinks** and click **Save Changes** once if activating a new sitemap route. The GoPixel SEO Pro add-on uses the same step for its news, video and web story sitemaps.
 
 == Frequently Asked Questions ==
 
@@ -98,21 +105,28 @@ No. The robots.txt manager serves a virtual robots.txt through WordPress's robot
 The robots.txt manager can allow or block GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot and Google-Extended, and it leaves the rest of your robots.txt rules alone.
 
 = Does it work with WooCommerce, ACF, AMP, bbPress and BuddyPress? =
-Yes. Each is a separate module card, off by default, that hooks into the matching plugin only while that plugin is active.
+The free plugin ships no code for those five integrations. They are in the GoPixel SEO Pro add-on, together with AI Visibility, the site-wide SEO Analyzer, the news and video sitemaps, Web Stories, Podcast and Smart Interlinking. The free plugin shows a locked card for each one, so you see what the add-on adds.
 
 = Do I need an API key? =
-Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, IndexNow, the SEO analyzer and every other module work without any third-party account.
+Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, IndexNow, the content score and every other free module work without any third-party account.
 
 == Screenshots ==
 
 1. The dashboard module cards, grouped by category. Each module has its own toggle, and a disabled module loads no code.
-2. The AI & Audits, technical and sitemap modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, Schema, LLMs.txt, Image SEO, Instant Indexing and the XML Sitemap.
-3. The integration modules for Google Web Stories, Podcast, ACF, AMP, bbPress, BuddyPress, WooCommerce and Local SEO.
+2. The technical and sitemap modules: 404 Monitor, Redirections, Schema, LLMs.txt, Image SEO, Instant Indexing and the XML Sitemap.
+3. The Modules screen with the twelve locked Pro cards next to the free cards, so the add-on is clear before you buy it.
 4. The block editor sidebar with the GoPixel SEO panel: content score, focus keyword, SEO title, meta description and the Advanced, Schema and Social tabs.
 5. The same SEO fields in the Elementor page settings panel, so the values are edited where the page is built.
-6. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
+6. The Content AI screen, which writes a title, a meta description or a keyword list from one focus keyword.
 
 == Changelog ==
+
+= 4.3.0 =
+* Changed: the plugin is split in two. Twelve modules moved to the separate GoPixel SEO Pro add-on: AI Visibility, SEO Analyzer, News Sitemap, Video Sitemap, Google Web Stories, Podcast, ACF, AMP, bbPress, BuddyPress, WooCommerce and Smart Interlinking.
+* Changed: the free plugin keeps 15 modules: XML Sitemap, 404 Monitor, Redirections, Schema, LLMs.txt, Link Counter, Image SEO, Instant Indexing, Local SEO, Table of Contents, Author Box, Google Analytics, Webmaster Tools, robots.txt and RSS Feed Optimizer.
+* Changed: the Modules screen still lists the twelve Pro cards. A Pro card shows a Pro label, no toggle and a Get Pro link while the add-on is absent.
+* Added: the gopixel_seo_pro_url filter sets the address behind the Get Pro link. The Pro add-on fills it with the store page.
+* Note: saved data of the twelve modules stays in the database. Install and activate the Pro add-on to run those modules again.
 
 = 4.2.0 =
 * Added: the gopixel_seo_modules and gopixel_seo_module_defaults filters, so an add-on plugin adds its modules to the same Modules screen with the same cards and toggles.
@@ -307,6 +321,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.0 =
+Split release: twelve modules moved to the GoPixel SEO Pro add-on and no longer run in the free plugin. Install the add-on to keep them. Your saved settings are kept.
 
 = 4.2.0 =
 Feature release: two filters let an add-on plugin register modules in the Modules screen. No settings change; every module keeps its state.

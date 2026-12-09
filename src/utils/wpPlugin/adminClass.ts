@@ -102,12 +102,6 @@ if (!class_exists('GoPixel_Admin')) {
                 return !empty($active[$slug]);
             };
 
-            if ($is_on('ai_visibility') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('AI Visibility', 'gopixel-seo-studio'), __('AI Visibility', 'gopixel-seo-studio'), 'manage_options', 'gopixel-ai-visibility', array('GoPixel_Admin_Pages', 'render_ai_visibility_page'));
-            }
-            if ($is_on('seo_analyzer') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('SEO Analyzer', 'gopixel-seo-studio'), __('SEO Analyzer', 'gopixel-seo-studio'), 'manage_options', 'gopixel-seo-analyzer', array('GoPixel_Admin_Pages', 'render_seo_analyzer_page'));
-            }
             if ($is_on('schema') && class_exists('GoPixel_Admin_Pages')) {
                 add_submenu_page('gopixel-seo', __('Schema (Structured Data)', 'gopixel-seo-studio'), __('Schema Builder', 'gopixel-seo-studio'), 'manage_options', 'gopixel-schema', array('GoPixel_Admin_Pages', 'render_schema_page'));
             }
@@ -132,33 +126,6 @@ if (!class_exists('GoPixel_Admin')) {
             if ($is_on('sitemap')) {
                 add_submenu_page('gopixel-seo', __('XML Sitemap', 'gopixel-seo-studio'), __('XML Sitemap', 'gopixel-seo-studio'), 'manage_options', 'gopixel-sitemap', array(__CLASS__, 'render_sitemap_page'));
             }
-            if ($is_on('news_sitemap') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('News Sitemap', 'gopixel-seo-studio'), __('News Sitemap', 'gopixel-seo-studio'), 'manage_options', 'gopixel-news-sitemap', array('GoPixel_Admin_Pages', 'render_news_sitemap_page'));
-            }
-            if ($is_on('video_sitemap') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('Video Sitemap', 'gopixel-seo-studio'), __('Video Sitemap', 'gopixel-seo-studio'), 'manage_options', 'gopixel-video-sitemap', array('GoPixel_Admin_Pages', 'render_video_sitemap_page'));
-            }
-            if ($is_on('web_stories') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('Google Web Stories', 'gopixel-seo-studio'), __('Web Stories', 'gopixel-seo-studio'), 'manage_options', 'gopixel-web-stories', array('GoPixel_Admin_Pages', 'render_web_stories_page'));
-            }
-            if ($is_on('podcast') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('Podcast', 'gopixel-seo-studio'), __('Podcast', 'gopixel-seo-studio'), 'manage_options', 'gopixel-podcast', array('GoPixel_Admin_Pages', 'render_podcast_page'));
-            }
-            if ($is_on('acf') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('ACF Support', 'gopixel-seo-studio'), __('ACF Support', 'gopixel-seo-studio'), 'manage_options', 'gopixel-acf', array('GoPixel_Admin_Pages', 'render_acf_page'));
-            }
-            if ($is_on('amp') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('AMP Support', 'gopixel-seo-studio'), __('AMP', 'gopixel-seo-studio'), 'manage_options', 'gopixel-amp', array('GoPixel_Admin_Pages', 'render_amp_page'));
-            }
-            if ($is_on('bbpress') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('bbPress Support', 'gopixel-seo-studio'), __('bbPress', 'gopixel-seo-studio'), 'manage_options', 'gopixel-bbpress', array('GoPixel_Admin_Pages', 'render_bbpress_page'));
-            }
-            if ($is_on('buddypress') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('BuddyPress Support', 'gopixel-seo-studio'), __('BuddyPress', 'gopixel-seo-studio'), 'manage_options', 'gopixel-buddypress', array('GoPixel_Admin_Pages', 'render_buddypress_page'));
-            }
-            if ($is_on('woocommerce') && class_exists('GoPixel_Admin_Pages')) {
-                add_submenu_page('gopixel-seo', __('WooCommerce SEO', 'gopixel-seo-studio'), __('WooCommerce', 'gopixel-seo-studio'), 'manage_options', 'gopixel-woocommerce', array('GoPixel_Admin_Pages', 'render_woocommerce_page'));
-            }
             if ($is_on('local_seo')) {
                 add_submenu_page('gopixel-seo', __('Local SEO & Knowledge Graph', 'gopixel-seo-studio'), __('Local SEO', 'gopixel-seo-studio'), 'manage_options', 'gopixel-local-seo', array(__CLASS__, 'render_local_seo_page'));
             }
@@ -167,9 +134,6 @@ if (!class_exists('GoPixel_Admin')) {
             }
             if ($is_on('author_box')) {
                 add_submenu_page('gopixel-seo', __('Author Box & E-E-A-T', 'gopixel-seo-studio'), __('Author Box', 'gopixel-seo-studio'), 'manage_options', 'gopixel-author-box', array(__CLASS__, 'render_author_box_page'));
-            }
-            if ($is_on('interlinking')) {
-                add_submenu_page('gopixel-seo', __('Smart Interlinking', 'gopixel-seo-studio'), __('Interlinking', 'gopixel-seo-studio'), 'manage_options', 'gopixel-interlinking', array(__CLASS__, 'render_interlinking_page'));
             }
             if ($is_on('webmaster')) {
                 add_submenu_page('gopixel-seo', __('Webmaster Tools', 'gopixel-seo-studio'), __('Webmaster Tools', 'gopixel-seo-studio'), 'manage_options', 'gopixel-webmaster', array(__CLASS__, 'render_webmaster_page'));
@@ -199,11 +163,6 @@ if (!class_exists('GoPixel_Admin')) {
 
             if (class_exists('GoPixel_Admin_Pages')) {
                 GoPixel_Admin_Pages::handle_module_saves();
-            }
-
-            // Smart Interlinking rules
-            if (class_exists('GoPixel_Interlinking')) {
-                self::handle_interlinking_rules();
             }
 
             // Save General / AI Settings
@@ -542,8 +501,8 @@ if (!class_exists('GoPixel_Admin')) {
             settings_errors('gopixel_messages');
             $active = class_exists('GoPixel_SEO_Studio_Plugin') ? GoPixel_SEO_Studio_Plugin::get_active_modules() : array();
             $modules = array(
-                array('id' => 'ai_visibility', 'name' => 'AI Visibility', 'cat' => 'AI & Audits', 'page' => 'gopixel-ai-visibility', 'desc' => 'Audit citation readiness for ChatGPT, Perplexity, Gemini, Claude, and AI crawler directives.'),
-                array('id' => 'seo_analyzer', 'name' => 'SEO Analyzer', 'cat' => 'AI & Audits', 'page' => 'gopixel-seo-analyzer', 'desc' => 'Run site-wide technical, performance, security, and AI readiness audits.'),
+                array('id' => 'ai_visibility', 'pro' => true, 'name' => 'AI Visibility', 'cat' => 'AI & Audits', 'page' => 'gopixel-ai-visibility', 'desc' => 'Audit citation readiness for ChatGPT, Perplexity, Gemini, Claude, and AI crawler directives.'),
+                array('id' => 'seo_analyzer', 'pro' => true, 'name' => 'SEO Analyzer', 'cat' => 'AI & Audits', 'page' => 'gopixel-seo-analyzer', 'desc' => 'Run site-wide technical, performance, security, and AI readiness audits.'),
                 array('id' => 'monitor_404', 'name' => '404 Monitor', 'cat' => 'Technical', 'page' => 'gopixel-404-monitor', 'desc' => 'Capture 404 hits with referers and convert broken URLs into 301 redirects.'),
                 array('id' => 'redirections', 'name' => 'Redirections', 'cat' => 'Technical', 'page' => 'gopixel-redirections', 'desc' => 'Manage 301, 302, 307, 410, and 451 redirect rules with hit counters.'),
                 array('id' => 'schema', 'name' => 'Schema (Structured Data)', 'cat' => 'Schema', 'page' => 'gopixel-schema', 'desc' => '48+ Schema.org JSON-LD types including Article, Product, FAQ, Recipe, Event, Podcast, Job, plus custom raw JSON-LD.'),
@@ -552,19 +511,19 @@ if (!class_exists('GoPixel_Admin')) {
                 array('id' => 'image_seo', 'name' => 'Image SEO', 'cat' => 'Core SEO', 'page' => 'gopixel-image-seo', 'desc' => 'Automatically inject missing ALT, Title, and lazy-loading attributes via templates.'),
                 array('id' => 'instant_indexing', 'name' => 'Instant Indexing', 'cat' => 'Technical', 'page' => 'gopixel-indexing', 'desc' => 'Submit published URLs instantly to IndexNow (Bing, Yandex, Naver, Seznam).'),
                 array('id' => 'sitemap', 'name' => 'XML Sitemap', 'cat' => 'Sitemaps', 'page' => 'gopixel-sitemap', 'desc' => 'Fast XML sitemap index with post, page, taxonomy, and image sitemaps.'),
-                array('id' => 'news_sitemap', 'name' => 'News Sitemap', 'cat' => 'Sitemaps', 'page' => 'gopixel-news-sitemap', 'desc' => 'Google News compliant /news-sitemap.xml with 48-hour publishing window.'),
-                array('id' => 'video_sitemap', 'name' => 'Video Sitemap', 'cat' => 'Sitemaps', 'page' => 'gopixel-video-sitemap', 'desc' => 'Auto-detect YouTube, Vimeo, Wistia, and MP4 embeds for /video-sitemap.xml.'),
-                array('id' => 'web_stories', 'name' => 'Google Web Stories', 'cat' => 'Sitemaps', 'page' => 'gopixel-web-stories', 'desc' => 'Publisher metadata, AMP-safe OpenGraph, and /web-story-sitemap.xml.'),
-                array('id' => 'podcast', 'name' => 'Podcast', 'cat' => 'Sitemaps', 'page' => 'gopixel-podcast', 'desc' => 'Apple Podcasts & Spotify RSS feed (/feed/podcast) plus PodcastEpisode JSON-LD.'),
-                array('id' => 'acf', 'name' => 'ACF Support', 'cat' => 'Integrations', 'page' => 'gopixel-acf', 'desc' => 'Scan Advanced Custom Fields in SEO analysis, sitemaps, and %acf(field)% variables.'),
-                array('id' => 'amp', 'name' => 'AMP Support', 'cat' => 'Integrations', 'page' => 'gopixel-amp', 'desc' => 'Inject canonicals, OpenGraph, and Schema cleanly in AMP and AMPforWP.'),
-                array('id' => 'bbpress', 'name' => 'bbPress Support', 'cat' => 'Integrations', 'page' => 'gopixel-bbpress', 'desc' => 'Forum/Topic SEO templates and DiscussionForumPosting / QAPage Schema.'),
-                array('id' => 'buddypress', 'name' => 'BuddyPress Support', 'cat' => 'Integrations', 'page' => 'gopixel-buddypress', 'desc' => 'Member Profile & Group SEO with ProfilePage / Person Schema.'),
-                array('id' => 'woocommerce', 'name' => 'WooCommerce', 'cat' => 'Integrations', 'page' => 'gopixel-woocommerce', 'desc' => 'Product & Offer Schema, GTIN/SKU metadata, and clean store URL slugs.'),
+                array('id' => 'news_sitemap', 'pro' => true, 'name' => 'News Sitemap', 'cat' => 'Sitemaps', 'page' => 'gopixel-news-sitemap', 'desc' => 'Google News compliant /news-sitemap.xml with 48-hour publishing window.'),
+                array('id' => 'video_sitemap', 'pro' => true, 'name' => 'Video Sitemap', 'cat' => 'Sitemaps', 'page' => 'gopixel-video-sitemap', 'desc' => 'Auto-detect YouTube, Vimeo, Wistia, and MP4 embeds for /video-sitemap.xml.'),
+                array('id' => 'web_stories', 'pro' => true, 'name' => 'Google Web Stories', 'cat' => 'Sitemaps', 'page' => 'gopixel-web-stories', 'desc' => 'Publisher metadata, AMP-safe OpenGraph, and /web-story-sitemap.xml.'),
+                array('id' => 'podcast', 'pro' => true, 'name' => 'Podcast', 'cat' => 'Sitemaps', 'page' => 'gopixel-podcast', 'desc' => 'Apple Podcasts & Spotify RSS feed (/feed/podcast) plus PodcastEpisode JSON-LD.'),
+                array('id' => 'acf', 'pro' => true, 'name' => 'ACF Support', 'cat' => 'Integrations', 'page' => 'gopixel-acf', 'desc' => 'Scan Advanced Custom Fields in SEO analysis, sitemaps, and %acf(field)% variables.'),
+                array('id' => 'amp', 'pro' => true, 'name' => 'AMP Support', 'cat' => 'Integrations', 'page' => 'gopixel-amp', 'desc' => 'Inject canonicals, OpenGraph, and Schema cleanly in AMP and AMPforWP.'),
+                array('id' => 'bbpress', 'pro' => true, 'name' => 'bbPress Support', 'cat' => 'Integrations', 'page' => 'gopixel-bbpress', 'desc' => 'Forum/Topic SEO templates and DiscussionForumPosting / QAPage Schema.'),
+                array('id' => 'buddypress', 'pro' => true, 'name' => 'BuddyPress Support', 'cat' => 'Integrations', 'page' => 'gopixel-buddypress', 'desc' => 'Member Profile & Group SEO with ProfilePage / Person Schema.'),
+                array('id' => 'woocommerce', 'pro' => true, 'name' => 'WooCommerce', 'cat' => 'Integrations', 'page' => 'gopixel-woocommerce', 'desc' => 'Product & Offer Schema, GTIN/SKU metadata, and clean store URL slugs.'),
                 array('id' => 'local_seo', 'name' => 'Local SEO', 'cat' => 'Schema', 'page' => 'gopixel-local-seo', 'desc' => 'LocalBusiness Knowledge Graph JSON-LD, hours, and [gopixel_local_seo] shortcode.'),
                 array('id' => 'toc', 'name' => 'Table of Contents', 'cat' => 'Core SEO', 'page' => 'gopixel-toc', 'desc' => 'Automatic H2-H4 jump links and [gopixel_toc] shortcode.'),
                 array('id' => 'author_box', 'name' => 'Author Box & E-E-A-T', 'cat' => 'Core SEO', 'page' => 'gopixel-author-box', 'desc' => 'Author bio card and Person Schema via [gopixel_author_box].'),
-                array('id' => 'interlinking', 'name' => 'Smart Interlinking', 'cat' => 'Core SEO', 'page' => 'gopixel-interlinking', 'desc' => 'Automated keyword-to-URL linking and [gopixel_related_links] widget.'),
+                array('id' => 'interlinking', 'pro' => true, 'name' => 'Smart Interlinking', 'cat' => 'Core SEO', 'page' => 'gopixel-interlinking', 'desc' => 'Automated keyword-to-URL linking and [gopixel_related_links] widget.'),
                 array('id' => 'analytics', 'name' => 'Analytics & GSC', 'cat' => 'Technical', 'page' => 'gopixel-analytics', 'desc' => 'Lightweight GA4 gtag.js tracking and instant search engine sitemap ping.'),
                 array('id' => 'webmaster', 'name' => 'Webmaster Tools', 'cat' => 'Technical', 'page' => 'gopixel-webmaster', 'desc' => 'Site verification tags for Google, Bing, Baidu, Yandex, and Pinterest.'),
                 array('id' => 'file_editor', 'name' => 'robots.txt Manager', 'cat' => 'Technical', 'page' => 'gopixel-file-editor', 'desc' => 'Edit the virtual robots.txt served by WordPress: crawler directives, AI bot rules, and the sitemap pointer.'),
@@ -596,8 +555,17 @@ if (!class_exists('GoPixel_Admin')) {
                 'integrations' => 'dashicons-admin-plugins',
                 'technical'    => 'dashicons-admin-tools',
             );
-            $enabled_count = 0;
+            // A Pro card is interactive only when the Pro add-on registered the
+            // slug; otherwise the card advertises the add-on and stays locked.
+            $known_modules   = class_exists('GoPixel_SEO_Studio_Plugin') ? GoPixel_SEO_Studio_Plugin::get_default_modules() : array();
+            $pro_url         = apply_filters('gopixel_seo_pro_url', '');
+            $enabled_count   = 0;
+            $available_count = 0;
             foreach ($modules as $m) {
+                if (!empty($m['pro']) && !array_key_exists($m['id'], $known_modules)) {
+                    continue;
+                }
+                $available_count++;
                 if (!empty($active[$m['id']])) $enabled_count++;
             }
             ?>
@@ -606,7 +574,7 @@ if (!class_exists('GoPixel_Admin')) {
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
                         <div>
                             <h1 style="color:#fff;margin:0 0 6px 0;font-size:22px;">GoPixel SEO Studio &mdash; v<?php echo esc_html(GOPIXEL_SEO_VERSION); ?></h1>
-                            <p style="margin:0;color:#94a3b8;font-size:13px;">Toggle modules below to dynamically load hooks and show/hide submenus in your WordPress sidebar &middot; <?php echo (int) $enabled_count; ?> of <?php echo (int) count($modules); ?> active</p>
+                            <p style="margin:0;color:#94a3b8;font-size:13px;">Toggle modules below to dynamically load hooks and show/hide submenus in your WordPress sidebar &middot; <?php echo (int) $enabled_count; ?> of <?php echo (int) $available_count; ?> active</p>
                             <p style="margin:8px 0 0 0;font-size:13px;"><a href="https://tastewp.com" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">Try it out on a free dummy site &rarr;</a></p>
                         </div>
                         <form method="post" style="display:flex;gap:8px;">
@@ -619,35 +587,49 @@ if (!class_exists('GoPixel_Admin')) {
 
                 <div class="gopixel-modules-grid">
                     <?php foreach ($modules as $mod):
-                        $is_active = !empty($active[$mod['id']]);
-                        $cat_key   = isset($cat_styles[$mod['cat']]) ? $cat_styles[$mod['cat']] : 'core';
+                        $is_active  = !empty($active[$mod['id']]);
+                        $is_locked  = !empty($mod['pro']) && !array_key_exists($mod['id'], $known_modules);
+                        $cat_key    = isset($cat_styles[$mod['cat']]) ? $cat_styles[$mod['cat']] : 'core';
+                        $card_state = $is_locked ? 'is-locked' : ($is_active ? 'is-active' : 'is-inactive');
                     ?>
-                    <div class="gopixel-module-card gopixel-cat-<?php echo esc_attr($cat_key); ?> <?php echo $is_active ? 'is-active' : 'is-inactive'; ?>">
+                    <div class="gopixel-module-card gopixel-cat-<?php echo esc_attr($cat_key); ?> <?php echo esc_attr($card_state); ?>">
                         <span class="gopixel-card-glow" aria-hidden="true"></span>
                         <div class="gopixel-module-body">
                             <div class="gopixel-module-head">
                                 <span class="dashicons <?php echo esc_attr($cat_icons[$cat_key]); ?> gopixel-module-icon" aria-hidden="true"></span>
                                 <div class="gopixel-module-tags">
                                     <span class="gopixel-cat-chip"><?php echo esc_html($mod['cat']); ?></span>
-                                    <span class="gopixel-state-dot <?php echo $is_active ? 'is-on' : 'is-off'; ?>" aria-hidden="true"></span>
-                                    <span class="gopixel-state-text"><?php echo $is_active ? esc_html__('Active', 'gopixel-seo-studio') : esc_html__('Inactive', 'gopixel-seo-studio'); ?></span>
+                                    <?php if ($is_locked): ?>
+                                        <span class="gopixel-state-text"><?php esc_html_e('Pro', 'gopixel-seo-studio'); ?></span>
+                                    <?php else: ?>
+                                        <span class="gopixel-state-dot <?php echo $is_active ? 'is-on' : 'is-off'; ?>" aria-hidden="true"></span>
+                                        <span class="gopixel-state-text"><?php echo $is_active ? esc_html__('Active', 'gopixel-seo-studio') : esc_html__('Inactive', 'gopixel-seo-studio'); ?></span>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                             <h3><?php echo esc_html($mod['name']); ?></h3>
                             <p><?php echo esc_html($mod['desc']); ?></p>
                         </div>
                         <div class="gopixel-module-footer">
-                            <?php if ($is_active): ?>
+                            <?php if ($is_locked): ?>
+                                <?php if ('' !== $pro_url): ?>
+                                    <a href="<?php echo esc_url($pro_url); ?>" class="gopixel-card-link" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Get Pro', 'gopixel-seo-studio'); ?> <span aria-hidden="true">&rarr;</span></a>
+                                <?php else: ?>
+                                    <span class="gopixel-card-muted"><?php esc_html_e('Needs the Pro add-on', 'gopixel-seo-studio'); ?></span>
+                                <?php endif; ?>
+                            <?php elseif ($is_active): ?>
                                 <a href="<?php echo esc_url(admin_url('admin.php?page=' . $mod['page'])); ?>" class="gopixel-card-link">Open Settings <span aria-hidden="true">&rarr;</span></a>
                             <?php else: ?>
                                 <span class="gopixel-card-muted">Module disabled</span>
                             <?php endif; ?>
+                            <?php if (!$is_locked): ?>
                             <form method="post" class="gopixel-card-form">
                                 <?php wp_nonce_field('gopixel_modules_nonce'); ?>
                                 <button type="submit" name="gopixel_toggle_module" value="<?php echo esc_attr($mod['id']); ?>" class="gopixel-card-btn <?php echo $is_active ? 'is-secondary' : 'is-primary'; ?>">
                                     <?php echo $is_active ? 'Disable' : 'Enable'; ?>
                                 </button>
                             </form>
+                            <?php endif; ?>
                         </div>
                     </div>
                     <?php endforeach; ?>
@@ -835,115 +817,7 @@ if (!class_exists('GoPixel_Admin')) {
             <?php
         }
 
-        /**
-         * Adds and removes Smart Interlinking keyword rules.
-         */
-        public static function handle_interlinking_rules() {
-            if (isset($_POST['gopixel_add_interlink']) && check_admin_referer('gopixel_interlink_nonce')) {
-                $keyword = (isset($_POST['interlink_keyword']) ? sanitize_text_field(wp_unslash($_POST['interlink_keyword'])) : '');
-                $target  = (isset($_POST['interlink_target']) ? esc_url_raw(wp_unslash($_POST['interlink_target'])) : '');
 
-                if ('' === $keyword || '' === $target) {
-                    add_settings_error('gopixel_messages', 'gopixel_interlink_invalid', __('A keyword and a target URL are required.', 'gopixel-seo-studio'), 'error');
-                    return;
-                }
-
-                $opts  = GoPixel_Interlinking::get_options();
-                $rules = isset($opts['rules']) && is_array($opts['rules']) ? $opts['rules'] : array();
-
-                $rules[] = array(
-                    'keyword'    => $keyword,
-                    'target_url' => $target,
-                    'new_tab'    => !empty($_POST['interlink_new_tab']),
-                );
-
-                $opts['rules'] = array_slice($rules, 0, 100);
-                update_option('gopixel_interlinking_options', $opts);
-                add_settings_error('gopixel_messages', 'gopixel_interlink_added', __('Interlinking rule added.', 'gopixel-seo-studio'), 'updated');
-            }
-
-            if (isset($_POST['gopixel_delete_interlink'], $_POST['interlink_index']) && check_admin_referer('gopixel_interlink_nonce')) {
-                $index = absint(wp_unslash($_POST['interlink_index']));
-                $opts  = GoPixel_Interlinking::get_options();
-                $rules = isset($opts['rules']) && is_array($opts['rules']) ? $opts['rules'] : array();
-
-                if (isset($rules[$index])) {
-                    unset($rules[$index]);
-                    $opts['rules'] = array_values($rules);
-                    update_option('gopixel_interlinking_options', $opts);
-                    add_settings_error('gopixel_messages', 'gopixel_interlink_deleted', __('Interlinking rule removed.', 'gopixel-seo-studio'), 'updated');
-                }
-            }
-        }
-
-        public static function render_interlinking_page() {
-            settings_errors('gopixel_messages');
-            $opts = class_exists('GoPixel_Interlinking') ? GoPixel_Interlinking::get_options() : array();
-            ?>
-            <div class="wrap gopixel-wrap">
-                <h1><?php esc_html_e('Smart Interlinking Engine', 'gopixel-seo-studio'); ?></h1>
-                <p><?php esc_html_e('Automatically link target keywords to relevant URLs to distribute link juice and improve crawl depth.', 'gopixel-seo-studio'); ?></p>
-
-                <div style="background:#e0e7ff;border-left:4px solid #4f46e5;padding:12px 16px;border-radius:6px;margin-bottom:20px;">
-                    <strong>Shortcode Available:</strong> <code>[gopixel_related_links title="Related Guides" count="3"]</code>
-                </div>
-
-                <div style="background:#fff;padding:20px;border-radius:10px;border:1px solid #e2e8f0;margin-top:16px;">
-                    <h3 style="margin-top:0;">Add a Rule</h3>
-                    <form method="post">
-                        <?php wp_nonce_field('gopixel_interlink_nonce'); ?>
-                        <table class="form-table">
-                            <tr>
-                                <th><label for="interlink_keyword">Keyword</label></th>
-                                <td><input type="text" id="interlink_keyword" name="interlink_keyword" class="regular-text" placeholder="e.g. technical SEO" required /></td>
-                            </tr>
-                            <tr>
-                                <th><label for="interlink_target">Target URL</label></th>
-                                <td><input type="url" id="interlink_target" name="interlink_target" class="regular-text" placeholder="https://example.com/guide" required /></td>
-                            </tr>
-                            <tr>
-                                <th>Options</th>
-                                <td><label><input type="checkbox" name="interlink_new_tab" value="1" /> Open links in a new tab</label></td>
-                            </tr>
-                        </table>
-                        <p class="submit"><input type="submit" name="gopixel_add_interlink" class="button button-primary" value="<?php esc_attr_e('Add Rule', 'gopixel-seo-studio'); ?>" /></p>
-                    </form>
-                </div>
-
-                <div style="background:#fff;padding:20px;border-radius:10px;border:1px solid #e2e8f0;margin-top:16px;">
-                    <h3 style="margin-top:0;">Configured Interlinking Rules</h3>
-                    <table class="widefat fixed striped">
-                        <thead>
-                            <tr>
-                                <th>Keyword</th>
-                                <th>Target URL</th>
-                                <th>New Tab</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (!empty($opts['rules'])): foreach ($opts['rules'] as $index => $rule): ?>
-                                <tr>
-                                    <td><strong><?php echo esc_html($rule['keyword']); ?></strong></td>
-                                    <td><code><?php echo esc_html($rule['target_url']); ?></code></td>
-                                    <td><?php echo !empty($rule['new_tab']) ? 'Yes' : 'No'; ?></td>
-                                    <td>
-                                        <form method="post" style="margin:0;">
-                                            <?php wp_nonce_field('gopixel_interlink_nonce'); ?>
-                                            <input type="hidden" name="interlink_index" value="<?php echo esc_attr($index); ?>" />
-                                            <button type="submit" name="gopixel_delete_interlink" class="button button-small" value="1"><?php esc_html_e('Delete', 'gopixel-seo-studio'); ?></button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            <?php endforeach; else: ?>
-                                <tr><td colspan="4">No interlinking rules defined yet.</td></tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <?php
-        }
 
         public static function render_general_page() {
             settings_errors('gopixel_messages');
