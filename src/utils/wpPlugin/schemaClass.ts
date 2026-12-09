@@ -179,10 +179,35 @@ if (!class_exists('GoPixel_Schema')) {
             echo '<script type="application/ld+json">' . gopixel_json_ld_encode($payload) . '</script>' . "\\n";
         }
 
+        /**
+         * Valid WebPage entity for a type whose required fields the plugin does
+         * not hold. It keeps the page in the graph without claiming facts.
+         */
+        private static function build_webpage_schema($type, $permalink, $title, $desc) {
+            $page = array(
+                '@type'       => 'WebPage',
+                '@id'         => $permalink . '#webpage',
+                'url'         => $permalink,
+                'name'        => $title,
+                'isPartOf'    => array('@id' => $permalink),
+            );
+            if ('' !== $desc) {
+                $page['description'] = $desc;
+            }
+            // The selected type stays visible for the site owner.
+            $page['additionalType'] = 'https://schema.org/' . $type;
+
+            return $page;
+        }
+
         private static function build_entity_schema($type, $post) {
             $permalink = get_permalink($post->ID);
             $title     = get_post_meta($post->ID, '_gopixel_title', true) ?: get_the_title($post->ID);
-            $desc      = get_post_meta($post->ID, '_gopixel_description', true) ?: wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_content)), 30);
+            $desc      = get_post_meta($post->ID, '_gopixel_description', true);
+            // A password-protected post must not reach the JSON-LD through its text.
+            if (empty($desc) && !post_password_required($post)) {
+                $desc = wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_content)), 30);
+            }
             // SEO titles may be templates (%title% %sep% %sitename%). Keep the regex
             // only resolver in one place, then strip markup from the JSON-LD text.
             if (class_exists('GoPixel_Frontend')) {
@@ -268,36 +293,16 @@ if (!class_exists('GoPixel_Schema')) {
                         'url'                 => $permalink,
                     );
 
-                // The answer of a FAQ is not the meta description, and a HowTo step
-                // is not the page title. Emitting those as Q&A or steps is made-up
-                // data, so these types describe the page only.
+                // These types have required fields the plugin cannot know: a FAQ
+                // answer, a HowTo step, an event date and place, a job location, a
+                // list item or a review rating. A bare shell is an invalid item in
+                // Search Console, so the page is published as a valid WebPage.
                 case 'FAQ':
                 case 'FAQPage':
-                    return array(
-                        '@type'       => 'FAQPage',
-                        '@id'         => $permalink . '#faq',
-                        'name'        => $title,
-                        'description' => $desc,
-                        'url'         => $permalink,
-                    );
-
                 case 'HowTo':
-                    return array(
-                        '@type'       => 'HowTo',
-                        '@id'         => $permalink . '#howto',
-                        'name'        => $title,
-                        'description' => $desc,
-                        'url'         => $permalink,
-                    );
-
                 case 'QAPage':
-                    return array(
-                        '@type'       => 'QAPage',
-                        '@id'         => $permalink . '#qa',
-                        'name'        => $title,
-                        'description' => $desc,
-                        'url'         => $permalink,
-                    );
+                case 'ItemList':
+                    return self::build_webpage_schema($type, $permalink, $title, $desc);
 
                 case 'FactCheck':
                     return array(
@@ -418,23 +423,8 @@ if (!class_exists('GoPixel_Schema')) {
                 case 'Festival':
                 case 'SportsEvent':
                 case 'MusicEvent':
-                    return array(
-                        '@type'       => $type,
-                        '@id'         => $permalink . '#event',
-                        'name'        => $title,
-                        'description' => $desc,
-                        'url'         => $permalink,
-                    );
-
                 case 'JobPosting':
-                    return array(
-                        '@type'              => 'JobPosting',
-                        '@id'                => $permalink . '#job',
-                        'title'              => $title,
-                        'description'        => $desc,
-                        'datePosted'         => $published,
-                        'hiringOrganization' => array('@id' => home_url('/#organization')),
-                    );
+                    return self::build_webpage_schema($type, $permalink, $title, $desc);
 
                 case 'Recipe':
                     return array(
@@ -445,14 +435,6 @@ if (!class_exists('GoPixel_Schema')) {
                         'author'        => $base_author,
                         'datePublished' => $published,
                         'image'         => $image_url ? array($image_url) : array(),
-                    );
-
-                case 'ItemList':
-                    return array(
-                        '@type'           => 'ItemList',
-                        '@id'             => $permalink . '#itemlist',
-                        'name'            => $title,
-                        'description'     => $desc,
                     );
 
                 case 'ImageObject':
@@ -469,15 +451,9 @@ if (!class_exists('GoPixel_Schema')) {
                     // Raw JSON-LD is emitted in output_schema() instead.
                     return array();
 
+                // A review without a rating and a reviewed item is an invalid item.
                 case 'Review':
-                    return array(
-                        '@type'        => 'Review',
-                        '@id'          => $permalink . '#review',
-                        'name'         => $title,
-                        'reviewBody'   => $desc,
-                        'author'       => $base_author,
-                        'itemReviewed' => array('@type' => 'Thing', 'name' => $title),
-                    );
+                    return self::build_webpage_schema($type, $permalink, $title, $desc);
 
                 case 'SpecialAnnouncement':
                     return array(

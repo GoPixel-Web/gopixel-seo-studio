@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, ai visibility, llms.txt
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.1.4
+Stable tag: 4.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,10 +23,10 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 * **Site-Wide SEO Analyzer**: 14-point technical, basic SEO, performance, security, and AI readiness scanner inside WordPress Admin.
 * **404 Monitor**: Throttled 404 logging with referers, hit counts, and 1-click 301 redirect creation.
 * **Redirections Manager**: 301, 302, 307, 410, and 451 redirects with exact URL matching plus automatic slug-change redirects.
-* **Complete Schema (Structured Data)**: 48 Schema.org JSON-LD types (plus a Custom raw JSON-LD option) including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement.
+* **Complete Schema (Structured Data)**: 48 Schema.org JSON-LD type presets (plus a Custom raw JSON-LD option), including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement. A type whose required fields the site does not hold (FAQPage, HowTo, QAPage, ItemList, Event, JobPosting, Review) is published as a valid WebPage entity, so the page stays in the graph without made-up values.
 * **LLMs Txt**: Serves clean Markdown \`/llms.txt\` and \`/llms-full.txt\` indexes for AI models.
 * **Link Counter**: Tracks internal outbound, external outbound, and incoming internal links per post with orphan page filtering and a WP Posts admin column.
-* **Image SEO**: Automated missing ALT & Title attribute injection with dynamic variables (\`%title%\`, \`%filename%\`, \`%sitename%\`, \`%focuskw%\`), casing transforms, and native \`loading="lazy"\`.
+* **Image SEO**: Automated missing ALT & Title attribute injection with dynamic variables (\`%title%\`, \`%filename%\`, \`%sitename%\`, \`%focuskw%\`). WordPress core handles the lazy-loading attribute.
 * **Instant Indexing**: IndexNow auto-ping (Bing, Yandex, Naver) with the provider's real HTTP response recorded in the submission log.
 * **XML & News Sitemap**: Full \`/sitemap_index.xml\` plus Google News compliant \`/news-sitemap.xml\` with 48-hour sliding window and genres.
 * **Video Sitemap**: Auto-detects YouTube, Vimeo, Wistia, and HTML5 MP4 videos to build \`/video-sitemap.xml\` and \`VideoObject\` Schema.
@@ -53,7 +53,7 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 GoPixel SEO Studio does not send any data to GoPixel or to any GoPixel server, and it never phones home for updates, statistics or licence checks. The services below are contacted only when the feature that uses them runs, and each one is off until you enable its module or save your own credentials for it.
 
 = Google Gemini API (generativelanguage.googleapis.com) =
-Used by the AI Visibility module and by the AI buttons in the block editor sidebar and the classic metabox. When you click one of those buttons, the post title and the post content, plus the focus keyword when you ask for keyword ideas, are sent to Google's Gemini API and the generated text is returned to your site. The request is authenticated with an API key that you create in Google AI Studio and save in GoPixel SEO Studio > General Settings; the key is stored in the gopixel_credentials option with autoload off and is only ever sent to Google. Nothing is sent while no key is saved, and no AI request happens without a click.
+Used by the AI Visibility module and by the Content AI screen and the AI tab in the block editor sidebar, which only an administrator sees. When you click one of those buttons, the focus keyword you typed is sent to Google's Gemini API and the generated text is returned to your site. No post title and no post content is sent. The request is authenticated with an API key that you create in Google AI Studio and save in GoPixel SEO Studio > General Settings; the key is stored in the gopixel_credentials option with autoload off and is only ever sent to Google. Nothing is sent while no key is saved, and no AI request happens without a click.
 * Service: Google Gemini API, https://ai.google.dev/gemini-api/terms
 * Privacy policy: https://policies.google.com/privacy
 
@@ -113,6 +113,19 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
 
 == Changelog ==
+
+= 4.1.5 =
+* Fixed: a password-protected post no longer leaks its text. The meta description, the Open Graph and Twitter descriptions and the schema description skip the post content while the password is required, and /llms-full.txt leaves protected posts out.
+* Fixed: the admin-bar SEO score shows only to a user who can edit that post.
+* Fixed: the redirection source keeps its path. A source typed without the leading slash, such as old-page, no longer becomes a rule for /http://old-page, and a percent-encoded slug typed into the form keeps its bytes.
+* Fixed: a redirect to another site no longer deletes a local rule that shares its path.
+* Fixed: the canonical URL of a comment page points at the post. Comment pages live at /post/comment-page-2/, a URL this plugin does not build.
+* Fixed: schema types with required fields the plugin does not hold (FAQPage, HowTo, QAPage, ItemList, Event, JobPosting, Review) are published as a valid WebPage entity, so Search Console no longer reports an invalid item.
+* Fixed: /llms.txt lists the newest posts first, and protected posts are left out of both llms endpoints.
+* Fixed: the block editor sidebar uses wp.editor.PluginSidebar on WordPress 6.6 and later, with wp.editPost as the fallback.
+* Fixed: the AI tab in the block editor shows only to an administrator, because the endpoint needs manage_options. Authors and Editors no longer see a button that always fails.
+* Fixed: uninstall removes the gopixel_video_url and gopixel_video_duration meta, which carry no leading underscore.
+* Changed: the readme states what the Gemini request sends: the focus keyword only, not the post title and content.
 
 = 4.1.4 =
 * Fixed: the XML sitemap is no longer capped at 100 posts. Each map is split into post-sitemap.xml, post-sitemap2.xml and so on, the saved items-per-page limit is used, and the index lists every part.
@@ -261,6 +274,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.1.5 =
+Security release: a password-protected post no longer leaks its text in meta tags, schema or /llms-full.txt, and the admin-bar score is limited to editors. Redirection sources keep their path and encoding, and comment-page canonicals point at the post.
 
 = 4.1.4 =
 Bug-fix release: uncapped XML sitemaps, correct lastmod and canonical URLs, real redirect handling for non-English slugs, no invented schema data and no raw %title% placeholders. Instant Indexing is opt-in on new installs. Review your redirects and the Modules screen after the update.

@@ -370,8 +370,13 @@ if (!class_exists('GoPixel_Admin')) {
 
             // Add Redirection Rule
             if (isset($_POST['gopixel_add_redirect']) && check_admin_referer('gopixel_redirect_nonce')) {
-                $source = (isset($_POST['redirect_source']) ? sanitize_text_field(wp_unslash($_POST['redirect_source'])) : '');
-                $target = (isset($_POST['redirect_target']) ? sanitize_text_field(wp_unslash($_POST['redirect_target'])) : '');
+                // esc_url_raw() keeps the percent-encoded bytes of a non-English
+                // slug. sanitize_text_field() stripped %xx and left a rule for
+                // /2026/12 only. normalize_source() also adds the leading slash.
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized and normalized by GoPixel_Redirections::normalize_source().
+                $source_raw = isset($_POST['redirect_source']) ? wp_unslash($_POST['redirect_source']) : '';
+                $source = class_exists('GoPixel_Redirections') ? GoPixel_Redirections::normalize_source($source_raw) : sanitize_text_field($source_raw);
+                $target = (isset($_POST['redirect_target']) ? esc_url_raw(wp_unslash($_POST['redirect_target'])) : '');
                 $code = (isset($_POST['redirect_code']) ? intval(wp_unslash($_POST['redirect_code'])) : 0);
 
                 // 410/451 rules answer with a status only, so they need no destination.
@@ -1280,7 +1285,7 @@ if (!class_exists('GoPixel_Admin')) {
                 $logs_404 = array();
             }
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only prefill value; nothing is saved here.
-            $prefill = isset($_GET['prefill_source']) ? sanitize_text_field(wp_unslash($_GET['prefill_source'])) : '';
+            $prefill = isset($_GET['prefill_source']) ? esc_url_raw(wp_unslash($_GET['prefill_source'])) : '';
             ?>
             <div class="wrap gopixel-wrap">
                 <h1 style="display:flex;align-items:center;gap:12px;">

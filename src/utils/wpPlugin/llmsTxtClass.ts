@@ -98,8 +98,11 @@ class GoPixel_LLMs_Txt {
             'post_type'      => array('page', 'post'),
             'post_status'    => 'publish',
             'posts_per_page' => max(10, intval($options['max_posts'])),
-            'orderby'        => 'menu_order date',
-            'order'          => 'ASC',
+            // Newest first, and never a password-protected post: llms-full.txt
+            // prints the full text, which a password hides on the site itself.
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+            'has_password'   => false,
         ));
 
         if ($query->have_posts()) {

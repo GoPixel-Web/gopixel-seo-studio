@@ -83,6 +83,13 @@ $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->termmeta} WHERE meta_key LIKE %
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall bulk delete of this plugin's own meta rows.
 $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $gopixel_meta_like));
 
+// The video sitemap meta keys carry no leading underscore, so the LIKE pattern
+// above does not match them.
+$gopixel_plain_meta = array('gopixel_video_url', 'gopixel_video_duration');
+foreach ($gopixel_plain_meta as $gopixel_meta_key) {
+    delete_post_meta_by_key($gopixel_meta_key);
+}
+
 // Options in another plugin's namespace (rank_math_* and similar) are never
 // deleted, even when a legacy GoPixel build wrote them.
 

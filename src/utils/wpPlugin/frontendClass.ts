@@ -45,9 +45,14 @@ if (!class_exists('GoPixel_Frontend')) {
                 }
 
                 // WordPress serves the second page of a single post at
-                // /post-title/2/, and comment pages use cpage. Both must match, or the
-                // canonical points at a URL that 404s.
-                $paged = max((int) get_query_var('page'), (int) get_query_var('cpage'), (int) get_query_var('paged'));
+                // /post-title/2/. Comment pages live at /post-title/comment-page-2/,
+                // a URL this plugin does not build, so they point at the post itself.
+                $cpage = (int) get_query_var('cpage');
+                if ($cpage > 1) {
+                    return $canonical;
+                }
+
+                $paged = max((int) get_query_var('page'), (int) get_query_var('paged'));
                 if ($paged > 1) {
                     $canonical = user_trailingslashit(trailingslashit($canonical) . $paged);
                 }
@@ -105,9 +110,13 @@ if (!class_exists('GoPixel_Frontend')) {
 
             $is_singular = is_singular() && $post;
 
+            // A password-protected post hides its content until the visitor enters
+            // the password. No tag may quote the text in the meantime.
+            $is_protected = $is_singular && post_password_required($post);
+
             // 1. Meta Description (single views only)
             $meta_desc = '';
-            if ($is_singular) {
+            if ($is_singular && !$is_protected) {
                 $meta_desc = get_post_meta($post->ID, '_gopixel_description', true);
                 if (!empty($meta_desc)) {
                     $meta_desc = self::replace_vars($meta_desc, $post);
@@ -131,7 +140,13 @@ if (!class_exists('GoPixel_Frontend')) {
             if ($is_singular) {
                 $custom_title = get_post_meta($post->ID, '_gopixel_title', true);
                 $og_title = get_post_meta($post->ID, '_gopixel_social_title', true) ?: ($custom_title ?: get_the_title($post->ID));
-                $og_desc = get_post_meta($post->ID, '_gopixel_social_description', true) ?: ($meta_desc ?: wp_trim_words(strip_shortcodes($post->post_content), 30));
+                $og_desc = get_post_meta($post->ID, '_gopixel_social_description', true);
+                if (empty($og_desc)) {
+                    $og_desc = $meta_desc;
+                }
+                if (empty($og_desc) && !$is_protected) {
+                    $og_desc = wp_trim_words(strip_shortcodes($post->post_content), 30);
+                }
                 // Templates like %title% %sep% %sitename% must be resolved here too, or
                 // the raw placeholders reach the page.
                 $og_title = self::replace_vars($og_title, $post);

@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular enterprise WordPress SEO suite by GoPixel featuring 27 toggleable modules: AI Visibility, SEO Analyzer, 404 Monitor, Redirections, 48+ Schema Types, ACF, AMP, bbPress, BuddyPress, Image SEO, Instant Indexing, Link Counter, LLMs.txt, News Sitemap, Podcast, Google Web Stories, Video Sitemap, WooCommerce, Local SEO, TOC, Author Box, and Smart Interlinking.
- * Version:           4.1.4
+ * Version:           4.1.5
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.1.4');
+    define('GOPIXEL_SEO_VERSION', '4.1.5');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -831,6 +831,9 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                 'restUrl'        => esc_url_raw(rest_url('gopixel/v1/')),
                 'nonce'          => wp_create_nonce('wp_rest'),
                 'hasGeminiKey'   => $has_gemini,
+                // The AI endpoints require manage_options, so the sidebar shows the
+                // AI tab to those users only.
+                'canUseAi'       => $has_gemini && current_user_can('manage_options'),
                 'pluginUrl'      => GOPIXEL_SEO_URL,
                 'defaultSchema'  => is_array($options) && !empty($options['default_schema_type']) ? self::sanitize_schema_type($options['default_schema_type']) : 'Article',
                 'siteName'       => get_bloginfo('name'),
@@ -1104,7 +1107,9 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
         public function add_admin_bar_node($wp_admin_bar) {
             if (!is_admin() && is_singular()) {
                 global $post;
-                if ($post) {
+                // The score links to the editor, so only a user who can edit this
+                // post sees it.
+                if ($post && current_user_can('edit_post', $post->ID)) {
                     $score = get_post_meta($post->ID, '_gopixel_seo_score', true);
                     $score = ($score !== '') ? intval($score) : 0;
                     $score_color = $score >= 80 ? '#10b981' : ($score >= 50 ? '#f59e0b' : '#ef4444');

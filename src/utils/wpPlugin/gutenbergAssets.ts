@@ -7,7 +7,9 @@ export const GUTENBERG_JS = `/**
     }
 
     const { registerPlugin } = wp.plugins;
-    const { PluginSidebar, PluginSidebarMoreMenuItem } = wp.editPost;
+    // wp.editor.PluginSidebar is the slot since WordPress 6.6; wp.editPost still
+    // holds it on older releases, so keep it as the fallback.
+    const { PluginSidebar, PluginSidebarMoreMenuItem } = (wp.editor && wp.editor.PluginSidebar) ? wp.editor : wp.editPost;
     const { PanelBody, TextControl, TextareaControl, Button, SelectControl, CheckboxControl } = wp.components;
     const { useSelect, useDispatch } = wp.data;
     const { createElement: el, useState, useEffect } = wp.element;
@@ -20,6 +22,9 @@ export const GUTENBERG_JS = `/**
         const { editPost } = useDispatch('core/editor');
 
         const [activeTab, setActiveTab] = useState('general');
+        // The AI endpoints need manage_options, so Authors and Editors do not see
+        // the buttons. They would only fail.
+        const canUseAi = !!(window.gopixelSeoSettings && window.gopixelSeoSettings.canUseAi);
         const [focusKeyword, setFocusKeyword] = useState(meta._gopixel_focus_keyword || '');
         const [seoTitle, setSeoTitle] = useState(meta._gopixel_title || postTitle);
         const [seoDescription, setSeoDescription] = useState(meta._gopixel_description || '');
@@ -169,7 +174,7 @@ export const GUTENBERG_JS = `/**
                 el(
                     'div',
                     { className: 'gopixel-tab-nav' },
-                    ['general', 'advanced', 'schema', 'social', 'ai'].map(t =>
+                    ['general', 'advanced', 'schema', 'social'].concat(canUseAi ? ['ai'] : []).map(t =>
                         el(
                             'button',
                             {

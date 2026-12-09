@@ -65,6 +65,38 @@ if (!class_exists('GoPixel_Redirections')) {
         }
 
         /**
+         * Turn a pasted or generated source into a site path.
+         *
+         * A full URL becomes its path, and a bare slug gains the leading slash.
+         * Percent-encoded bytes are kept, so a non-English slug stays intact.
+         */
+        public static function normalize_source($source) {
+            $source = trim(wp_unslash((string) $source));
+            if ('' === $source) {
+                return '';
+            }
+
+            // Accept 'https://example.com/old-page' and '//example.com/old-page'.
+            if (preg_match('#^(https?:)?//#i', $source)) {
+                $path = wp_parse_url($source, PHP_URL_PATH);
+                $source = is_string($path) ? $path : '';
+            }
+
+            // Keep %xx: sanitize_text_field() drops it, and esc_url_raw() must not
+            // see a bare slug (it would prepend http://, so 'old-page' became a
+            // rule for /http://old-page). Strip whitespace and quotes only.
+            $source = str_replace(array("\\n", "\\r", "\\t", ' ', '"', "'", '<', '>'), '', $source);
+            if ('' === $source) {
+                return '';
+            }
+            if ('/' !== substr($source, 0, 1)) {
+                $source = '/' . $source;
+            }
+
+            return untrailingslashit($source);
+        }
+
+        /**
          * Only absolute http(s) URLs and site-relative paths may be redirected to.
          */
         private static function is_safe_target($url) {
@@ -82,6 +114,25 @@ if (!class_exists('GoPixel_Redirections')) {
             return in_array(strtolower((string) $scheme), array('http', 'https'), true);
         }
 
+        /**
+         * True when the target stays on this site.
+         */
+        private static function is_local_target($url) {
+            $url = trim((string) $url);
+            if ('' === $url) {
+                return false;
+            }
+            if ('/' === $url[0] && (!isset($url[1]) || '/' !== $url[1])) {
+                return true;
+            }
+
+            $home = home_url('/');
+            $home_host = wp_parse_url($home, PHP_URL_HOST);
+            $target_host = wp_parse_url($url, PHP_URL_HOST);
+
+            return !empty($home_host) && !empty($target_host) && strtolower($home_host) === strtolower($target_host);
+        }
+
         public static function add_redirect($source, $target, $code = 301) {
             self::$last_error = '';
 
@@ -97,27 +148,26 @@ if (!class_exists('GoPixel_Redirections')) {
             }
 
             $redirects = self::get_redirects();
-            // esc_url_raw() keeps the percent-encoded bytes of a non-English slug;
-            // sanitize_text_field() dropped them and left a rule for /2026/12 only.
-            $source = untrailingslashit(esc_url_raw(trim((string) $source)));
+            $source = self::normalize_source($source);
             if ('' === $source) {
                 self::$last_error = 'source';
                 return false;
             }
-            if ('/' !== substr($source, 0, 1)) {
-                $source = '/' . $source;
-            }
 
             // Changing a slug A->B and later back to A leaves rules A->B and B->A,
             // which redirect each other forever. Drop the rule that now points at A.
-            if (!$is_status_only) {
+            // Only a target on this site can close such a loop: an external target
+            // must not delete an unrelated local rule that shares its path.
+            if (!$is_status_only && self::is_local_target($target)) {
                 $target_path = self::request_path($target);
-                foreach ($redirects as $key => $rule) {
-                    if (!isset($rule['code']) || in_array((int) $rule['code'], array(410, 451), true)) {
-                        continue;
-                    }
-                    if (self::request_path(isset($rule['source']) ? $rule['source'] : '') === $target_path) {
-                        unset($redirects[$key]);
+                if ('' !== $target_path && '/' !== $target_path) {
+                    foreach ($redirects as $key => $rule) {
+                        if (!isset($rule['code']) || in_array((int) $rule['code'], array(410, 451), true)) {
+                            continue;
+                        }
+                        if (self::request_path(isset($rule['source']) ? $rule['source'] : '') === $target_path) {
+                            unset($redirects[$key]);
+                        }
                     }
                 }
             }
