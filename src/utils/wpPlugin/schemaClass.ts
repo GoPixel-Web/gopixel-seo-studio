@@ -305,13 +305,9 @@ if (!class_exists('GoPixel_Schema')) {
                     return self::build_webpage_schema($type, $permalink, $title, $desc);
 
                 case 'FactCheck':
-                    return array(
-                        '@type'         => 'ClaimReview',
-                        '@id'           => $permalink . '#factcheck',
-                        'claimReviewed' => $title,
-                        'url'           => $permalink,
-                        'author'        => array('@id' => home_url('/#organization')),
-                    );
+                    // A ClaimReview needs a reviewRating and a claim. Google rejects
+                    // an item without them, so the page is published as a WebPage.
+                    return self::build_webpage_schema($type, $permalink, $title, $desc);
 
                 case 'DiscussionForumPosting':
                     return array(
@@ -431,6 +427,10 @@ if (!class_exists('GoPixel_Schema')) {
                     return self::build_webpage_schema($type, $permalink, $title, $desc);
 
                 case 'ImageObject':
+                    // An ImageObject without a URL has nothing to describe.
+                    if ('' === $image_url) {
+                        return self::build_webpage_schema($type, $permalink, $title, $desc);
+                    }
                     return array(
                         '@type'      => 'ImageObject',
                         '@id'        => $permalink . '#primaryimage',

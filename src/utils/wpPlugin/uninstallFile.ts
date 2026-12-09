@@ -93,5 +93,9 @@ foreach ($gopixel_plain_meta as $gopixel_meta_key) {
 // Options in another plugin's namespace (rank_math_* and similar) are never
 // deleted, even when a legacy GoPixel build wrote them.
 
+// Queued IndexNow submissions. wp_unschedule_hook() removes the events that carry
+// a URL argument; wp_clear_scheduled_hook() without args would leave them behind.
+wp_unschedule_hook('gopixel_indexnow_submit');
+
 wp_cache_flush();
 `;

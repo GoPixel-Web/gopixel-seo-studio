@@ -295,8 +295,12 @@ if (!class_exists('GoPixel_Admin')) {
                 $urls_raw = (isset($_POST['indexnow_urls']) ? sanitize_textarea_field(wp_unslash($_POST['indexnow_urls'])) : '');
                 $urls = array_filter(array_map('trim', explode("\\n", $urls_raw)));
                 if (!empty($urls) && class_exists('GoPixel_Instant_Indexing')) {
-                    GoPixel_Instant_Indexing::submit_urls($urls);
-                    add_settings_error('gopixel_messages', 'index_submitted', __('URLs submitted successfully via IndexNow API.', 'gopixel-seo-studio'), 'updated');
+                    // Report the answer the endpoint gave, not a fixed success text.
+                    if (GoPixel_Instant_Indexing::submit_urls($urls)) {
+                        add_settings_error('gopixel_messages', 'index_submitted', __('IndexNow accepted the URLs. The HTTP response is in the log below.', 'gopixel-seo-studio'), 'updated');
+                    } else {
+                        add_settings_error('gopixel_messages', 'index_failed', __('IndexNow did not accept the URLs. Check the log below and make sure the key file is public.', 'gopixel-seo-studio'), 'error');
+                    }
                 }
             }
 
@@ -391,6 +395,8 @@ if (!class_exists('GoPixel_Admin')) {
                         add_settings_error('gopixel_messages', 'gopixel_redirect_added', __('Redirection rule added successfully!', 'gopixel-seo-studio'), 'updated');
                     } elseif ('limit' === GoPixel_Redirections::$last_error) {
                         add_settings_error('gopixel_messages', 'gopixel_redirect_limit', __('The redirection list is full (500 rules). Delete a rule before adding another.', 'gopixel-seo-studio'), 'error');
+                    } elseif ('self' === GoPixel_Redirections::$last_error) {
+                        add_settings_error('gopixel_messages', 'gopixel_redirect_self', __('A rule cannot redirect a URL to itself. Choose a different destination.', 'gopixel-seo-studio'), 'error');
                     } else {
                         add_settings_error('gopixel_messages', 'gopixel_redirect_bad_target', __('The destination must be an absolute http(s) URL or a site-relative path.', 'gopixel-seo-studio'), 'error');
                     }

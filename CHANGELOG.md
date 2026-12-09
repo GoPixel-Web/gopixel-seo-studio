@@ -2,7 +2,26 @@
 
 All notable changes to GoPixel SEO Studio are documented here.
 
-This file covers the **v4.0.14 Beta → v4.1.6 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+This file covers the **v4.0.14 Beta → v4.1.7 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+
+## [4.1.7] — 2026-12-09 — Audit polish
+
+WordPress Plugin Check on the packaged ZIP, run on WordPress 7.2: **0 errors, 0 warnings**.
+
+### Fixed
+
+- The manual Instant Indexing screen reports what `submit_urls()` returned instead of a fixed "submitted successfully" notice. An accepted batch says the endpoint accepted it; a failed one shows an error and points at the log and the key file.
+- `add_redirect()` refuses a rule whose target path equals its own source path. A rule from `/a` to `/a` used to loop in the browser forever; it now fails with the `self` error and the admin screen explains why.
+- The document title checks `is_front_page()` before `is_home()`. With a static front page, the blog posts page now uses its own page title (`Blog – Site`) instead of the site name and tagline.
+- `with_page_number()` puts the saved separator before the page number, so a paged archive reads `Category – Site – Page 2` instead of `Category – Site Page 2`.
+- Deactivation and uninstall call `wp_unschedule_hook( 'gopixel_indexnow_submit' )`, so no queued IndexNow submission survives a plugin stop or removal. `wp_clear_scheduled_hook()` with no arguments would leave the events that carry a URL argument.
+- A `FactCheck` type is published as a valid `WebPage` with `additionalType`, because Google requires a rating and a claim on `ClaimReview` and the plugin holds neither.
+- An `ImageObject` type on a post with no featured image is published as a valid `WebPage` instead of an `ImageObject` with an empty `contentUrl`.
+
+### Changed
+
+- The readme short description says "48 schema type presets", the same wording the description section already uses.
+- Version strings, `Stable tag`, `package.json` and the readme changelog and upgrade notice are 4.1.7.
 
 ## [4.1.6] — 2026-12-09 — Second-audit fixes
 

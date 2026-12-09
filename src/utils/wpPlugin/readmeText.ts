@@ -4,11 +4,11 @@ Tags: seo, schema, sitemap, ai visibility, llms.txt
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.1.6
+Stable tag: 4.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Modular SEO plugin for WordPress: 48 schema types, XML and news sitemaps, AI visibility, LLMs.txt, redirects, and a built-in site audit.
+Modular SEO plugin for WordPress: 48 schema type presets, XML and news sitemaps, AI visibility, LLMs.txt, redirects, and a built-in site audit.
 
 == Description ==
 
@@ -23,7 +23,7 @@ TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP,
 * **Site-Wide SEO Analyzer**: 14-point technical, basic SEO, performance, security, and AI readiness scanner inside WordPress Admin.
 * **404 Monitor**: Throttled 404 logging with referers, hit counts, and 1-click 301 redirect creation.
 * **Redirections Manager**: 301, 302, 307, 410, and 451 redirects with exact URL matching plus automatic slug-change redirects.
-* **Complete Schema (Structured Data)**: 48 Schema.org JSON-LD type presets (plus a Custom raw JSON-LD option), including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement. A type whose required fields the site does not hold (FAQPage, HowTo, QAPage, ItemList, Event, JobPosting, Review, Recipe) is published as a valid WebPage entity, so the page stays in the graph without made-up values.
+* **Complete Schema (Structured Data)**: 48 Schema.org JSON-LD type presets (plus a Custom raw JSON-LD option), including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement. A type whose required fields the site does not hold (FAQPage, HowTo, QAPage, ItemList, Event, JobPosting, Review, Recipe, FactCheck, ImageObject) is published as a valid WebPage entity, so the page stays in the graph without made-up values.
 * **LLMs Txt**: Serves clean Markdown \`/llms.txt\` and \`/llms-full.txt\` indexes for AI models.
 * **Link Counter**: Tracks internal outbound, external outbound, and incoming internal links per post with orphan page filtering and a WP Posts admin column.
 * **Image SEO**: Automated missing ALT & Title attribute injection with dynamic variables (\`%title%\`, \`%filename%\`, \`%sitename%\`, \`%focuskw%\`). WordPress core handles the lazy-loading attribute.
@@ -113,6 +113,16 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
 
 == Changelog ==
+
+= 4.1.7 =
+* Fixed: the manual Instant Indexing screen shows the answer IndexNow gave, not a fixed success message.
+* Fixed: a redirection rule that points at its own path is refused, so a rule from /a to /a can no longer loop.
+* Fixed: the blog posts page uses its own page title. A static front page no longer makes the posts page show the site tagline.
+* Fixed: "Page 2" carries the title separator, so a paged archive reads "Category - Site - Page 2".
+* Fixed: deactivation and uninstall remove the queued IndexNow WP-Cron events.
+* Fixed: a FactCheck schema type is published as a valid WebPage entity, because Google needs a rating on ClaimReview.
+* Fixed: an ImageObject without a featured image is published as a valid WebPage entity instead of an empty contentUrl.
+* Changed: the readme calls the 48 entries schema type presets in both places.
 
 = 4.1.6 =
 * Fixed: the Rank Math importer no longer turns stored data into PHP objects. A redirect source list is read as JSON first, and a serialized value is accepted only as an array.
@@ -282,6 +292,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.1.7 =
+Bug-fix release: the Instant Indexing screen reports the real result, a self-redirect is refused, the posts page and paged titles are correct, queued IndexNow events are cleared on deactivation, and FactCheck and ImageObject fall back to a valid WebPage. No settings change.
 
 = 4.1.6 =
 Bug-fix release: unique Table of Contents anchors, the Collapsible setting is honoured, Instant Indexing runs from WP-Cron and skips noindex posts, the sitemap caches its ID list, home and archive titles use the saved separator, and Recipe falls back to a valid WebPage. No settings change.

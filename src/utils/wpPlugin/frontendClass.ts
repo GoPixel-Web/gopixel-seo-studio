@@ -120,13 +120,25 @@ if (!class_exists('GoPixel_Frontend')) {
             $sep     = (is_array($options) && !empty($options['title_separator'])) ? $options['title_separator'] : '-';
             $site    = wp_strip_all_tags((string) get_bloginfo('name'));
 
-            if (is_front_page() || is_home()) {
+            // is_front_page() is checked first: with a static front page the blog
+            // posts page also answers is_home(), and only the front page carries
+            // the tagline. The posts page uses its own page title.
+            if (is_front_page()) {
                 $name    = $site;
                 $tagline = wp_strip_all_tags((string) get_bloginfo('description'));
                 if ('' !== $tagline) {
                     $name .= ' ' . $sep . ' ' . $tagline;
                 }
-                return self::with_page_number($name);
+                return self::with_page_number($name, $sep);
+            }
+
+            if (is_home()) {
+                $posts_page = (int) get_option('page_for_posts');
+                $name       = ($posts_page > 0) ? wp_strip_all_tags((string) get_the_title($posts_page)) : '';
+                if ('' === $name) {
+                    return self::with_page_number($site, $sep);
+                }
+                return self::with_page_number($name . ' ' . $sep . ' ' . $site, $sep);
             }
 
             $archive = '';
@@ -144,17 +156,19 @@ if (!class_exists('GoPixel_Frontend')) {
                 return '';
             }
 
-            return self::with_page_number($archive . ' ' . $sep . ' ' . $site);
+            return self::with_page_number($archive . ' ' . $sep . ' ' . $site, $sep);
         }
 
-        private static function with_page_number($title) {
+        private static function with_page_number($title, $sep) {
             $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
             if ($paged > 1) {
-                $title .= ' ' . sprintf(
+                $page_label = sprintf(
                     /* translators: %d: page number. */
                     __('Page %d', 'gopixel-seo-studio'),
                     $paged
                 );
+                // The separator keeps "Page 2" apart from the site name.
+                $title .= ' ' . $sep . ' ' . $page_label;
             }
             return trim($title);
         }

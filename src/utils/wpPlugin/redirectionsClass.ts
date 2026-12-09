@@ -18,8 +18,8 @@ if (!class_exists('GoPixel_Redirections')) {
         const MAX_REDIRECTS = 500;
 
         /**
-         * Why the last add_redirect() call failed ('target', 'source', 'limit'),
-         * so the admin screen can show the right notice.
+         * Why the last add_redirect() call failed ('target', 'source', 'self',
+         * 'limit'), so the admin screen can show the right notice.
          */
         public static $last_error = '';
 
@@ -151,6 +151,13 @@ if (!class_exists('GoPixel_Redirections')) {
             $source = self::normalize_source($source);
             if ('' === $source) {
                 self::$last_error = 'source';
+                return false;
+            }
+
+            // A rule from /a to /a sends the visitor to the same URL again, so the
+            // browser loops until it stops. Such a rule is refused.
+            if (!$is_status_only && self::is_local_target($target) && self::request_path($source) === self::request_path($target)) {
+                self::$last_error = 'self';
                 return false;
             }
 
