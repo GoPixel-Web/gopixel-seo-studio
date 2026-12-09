@@ -2,7 +2,36 @@
 
 All notable changes to GoPixel SEO Studio are documented here.
 
-This file covers the **v4.0.14 Beta → v4.1.3 final build** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+This file covers the **v4.0.14 Beta → v4.1.4 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+
+## [4.1.4] — 2026-12-09 — Review release
+
+WordPress Plugin Check on the packaged ZIP: **0 errors, 0 warnings**.
+
+### Fixed
+
+- The XML sitemap paginates. A large site now gets `post-sitemap2.xml`, `post-sitemap3.xml` and so on from the `items_per_page` setting instead of a silent cut at the first batch.
+- The sitemap index lists every part with its own last-modified time, and every entry uses `get_post_modified_time('c', true)` so the time is UTC and not the local clock with a `+00:00` label.
+- `/wp-sitemap.xml` from WordPress core is off while the sitemap module is active, so one sitemap set is published.
+- `og:title`, `og:description`, `twitter:title`, `twitter:description` and the schema title and description run through `replace_vars()`. A custom title such as `%title% %sep% %sitename%` no longer shows raw on the live site.
+- Schema entities no longer carry values the plugin invents. FAQPage, HowTo and QAPage output name, description and URL only; Event has no start date; JobPosting has no employment type; ItemList has no item list; AudioObject has no encoding format.
+- Redirections keep percent-encoded paths. `esc_url_raw()` stores and compares the decoded path, so a Hindi or Arabic slug is a rule for that slug, not for the date archive, and the 404 log records the real URL.
+- `add_redirect()` deletes the rule whose source equals the new target, so A→B and then B→A can no longer loop.
+- The rewrite rules flush at `init` priority 99, after the modules add their routes. `/sitemap_index.xml` and `/llms.txt` no longer 404 after an update.
+- The canonical URL on a paged post follows WordPress: `user_trailingslashit(trailingslashit($url) . $paged)`, with `max(page, cpage)` for comment pages.
+- The robots.txt output emits a `User-agent` group only for blocked bots. Allowed bots inherit `User-agent: *`, so they keep the `/wp-admin/` and custom Disallow rules.
+- The 404 log uses `wp_get_raw_referer()`, so an external broken backlink is recorded instead of "Direct".
+- The `llms.txt` `<link>` tag prints only while the LLMs.txt module is on.
+- The Image SEO lazy-load option, code and checkbox are removed. WordPress core handles lazy loading, and the plugin no longer marks the hero image lazy.
+- The avatar and the breadcrumb HTML are escaped, and `Active`, `Inactive` and `Orphan Page` are translated.
+
+### Changed
+
+- Instant Indexing is off by default, and the Bing sitemap ping is removed. The endpoint answered HTTP 410, so the ping could not work.
+- Sitemap settings that did nothing are removed: the image, video and web story toggles, and `auto_generate_slug`. `items_per_page` and `exclude_empty_terms` now take effect.
+- The `[toc]` and `[author_box]` shortcode aliases are removed. Use `[gopixel_toc]` and `[gopixel_author_box]`.
+- Plugin readme: `Tested up to: 7.2`, `Stable tag: 4.1.4`, a 4.1.4 changelog section and a matching upgrade notice.
+- `package.json` version is 4.1.4, the same as the plugin.
 
 ## [4.1.3] — 2026-12-07 — Final build
 
@@ -127,4 +156,4 @@ WordPress Plugin Check on the packaged ZIP: **0 errors, 0 warnings** (the 4.1.2 
 
 ## Release status
 
-4.1.3 is the current release: the final build of the 4.1 line, feature-complete and tested on WordPress 6.1.1 and 7.1.5 with PHP 7.4, 8.3 and 8.4. There is no support SLA. As with any SEO plugin, install the update on a staging copy first and keep a verified restorable backup, then review redirects, robots directives, schema and sitemap output before enabling a module on a live site.
+4.1.4 is the current release. It keeps the 4.1 feature set and adds the fixes from the third-party review. The code was tested on WordPress 6.1.1 and 7.1.5 with PHP 7.4, 8.3 and 8.4; the WordPress 7.2 target is in the plugin readme but a 7.2 install was not run for this build. There is no support SLA. As with any SEO plugin, install the update on a staging copy first and keep a verified restorable backup, then review redirects, robots directives, schema and sitemap output before enabling a module on a live site.
