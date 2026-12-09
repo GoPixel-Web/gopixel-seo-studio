@@ -120,12 +120,19 @@ if (!class_exists('GoPixel_Interlinking')) {
                     $pattern = '~\\b(' . $escaped_kw . ')\\b~i';
 
                     if (preg_match($pattern, $part)) {
+                        // One rel attribute only. A second one is ignored by the
+                        // browser, so "new tab" plus "nofollow" would drop nofollow.
                         $attrs = '';
+                        $rel   = array();
                         if (!empty($rule['new_tab'])) {
-                            $attrs .= ' target="_blank" rel="noopener"';
+                            $attrs .= ' target="_blank"';
+                            $rel[]  = 'noopener';
                         }
                         if (!empty($rule['nofollow'])) {
-                            $attrs .= ' rel="nofollow"';
+                            $rel[] = 'nofollow';
+                        }
+                        if (!empty($rel)) {
+                            $attrs .= ' rel="' . esc_attr(implode(' ', $rel)) . '"';
                         }
 
                         $replacement = '<a href="' . esc_url($target_url) . '"' . $attrs . ' class="gopixel-auto-link">$1</a>';

@@ -18,12 +18,28 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
     class GoPixel_Instant_Indexing {
 
         public static function init() {
-            add_action('publish_post', array(__CLASS__, 'auto_submit_on_publish'), 20, 2);
-            add_action('publish_page', array(__CLASS__, 'auto_submit_on_publish'), 20, 2);
+            // Every public post type is covered, so a custom post type and a
+            // WooCommerce product are submitted too, not only posts and pages.
+            foreach (self::indexable_post_types() as $type) {
+                add_action('publish_' . $type, array(__CLASS__, 'auto_submit_on_publish'), 20, 2);
+            }
             add_action('init', array(__CLASS__, 'serve_api_key_file'));
             // The publish request queues the submission, so saving a post never
             // waits for IndexNow. WP-Cron runs the queued event a minute later.
             add_action('gopixel_indexnow_submit', array(__CLASS__, 'submit_urls'), 10, 1);
+        }
+
+        /**
+         * The public post types that carry a front-end URL. Attachments are left
+         * out because their permalink is the file, not a page.
+         */
+        private static function indexable_post_types() {
+            $types = get_post_types(array('public' => true), 'names');
+            if (!is_array($types) || empty($types)) {
+                return array('post', 'page');
+            }
+            unset($types['attachment']);
+            return array_values($types);
         }
 
         /**
@@ -83,6 +99,12 @@ if (!class_exists('GoPixel_Instant_Indexing')) {
 
         public static function auto_submit_on_publish($post_id, $post) {
             if (!$post || 'publish' !== $post->post_status) {
+                return;
+            }
+
+            // "Discourage search engines" is on, so this is a staging or private
+            // site. A submission would publish a URL that must not be indexed.
+            if (!get_option('blog_public')) {
                 return;
             }
 

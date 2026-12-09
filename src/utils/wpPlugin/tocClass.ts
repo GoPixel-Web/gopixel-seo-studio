@@ -64,8 +64,9 @@ if (!class_exists('GoPixel_TOC')) {
             $max_depth  = intval($options['depth']);
             if ($max_depth < 2) $max_depth = 3;
 
-            // Pattern for H2, H3, H4
-            $pattern = '~<h([2-4])(.*?)>(.*?)</h[2-4]>~i';
+            // Pattern for H2, H3, H4. The 's' flag lets a heading text that
+            // spans more than one line match.
+            $pattern = '~<h([2-4])(.*?)>(.*?)</h[2-4]>~is';
 
             $content = preg_replace_callback($pattern, function($matches) use ($max_depth, &$used_ids) {
                 $level = intval($matches[1]);
@@ -224,7 +225,7 @@ if (!class_exists('GoPixel_TOC')) {
         private function extract_headings_from_raw($content, $max_depth) {
             $this->headings = array();
             $used_ids = array();
-            $pattern  = '~<h([2-4])(.*?)>(.*?)</h[2-4]>~i';
+            $pattern  = '~<h([2-4])(.*?)>(.*?)</h[2-4]>~is';
             if (preg_match_all($pattern, $content, $matches, PREG_SET_ORDER)) {
                 foreach ($matches as $m) {
                     $level = intval($m[1]);

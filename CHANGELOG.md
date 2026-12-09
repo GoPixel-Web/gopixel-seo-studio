@@ -2,7 +2,23 @@
 
 All notable changes to GoPixel SEO Studio are documented here.
 
-This file covers the **v4.0.14 Beta → v4.1.7 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+This file covers the **v4.0.14 Beta → v4.1.8 review release** range. It mirrors the `== Changelog ==` sections the plugin generates into its own `readme.txt` (`src/utils/wpPlugin/readmeText.ts`), which stays the source of truth for the WordPress.org listing. The project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses the plugin version in `src/utils/wpPlugin/mainPlugin.ts`. Versions **4.0.4** and **4.0.6** were never published.
+
+## [4.1.8] — 2026-12-09 — Final-audit fixes
+
+WordPress Plugin Check on the packaged ZIP, run on WordPress 7.2: **0 errors, 0 warnings**.
+
+### Fixed
+
+- An auto link whose rule sets both "new tab" and "nofollow" gets one `rel` attribute, `rel="noopener nofollow"`. The old code wrote two `rel` attributes, and a browser keeps only the first, so nofollow was silently dropped.
+- `GoPixel_TOC` matches a heading whose text spans more than one line. Both heading patterns carry the `s` flag, so the description and the shortcode path find the same headings.
+- Instant Indexing registers `publish_{$post_type}` for every public post type instead of `publish_post` and `publish_page` only, so a custom post type and a WooCommerce product are submitted. Attachments are left out.
+- The 404 log redirect link is built with `esc_url()` around the `urlencode()` value.
+
+### Changed
+
+- `auto_submit_on_publish()` returns early when `blog_public` is off, so a staging site or a site set to discourage search engines does not send a URL to IndexNow.
+- Version strings, `Stable tag`, `package.json` and the readme changelog and upgrade notice are 4.1.8.
 
 ## [4.1.7] — 2026-12-09 — Audit polish
 

@@ -1461,7 +1461,7 @@ if (!class_exists('GoPixel_Admin')) {
                                             <small style="color:#64748b;"><?php echo esc_html(!empty($log['last_accessed']) ? $log['last_accessed'] : '&mdash;'); ?></small>
                                         </td>
                                         <td style="text-align:right;">
-                                            <a href="?page=gopixel-redirections&tab=redirects&prefill_source=<?php echo urlencode($log['uri']); ?>" class="button button-primary button-small">
+                                            <a href="<?php echo esc_url('?page=gopixel-redirections&tab=redirects&prefill_source=' . urlencode($log['uri'])); ?>" class="button button-primary button-small">
                                                 <?php esc_html_e('Redirect 301', 'gopixel-seo-studio'); ?> &rarr;
                                             </a>
                                         </td>

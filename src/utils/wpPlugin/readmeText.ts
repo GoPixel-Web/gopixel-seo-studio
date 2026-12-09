@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, ai visibility, llms.txt
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.1.7
+Stable tag: 4.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,13 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Site-Wide SEO Analyzer, showing the overall score and every check that failed or passed with its recommended fix.
 
 == Changelog ==
+
+= 4.1.8 =
+* Fixed: an auto link with both "new tab" and "nofollow" gets one rel attribute, so the browser no longer drops nofollow.
+* Fixed: the Table of Contents finds a heading whose text spans more than one line.
+* Fixed: Instant Indexing submits every public post type, so a custom post type and a WooCommerce product are sent to IndexNow too.
+* Changed: Instant Indexing does not submit while "Discourage search engines" is on, so a staging site stays out of the index.
+* Changed: the 404 log redirect link is passed through esc_url().
 
 = 4.1.7 =
 * Fixed: the manual Instant Indexing screen shows the answer IndexNow gave, not a fixed success message.
@@ -292,6 +299,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.1.8 =
+Bug-fix release: a nofollow auto link keeps its rel attribute, a multi-line Table of Contents heading is found, and Instant Indexing covers custom post types and skips a site where search engines are discouraged. No settings change.
 
 = 4.1.7 =
 Bug-fix release: the Instant Indexing screen reports the real result, a self-redirect is refused, the posts page and paged titles are correct, queued IndexNow events are cleared on deactivation, and FactCheck and ImageObject fall back to a valid WebPage. No settings change.
