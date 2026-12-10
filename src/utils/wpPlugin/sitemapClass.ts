@@ -38,7 +38,25 @@ if (!class_exists('GoPixel_Sitemap')) {
             // video, image, news and web story sitemaps and serve the post sitemap instead.
             // Each map is split into post-sitemap.xml, post-sitemap2.xml, ... so a
             // large site keeps every URL in the sitemap instead of the first 100.
-            add_rewrite_rule('^(post|page|product|category)-sitemap([0-9]*)\\.xml$', 'index.php?gopixel_sitemap=$matches[1]&gopixel_sitemap_page=$matches[2]', 'top');
+            $types = array_merge(self::get_sitemap_post_types(), array('category'));
+            add_rewrite_rule(
+                '^(' . implode('|', array_map('preg_quote', $types)) . ')-sitemap([0-9]*)\\.xml$',
+                'index.php?gopixel_sitemap=$matches[1]&gopixel_sitemap_page=$matches[2]',
+                'top'
+            );
+
+            // A module toggle (bbPress forums) changes the type list, and stored rules
+            // only change after a flush. Flush once each time the list changes, and do
+            // it on wp_loaded so every rule from init is in the compiled set.
+            $hash = md5(implode('|', $types));
+            if (get_option('gopixel_sitemap_types_hash') !== $hash) {
+                update_option('gopixel_sitemap_types_hash', $hash);
+                add_action('wp_loaded', array(__CLASS__, 'flush_rules'));
+            }
+        }
+
+        public static function flush_rules() {
+            flush_rewrite_rules(false);
         }
 
         /**
@@ -69,7 +87,11 @@ if (!class_exists('GoPixel_Sitemap')) {
             if (post_type_exists('product')) {
                 $types[] = 'product';
             }
-            return $types;
+
+            // Modules add their own public types here (bbPress forums and topics).
+            $types = apply_filters('gopixel_seo_sitemap_post_types', $types);
+            $types = array_map('sanitize_key', (array) $types);
+            return array_values(array_unique(array_filter($types)));
         }
 
         public static function register_query_vars($vars) {

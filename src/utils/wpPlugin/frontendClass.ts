@@ -232,13 +232,24 @@ if (!class_exists('GoPixel_Frontend')) {
                 $og_title = wp_get_document_title();
                 $og_desc = get_bloginfo('description');
                 $og_url = $canonical;
-                if (empty($og_url)) {
-                    $path = isset($_SERVER['REQUEST_URI']) ? strtok(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])), '?') : '/';
-                    $og_url = home_url($path);
-                }
                 $og_type = 'website';
                 $og_img = get_site_icon_url(512);
             }
+
+            // Virtual pages (BuddyPress members, bbPress profiles) are singular but
+            // have no permalink, so the canonical is empty. Fall back to the
+            // requested URL instead of printing an empty og:url.
+            if (empty($og_url)) {
+                $path = isset($_SERVER['REQUEST_URI']) ? strtok(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])), '?') : '/';
+                $og_url = home_url($path);
+            }
+
+            // Modules (BuddyPress) replace these values for their virtual pages, so
+            // the page carries one og:type and one og:url instead of two.
+            $og_type  = apply_filters('gopixel_seo_og_type', $og_type, $post);
+            $og_title = apply_filters('gopixel_seo_og_title', $og_title, $post);
+            $og_desc  = apply_filters('gopixel_seo_og_description', $og_desc, $post);
+            $og_url   = apply_filters('gopixel_seo_og_url', $og_url, $post);
 
             echo '<meta property="og:locale" content="' . esc_attr($locale) . '">' . "\\n";
             echo '<meta property="og:type" content="' . esc_attr($og_type) . '">' . "\\n";

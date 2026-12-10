@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.0
+Stable tag: 4.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -120,6 +120,11 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Content AI screen, which writes a title, a meta description or a keyword list from one focus keyword.
 
 == Changelog ==
+
+= 4.3.1 =
+* Added: the gopixel_seo_og_type, gopixel_seo_og_title, gopixel_seo_og_description and gopixel_seo_og_url filters. An add-on plugin replaces those values on its own pages, so a page carries one og:type tag.
+* Added: the gopixel_seo_sitemap_post_types filter. An add-on plugin adds its public post types to the XML sitemap.
+* Fixed: a page with no permalink, such as a BuddyPress member page, printed an empty og:url. It now uses the requested URL.
 
 = 4.3.0 =
 * Changed: the plugin is split in two. Twelve modules moved to the separate GoPixel SEO Pro add-on: AI Visibility, SEO Analyzer, News Sitemap, Video Sitemap, Google Web Stories, Podcast, ACF, AMP, bbPress, BuddyPress, WooCommerce and Smart Interlinking.
@@ -321,6 +326,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.1 =
+Small release: two filters for add-on plugins and a correct og:url on pages without a permalink. No settings change.
 
 = 4.3.0 =
 Split release: twelve modules moved to the GoPixel SEO Pro add-on and no longer run in the free plugin. Install the add-on to keep them. Your saved settings are kept.
