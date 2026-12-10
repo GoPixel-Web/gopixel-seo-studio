@@ -575,7 +575,6 @@ if (!class_exists('GoPixel_Admin')) {
                         <div>
                             <h1 style="color:#fff;margin:0 0 6px 0;font-size:22px;">GoPixel SEO Studio &mdash; v<?php echo esc_html(GOPIXEL_SEO_VERSION); ?></h1>
                             <p style="margin:0;color:#94a3b8;font-size:13px;">Toggle modules below to dynamically load hooks and show/hide submenus in your WordPress sidebar &middot; <?php echo (int) $enabled_count; ?> of <?php echo (int) $available_count; ?> active</p>
-                            <p style="margin:8px 0 0 0;font-size:13px;"><a href="https://tastewp.com" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;font-weight:700;text-decoration:underline;">Try it out on a free dummy site &rarr;</a></p>
                         </div>
                         <form method="post" style="display:flex;gap:8px;">
                             <?php wp_nonce_field('gopixel_modules_nonce'); ?>

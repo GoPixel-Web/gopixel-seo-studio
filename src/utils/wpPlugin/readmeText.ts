@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.1
+Stable tag: 4.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,10 +13,6 @@ Modular SEO plugin for WordPress: 48 schema type presets, XML sitemaps, LLMs.txt
 == Description ==
 
 GoPixel SEO Studio 4.3 is engineered by GoPixel (Developer: Kiran Mishra) with a zero-bloat modular architecture. Toggle any module card on or off from the GoPixel SEO Dashboard to dynamically load only the hooks and WordPress Admin submenus you need.
-
-**Try it out on a free dummy site:** [tastewp.com](https://tastewp.com)
-
-TasteWP spins up a disposable WordPress install in your browser. Upload the ZIP, activate the plugin and test every module on a scratch site before it goes anywhere near a real WordPress installation. GoPixel receives nothing from that site and the link carries no tracking code.
 
 === 15 Modules ===
 * **XML Sitemap**: Full \`/sitemap_index.xml\` with post, page, taxonomy and image sitemaps, plus correct \`lastmod\` values and canonical URLs.
@@ -83,12 +79,11 @@ Search engine verification codes for Google, Bing, Baidu, Yandex and Pinterest a
 
 == Installation ==
 
-1. Want to try before installing? Launch a free disposable WordPress site at https://tastewp.com and upload the ZIP there.
-2. Download \`gopixel-seo-studio.zip\`.
-3. In your WordPress Admin Dashboard, navigate to **Plugins > Add New > Upload Plugin**.
-4. Upload \`gopixel-seo-studio.zip\` and click **Install Now**, then **Activate Plugin**.
-5. Open **GoPixel SEO Studio** in the WordPress sidebar to toggle your desired modules on or off.
-6. Visit **Settings > Permalinks** and click **Save Changes** once if activating a new sitemap route. The GoPixel SEO Pro add-on uses the same step for its news, video and web story sitemaps.
+1. Download \`gopixel-seo-studio.zip\`.
+2. In your WordPress Admin Dashboard, navigate to **Plugins > Add New > Upload Plugin**.
+3. Upload \`gopixel-seo-studio.zip\` and click **Install Now**, then **Activate Plugin**.
+4. Open **GoPixel SEO Studio** in the WordPress sidebar to toggle your desired modules on or off.
+5. Visit **Settings > Permalinks** and click **Save Changes** once if activating a new sitemap route. The GoPixel SEO Pro add-on uses the same step for its news, video and web story sitemaps.
 
 == Frequently Asked Questions ==
 
@@ -120,6 +115,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Content AI screen, which writes a title, a meta description or a keyword list from one focus keyword.
 
 == Changelog ==
+
+= 4.3.2 =
+* Removed: the trial-site link in the Modules screen header, the desktop app and the readme. The plugin no longer points anyone at a third-party test site.
 
 = 4.3.1 =
 * Added: the gopixel_seo_og_type, gopixel_seo_og_title, gopixel_seo_og_description and gopixel_seo_og_url filters. An add-on plugin replaces those values on its own pages, so a page carries one og:type tag.
@@ -213,10 +211,8 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 
 = 4.1.0-rc.5 =
 * Fixed: the 4.1.0-rc.4 upgrade notice described the Elementor document settings fix, which shipped in 4.1.0-rc.3, instead of the 4.1.0-rc.4 changes. It now matches its changelog section.
-* Changed: the TasteWP links in the desktop app no longer carry a referral code. Plugin code is unchanged from 4.1.0-rc.4.
-
 = 4.1.0-rc.4 =
-* Fixed: WordPress.org plugin directory compliance. The readme now carries five tags instead of sixteen, documents every external service the plugin can contact, drops the TasteWP referral code, credits only a real WordPress.org contributor, and no longer repeats the Author and Author URI headers that belong in the plugin file. The readme also reports the plugin as tested up to WordPress 7.1 and gained the FAQ and Upgrade Notice sections.
+* Fixed: WordPress.org plugin directory compliance. The readme now carries five tags instead of sixteen, documents every external service the plugin can contact, credits only a real WordPress.org contributor, and no longer repeats the Author and Author URI headers that belong in the plugin file. The readme also reports the plugin as tested up to WordPress 7.1 and gained the FAQ and Upgrade Notice sections.
 * Fixed: "Delete all data on uninstall" now removes only this plugin's own option names instead of every option that starts with gopixel_, so an unrelated plugin using that prefix keeps its settings.
 * Changed: the "another SEO plugin is active" notice on the GoPixel screens can be dismissed.
 
@@ -262,9 +258,6 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * Added: a GoPixel SEO panel in the Elementor page settings with title, description, focus keyword, canonical, robots, schema type and custom JSON, saved to the same meta keys as the SEO dashboard.
 * Added: a floating GoPixel SEO panel for the Divi, SeedProd, Beaver Builder and Bricks Builder editors with the same fields, AJAX saving and a refreshed score.
 * Added: the Gutenberg sidebar and the classic metabox now list every supported schema type and show a custom JSON-LD box when Custom is selected.
-
-= 4.0.11 =
-* Added: a "try it out on your free dummy site" link (TasteWP) in the plugin description, the installation steps and the dashboard header, so the plugin can be tested on a disposable WordPress install before it goes near a real site.
 
 = 4.0.10 =
 * Fixed: WooCommerce product pages no longer carry an extra Article entity next to WooCommerce's Product schema; the WebSite, Organization and Breadcrumb entities are kept.
@@ -326,6 +319,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.2 =
+Small release: the trial-site link is gone from the plugin screen and the readme. No settings change.
 
 = 4.3.1 =
 Small release: two filters for add-on plugins and a correct og:url on pages without a permalink. No settings change.

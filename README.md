@@ -24,17 +24,11 @@
   &nbsp;
   <a href="GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf"><img src="https://img.shields.io/badge/Read-Launch_Guide-0f172a?style=for-the-badge" alt="Read the launch guide" /></a>
   &nbsp;
-  <a href="https://tastewp.com/r/0Ju0wOa5"><img src="https://img.shields.io/badge/Try_it_free-TasteWP_dummy_site-22c55e?style=for-the-badge" alt="Try GoPixel SEO Studio on a free TasteWP dummy site" /></a>
 </p>
 
 <div align="center">
   <img src="screenshots/banner.png" alt="GoPixel SEO Studio — modular WordPress SEO for the AI-search era" width="100%" />
 </div>
-
-> ### 🚀 Try it out on your free dummy site
-> **Click here => [https://tastewp.com](https://tastewp.com/r/0Ju0wOa5)**
->
-> TasteWP spins up a disposable WordPress install in your browser. Upload `gopixel-seo-studio.zip`, switch the modules on and test them on a scratch site — no hosting, no database and no risk to a real WordPress install.
 
 > **Stable release.** GoPixel SEO Studio 4.2.0 adds the hooks that a Pro add-on needs: the `gopixel_seo_modules` and `gopixel_seo_module_defaults` filters, so an add-on plugin adds its modules to the same Modules screen, and `GoPixel_SEO_Studio_Plugin::is_pro()`. No module changed and no setting moved, so every module keeps its state. The 4.1 fixes stay in place: Instant Indexing covers custom post types and WooCommerce products, a nofollow auto link keeps its `rel` attribute, and a Table of Contents heading that spans more than one line is found. Tested on WordPress 6.1.1 and 7.2 with PHP 7.4, 8.3 and 8.4. As with any SEO plugin, install the update on a staging copy first and keep a verified backup you can restore — the plugin writes redirects, meta values and imported data, and it has no rollback. Review the [limitations](#limitations-and-known-issues) below before enabling a module on a live site.
 
@@ -62,7 +56,6 @@ The 4.2.0 release ships **27 dashboard modules**, **48 Schema.org JSON-LD type s
 | **Package** | [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip) · [v4.2.0 release](https://github.com/GoPixel-Web/gopixel-seo-studio/releases/tag/v4.2.0) |
 | **Builder support** | Elementor · Divi · SeedProd · Beaver Builder · Bricks Builder · Gutenberg · classic editor |
 | **Launch guide** | [`GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf`](GoPixel-SEO-Studio-v4.0.8-Beta-Launch-Guide.pdf) |
-| **Free demo site** | [Try it out on your free dummy site](https://tastewp.com/r/0Ju0wOa5) |
 
 ---
 
@@ -84,9 +77,8 @@ The 4.2.0 release ships **27 dashboard modules**, **48 Schema.org JSON-LD type s
 
 ### Install the plugin
 
-1. **Try it first (recommended):** [try it out on your free dummy site](https://tastewp.com/r/0Ju0wOa5) — TasteWP launches a disposable WordPress install in the browser.
-2. Download [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip).
-3. In WordPress, go to **Plugins → Add New → Upload Plugin** and upload the ZIP.
+1. Download [`gopixel-seo-studio.zip`](gopixel-seo-studio.zip).
+2. In WordPress, go to **Plugins → Add New → Upload Plugin** and upload the ZIP.
 4. Click **Install Now**, then **Activate Plugin**.
 5. Open **GoPixel SEO Studio** in the WordPress sidebar and enable the modules you need.
 6. Go to **Settings → Permalinks** and click **Save Changes** once to register the sitemap, feed and redirect routes.
