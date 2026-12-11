@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.3
+Stable tag: 4.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,10 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Content AI screen, which writes a title, a meta description or a keyword list from one focus keyword.
 
 == Changelog ==
+
+= 4.3.4 =
+* Changed: a PodcastSeries schema keeps its webFeed only while the Pro Podcast module is switched on. The module class can be loaded while the toggle is off, and in that state the feed address was still published.
+* Changed: dismissing the one-time Pro module notice returns to the same screen without the dismiss and nonce arguments in the address bar.
 
 = 4.3.3 =
 * Changed: the Get Pro link on the locked Pro cards now points at the store by default, so it appears on a site without the add-on. The gopixel_seo_pro_url filter still replaces it.
@@ -326,6 +330,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.4 =
+Small fix: a PodcastSeries publishes its webFeed only while the Pro Podcast module is switched on. No settings change.
 
 = 4.3.3 =
 Bug-fix release: the Get Pro link appears, a PodcastSeries no longer points at a missing feed, and a one-time notice lists the modules that now need the Pro add-on. No settings change.

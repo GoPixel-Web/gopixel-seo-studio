@@ -41,7 +41,7 @@ export const WORDPRESS_PLUGIN_FILES: PluginFile[] = [
     name: 'gopixel-seo-studio.php',
     path: 'gopixel-seo-studio/gopixel-seo-studio.php',
     language: 'php',
-    description: 'Main GoPixel SEO Studio v4.3.3 entry file with centralized toggleable module registry and autoloader.',
+    description: 'Main GoPixel SEO Studio v4.3.4 entry file with centralized toggleable module registry and autoloader.',
     content: MAIN_PLUGIN_PHP,
   },
   {

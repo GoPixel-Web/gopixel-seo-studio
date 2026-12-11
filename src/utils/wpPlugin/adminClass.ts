@@ -248,6 +248,9 @@ if (!class_exists('GoPixel_Admin')) {
             // Dismiss the one-time Pro module notice.
             if (isset($_GET['gopixel_dismiss_pro_notice']) && check_admin_referer('gopixel_dismiss_pro_notice')) {
                 update_option('gopixel_split_notice_seen', 1, false);
+                // Leave no dismiss or nonce argument in the address bar.
+                wp_safe_redirect(remove_query_arg(array('gopixel_dismiss_pro_notice', '_wpnonce')));
+                exit;
             }
 
             if (class_exists('GoPixel_Admin_Pages')) {

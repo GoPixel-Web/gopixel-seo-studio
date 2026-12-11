@@ -379,8 +379,13 @@ if (!class_exists('GoPixel_Schema')) {
                 case 'PodcastSeries':
                     // The /feed/podcast/ route comes from the Pro Podcast module.
                     // Without it, webFeed would point at a 404, so fall back to a
-                    // plain WebPage instead of a broken series.
-                    if (!class_exists('GoPixel_Podcast')) {
+                    // plain WebPage instead of a broken series. The class alone is
+                    // not enough: Pro loads the module class on demand, so it exists
+                    // even while the toggle is off.
+                    $podcast_live = class_exists('GoPixel_Podcast')
+                        && class_exists('GoPixel_SEO_Studio_Plugin')
+                        && GoPixel_SEO_Studio_Plugin::is_module_active('podcast');
+                    if (!$podcast_live) {
                         return self::build_webpage_schema($type, $permalink, $title, $desc);
                     }
                     return array(
