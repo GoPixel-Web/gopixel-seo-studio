@@ -11,6 +11,9 @@ were never published.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 4.3.3 | 2026-12-11 | Audit fixes: the Get Pro link appears without the add-on, `PodcastSeries` keeps `webFeed` only while the Pro Podcast module runs, the include list drops the twelve Pro files, the `%acf(field)%` hint and leftover token are gone, and a one-time notice lists the modules that now need the Pro add-on. |
+| 4.3.2 | 2026-12-10 | The trial-site link is removed from the plugin screen, the download modal, the readme and the README. |
+| 4.3.1 | 2026-12-10 | Open Graph filters, a correct `og:url` on pages without a permalink, and the `gopixel_seo_sitemap_post_types` filter for add-ons. |
 | 4.2.0 | 2026-12-09 | The `gopixel_seo_modules` and `gopixel_seo_module_defaults` filters and `is_pro()`, so a separate Pro add-on registers its modules in the same Modules screen. No module changed and no setting moved. |
 | 4.1.9 | 2026-12-09 | Instant Indexing covers custom post types and WooCommerce products: the publish hooks now register on `init` at priority 99, after other plugins register their post types. |
 | 4.1.8 | 2026-12-09 | A nofollow auto link keeps one `rel` attribute, a multi-line Table of Contents heading is found, IndexNow skips a site that discourages search engines, and the 404 log link is escaped. |

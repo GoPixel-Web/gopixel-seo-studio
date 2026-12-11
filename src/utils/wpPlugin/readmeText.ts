@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.2
+Stable tag: 4.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,13 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 6. The Content AI screen, which writes a title, a meta description or a keyword list from one focus keyword.
 
 == Changelog ==
+
+= 4.3.3 =
+* Changed: the Get Pro link on the locked Pro cards now points at the store by default, so it appears on a site without the add-on. The gopixel_seo_pro_url filter still replaces it.
+* Changed: a PodcastSeries schema keeps its webFeed only while the Pro Podcast module is active; without it the page publishes a plain WebPage, so the data never points at a missing feed.
+* Changed: the plugin include list no longer names the twelve Pro module files.
+* Changed: the SEO title hint names %title% instead of %acf(field)%, and an unresolved %acf(...)% token is removed from the title and description instead of printed.
+* Added: a one-time dismissible notice on the GoPixel screens lists the modules that stopped when their code moved to the Pro add-on, so an update from 4.1.x does not switch them off without a word.
 
 = 4.3.2 =
 * Removed: the trial-site link in the Modules screen header, the desktop app and the readme. The plugin no longer points anyone at a third-party test site.
@@ -319,6 +326,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.3 =
+Bug-fix release: the Get Pro link appears, a PodcastSeries no longer points at a missing feed, and a one-time notice lists the modules that now need the Pro add-on. No settings change.
 
 = 4.3.2 =
 Small release: the trial-site link is gone from the plugin screen and the readme. No settings change.

@@ -41,6 +41,7 @@ $gopixel_options = array(
     'gopixel_legacy_options_migrated',
     'gopixel_module_defaults_migrated',
     'gopixel_credentials_migrated',
+    'gopixel_split_notice_seen',
     'gopixel_sitemap_options',
     'gopixel_news_sitemap_options',
     'gopixel_video_sitemap_options',

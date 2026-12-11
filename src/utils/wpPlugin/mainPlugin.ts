@@ -3,7 +3,7 @@ export const MAIN_PLUGIN_PHP = `<?php
  * Plugin Name:       GoPixel SEO Studio
  * Plugin URI:        https://gopixel.in
  * Description:       Modular WordPress SEO plugin by GoPixel with 15 toggleable modules: XML Sitemap, 404 Monitor, Redirections, 48+ Schema Types, Image SEO, Instant Indexing, Link Counter, LLMs.txt, Local SEO, TOC, Author Box, Analytics, Webmaster Tools, robots.txt and RSS Feed. Twelve more modules ship in the GoPixel SEO Pro add-on.
- * Version:           4.3.2
+ * Version:           4.3.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            GoPixel (Developer: Kiran Mishra)
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('GOPIXEL_SEO_VERSION')) {
-    define('GOPIXEL_SEO_VERSION', '4.3.2');
+    define('GOPIXEL_SEO_VERSION', '4.3.3');
 }
 if (!defined('GOPIXEL_SEO_FILE')) {
     define('GOPIXEL_SEO_FILE', __FILE__);
@@ -68,27 +68,15 @@ $gopixel_includes = array(
     'includes/class-gopixel-local-seo.php',
     'includes/class-gopixel-toc.php',
     'includes/class-gopixel-author-box.php',
-    'includes/class-gopixel-interlinking.php',
     'includes/class-gopixel-elementor.php',
     'includes/class-gopixel-builder-seo.php',
     'includes/class-gopixel-llms-txt.php',
     'includes/class-gopixel-webmaster.php',
     'includes/class-gopixel-file-editor.php',
     'includes/class-gopixel-rss-feed.php',
-    'includes/class-gopixel-video-sitemap.php',
-    'includes/class-gopixel-woocommerce.php',
     'includes/class-gopixel-analytics.php',
     // v4.0 Enterprise Modules
-    'includes/class-gopixel-ai-visibility.php',
-    'includes/class-gopixel-seo-analyzer.php',
     'includes/class-gopixel-link-counter.php',
-    'includes/class-gopixel-news-sitemap.php',
-    'includes/class-gopixel-podcast.php',
-    'includes/class-gopixel-acf.php',
-    'includes/class-gopixel-amp.php',
-    'includes/class-gopixel-bbpress.php',
-    'includes/class-gopixel-buddypress.php',
-    'includes/class-gopixel-web-stories.php',
 );
 
 foreach ($gopixel_includes as $gopixel_inc) {
@@ -873,7 +861,7 @@ if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
                     </p>
                     <p style="margin:0;">
                         <label><strong><?php esc_html_e('SEO Title:', 'gopixel-seo-studio'); ?></strong></label><br/>
-                        <input type="text" name="gopixel_title" value="<?php echo esc_attr($title); ?>" class="large-text" placeholder="Custom SERP title (supports %acf(field)%)" />
+                        <input type="text" name="gopixel_title" value="<?php echo esc_attr($title); ?>" class="large-text" placeholder="Custom SERP title (supports %title%)" />
                     </p>
                     <p style="margin:0;">
                         <label><strong><?php esc_html_e('Meta Description:', 'gopixel-seo-studio'); ?></strong></label><br/>

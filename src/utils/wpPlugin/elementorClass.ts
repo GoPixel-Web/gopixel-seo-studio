@@ -142,7 +142,7 @@ class GoPixel_Elementor {
                 'type'        => \\Elementor\\Controls_Manager::TEXT,
                 'label'       => __('SEO Title', 'gopixel-seo-studio'),
                 'default'     => (string) get_post_meta($post_id, '_gopixel_title', true),
-                'placeholder' => __('Custom SERP title, supports %acf(field)%', 'gopixel-seo-studio'),
+                'placeholder' => __('Custom SERP title, supports %title%', 'gopixel-seo-studio'),
                 'label_block' => true,
             )
         );

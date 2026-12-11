@@ -380,6 +380,10 @@ if (!class_exists('GoPixel_Frontend')) {
             // Lets modules (ACF) resolve their own %acf(field)% variables.
             $output = apply_filters('gopixel_seo_meta_variables', $output, $post->ID);
 
+            // The ACF module lives in the Pro add-on. A leftover %acf(field)% token
+            // must not print as text, so drop whatever no module resolved.
+            $output = preg_replace('/%acf\\([^%)]*\\)%/i', '', (string) $output);
+
             // A post title may contain markup; the title tag and the og:/twitter:
             // attributes are plain text, so strip it instead of escaping it into
             // entities that would then be encoded a second time by esc_attr().

@@ -40,6 +40,7 @@ if (!class_exists('GoPixel_Admin')) {
             add_action('admin_enqueue_scripts', array(__CLASS__, 'enqueue_admin_assets'));
             add_action('admin_init', array(__CLASS__, 'handle_admin_actions'));
             add_action('admin_notices', array(__CLASS__, 'render_seo_plugin_conflict_notice'));
+            add_action('admin_notices', array(__CLASS__, 'render_pro_module_notice'));
 
             // Add SEO Score column to Posts and Pages list table
             $post_types = array('post', 'page');
@@ -71,6 +72,89 @@ if (!class_exists('GoPixel_Admin')) {
             echo '</p><button type="button" class="notice-dismiss"><span class="screen-reader-text">';
             echo esc_html__('Dismiss this notice.', 'gopixel-seo-studio');
             echo '</span></button></div>';
+        }
+
+        /**
+         * Modules that ran in 4.1.x and now live in the Pro add-on, with the class
+         * that has to exist for the module to run. "Smart Interlinking" is here
+         * because it moved to Pro in 4.3.0.
+         */
+        private static function pro_module_map() {
+            return array(
+                'ai_visibility'  => array(__('AI Visibility', 'gopixel-seo-studio'), 'GoPixel_AI_Visibility'),
+                'seo_analyzer'   => array(__('SEO Analyzer', 'gopixel-seo-studio'), 'GoPixel_SEO_Analyzer'),
+                'news_sitemap'   => array(__('News Sitemap', 'gopixel-seo-studio'), 'GoPixel_News_Sitemap'),
+                'video_sitemap'  => array(__('Video Sitemap', 'gopixel-seo-studio'), 'GoPixel_Video_Image_Sitemap'),
+                'web_stories'    => array(__('Google Web Stories', 'gopixel-seo-studio'), 'GoPixel_Web_Stories'),
+                'podcast'        => array(__('Podcast', 'gopixel-seo-studio'), 'GoPixel_Podcast'),
+                'acf'            => array(__('ACF Support', 'gopixel-seo-studio'), 'GoPixel_ACF'),
+                'amp'            => array(__('AMP Support', 'gopixel-seo-studio'), 'GoPixel_AMP'),
+                'bbpress'        => array(__('bbPress Support', 'gopixel-seo-studio'), 'GoPixel_bbPress'),
+                'buddypress'     => array(__('BuddyPress Support', 'gopixel-seo-studio'), 'GoPixel_BuddyPress'),
+                'woocommerce'    => array(__('WooCommerce', 'gopixel-seo-studio'), 'GoPixel_WooCommerce'),
+                'interlinking'   => array(__('Smart Interlinking', 'gopixel-seo-studio'), 'GoPixel_Interlinking'),
+            );
+        }
+
+        /**
+         * Modules still switched on whose code is not loaded any more.
+         */
+        private static function missing_pro_modules() {
+            if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
+                return array();
+            }
+
+            $active = GoPixel_SEO_Studio_Plugin::get_active_modules();
+            $missing = array();
+            foreach (self::pro_module_map() as $slug => $meta) {
+                if (!empty($active[$slug]) && !class_exists($meta[1])) {
+                    $missing[] = $meta[0];
+                }
+            }
+            return $missing;
+        }
+
+        /**
+         * Says once that some modules moved to the Pro add-on. Their settings and
+         * stored data stay, but nothing else in wp-admin shows why they stopped.
+         */
+        public static function render_pro_module_notice() {
+            if (!current_user_can('manage_options') || get_option('gopixel_split_notice_seen')) {
+                return;
+            }
+
+            $screen = get_current_screen();
+            if (!$screen || strpos((string) $screen->id, 'gopixel') === false) {
+                return;
+            }
+
+            $missing = self::missing_pro_modules();
+            if (empty($missing)) {
+                // Nothing to report, so never ask this site again.
+                update_option('gopixel_split_notice_seen', 1, false);
+                return;
+            }
+
+            $pro_url = apply_filters('gopixel_seo_pro_url', 'https://gopixel.in/');
+            $dismiss = wp_nonce_url(add_query_arg('gopixel_dismiss_pro_notice', '1'), 'gopixel_dismiss_pro_notice');
+
+            echo '<div class="notice notice-warning"><p><strong>';
+            echo esc_html__('Some modules now need the GoPixel SEO Pro add-on.', 'gopixel-seo-studio');
+            echo '</strong> ';
+            echo esc_html(
+                sprintf(
+                    /* translators: %s: comma-separated list of module names. */
+                    __('These modules are still switched on, but their code moved to the Pro add-on in 4.3.0, so they are not running now: %s. Their settings and saved data are kept. Install the Pro add-on to run them again.', 'gopixel-seo-studio'),
+                    implode(', ', $missing)
+                )
+            );
+            echo ' ';
+            echo '<a href="' . esc_url($pro_url) . '" target="_blank" rel="noopener noreferrer">';
+            echo esc_html__('Get the Pro add-on', 'gopixel-seo-studio');
+            echo '</a> &middot; ';
+            echo '<a href="' . esc_url($dismiss) . '">';
+            echo esc_html__('Dismiss this notice', 'gopixel-seo-studio');
+            echo '</a></p></div>';
         }
 
         public static function enqueue_admin_assets($hook) {
@@ -160,6 +244,11 @@ if (!class_exists('GoPixel_Admin')) {
             if (!current_user_can('manage_options')) return;
 
             self::restore_pending_notices();
+
+            // Dismiss the one-time Pro module notice.
+            if (isset($_GET['gopixel_dismiss_pro_notice']) && check_admin_referer('gopixel_dismiss_pro_notice')) {
+                update_option('gopixel_split_notice_seen', 1, false);
+            }
 
             if (class_exists('GoPixel_Admin_Pages')) {
                 GoPixel_Admin_Pages::handle_module_saves();
@@ -558,7 +647,9 @@ if (!class_exists('GoPixel_Admin')) {
             // A Pro card is interactive only when the Pro add-on registered the
             // slug; otherwise the card advertises the add-on and stays locked.
             $known_modules   = class_exists('GoPixel_SEO_Studio_Plugin') ? GoPixel_SEO_Studio_Plugin::get_default_modules() : array();
-            $pro_url         = apply_filters('gopixel_seo_pro_url', '');
+            // Locked cards link to the store. The Pro add-on swaps this address for
+            // its own buy page through the same filter.
+            $pro_url         = apply_filters('gopixel_seo_pro_url', 'https://gopixel.in/');
             $enabled_count   = 0;
             $available_count = 0;
             foreach ($modules as $m) {
