@@ -5,13 +5,15 @@
  *   PHP_BIN=/c/path/to/php bun scripts/...       # verify with a specific PHP
  *
  * Fails (exit 1) when a file lands outside the single `gopixel-seo-studio/`
- * folder, a PHP file does not lint, or the plugin header and readme.txt
- * disagree about the version.
+ * folder, a PHP file does not lint, the plugin header and readme.txt
+ * disagree about the version, or Pro plugin code appears under `src/`
+ * (the Pro add-on lives only in the private `gopixel-seo-studio-pro` repo).
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { WORDPRESS_PLUGIN_FILES } from '../src/utils/wordpressPluginFiles';
 import { MAIN_PLUGIN_PHP } from '../src/utils/wpPlugin/mainPlugin';
@@ -40,7 +42,60 @@ for (const file of WORDPRESS_PLUGIN_FILES) {
   seen.add(file.path);
 }
 
-// 2. Version strings must agree across the header and readme.txt.
+// 2. No Pro add-on code may reach this public repo. The markers below match
+//    Pro source only: a definition or a Pro-only name. The free plugin may name
+//    the Pro class in a `class_exists()` check, which is not Pro code.
+const SRC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
+const PRO_MARKERS = [
+  { name: 'Pro constant', pattern: /\bGOPIXEL_PRO_[A-Z0-9_]*/ },
+  { name: 'Pro function or option', pattern: /\bgopixel_pro_[a-z0-9_]*/ },
+  { name: 'Pro plugin folder', pattern: /gopixel-seo-studio-pro/ },
+  { name: 'Pro file name', pattern: /class-gopixel-pro/ },
+  {
+    name: 'Pro class definition',
+    pattern:
+      /\b(class|trait|interface)\s+(GoPixel_(SEO_)?Pro\b|GoPixel_ACF|GoPixel_AI_Visibility|GoPixel_AMP|GoPixel_BuddyPress|GoPixel_bbPress|GoPixel_Interlinking|GoPixel_News_Sitemap|GoPixel_Podcast|GoPixel_SEO_Analyzer|GoPixel_Video_Image_Sitemap|GoPixel_Web_Stories|GoPixel_WooCommerce)\b/,
+  },
+];
+const MAX_PRO_REPORTS = 20;
+let proReported = 0;
+let srcFilesScanned = 0;
+
+function collectSourceFiles(dir: string): string[] {
+  const found: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      found.push(...collectSourceFiles(full));
+    } else if (entry.isFile()) {
+      found.push(full);
+    }
+  }
+  return found;
+}
+
+for (const filePath of collectSourceFiles(SRC_DIR)) {
+  const text = readFileSync(filePath, 'utf8');
+  if (text.includes('\u0000')) continue; // binary asset, not code
+  srcFilesScanned += 1;
+  const where = relative(SRC_DIR, filePath).replace(/\\/g, '/');
+  const lines = text.split('\n');
+  for (const marker of PRO_MARKERS) {
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (!marker.pattern.test(line)) continue;
+      proReported += 1;
+      if (proReported <= MAX_PRO_REPORTS) {
+        fail(`Pro code in src/${where}:${index + 1} (${marker.name}): ${line.trim().slice(0, 90)}`);
+      }
+    }
+  }
+}
+if (proReported > MAX_PRO_REPORTS) {
+  fail(`... and ${proReported - MAX_PRO_REPORTS} more Pro marker lines under src/`);
+}
+
+// 3. Version strings must agree across the header and readme.txt.
 const VERSION_PATTERN = '([0-9][0-9A-Za-z.\-]*)';
 const headerVersion = new RegExp(`\\*\\s*Version:\\s*${VERSION_PATTERN}`).exec(MAIN_PLUGIN_PHP)?.[1];
 const definedVersion = new RegExp(`GOPIXEL_SEO_VERSION',\\s*'${VERSION_PATTERN}'`).exec(MAIN_PLUGIN_PHP)?.[1];
@@ -53,7 +108,7 @@ if (!changelog) {
   fail(`readme.txt has no changelog section for ${headerVersion}`);
 }
 
-// 3. php -l every PHP template.
+// 4. php -l every PHP template.
 const phpFiles = WORDPRESS_PLUGIN_FILES.filter((file) => file.path.endsWith('.php'));
 const workDir = mkdtempSync(join(tmpdir(), 'gopixel-lint-'));
 const phpBin = process.env.PHP_BIN || 'php';
@@ -72,7 +127,7 @@ try {
   fail(`could not run PHP (set PHP_BIN): ${error instanceof Error ? error.message : String(error)}`);
 }
 
-// 4. Build the archive exactly like downloadWordPressPluginZip().
+// 5. Build the archive exactly like downloadWordPressPluginZip().
 const zip = new JSZip();
 const folder = zip.folder('gopixel-seo-studio');
 if (!folder) {
@@ -87,7 +142,7 @@ const buffer = await zip.generateAsync({
   compressionOptions: { level: 9 },
 });
 
-// 5. Re-open the archive and check its layout.
+// 6. Re-open the archive and check its layout.
 const reopened = await JSZip.loadAsync(buffer);
 const entries = Object.values(reopened.files).filter((entry) => !entry.dir);
 for (const entry of entries) {
@@ -113,7 +168,8 @@ if (failures.length > 0) {
   writeFileSync(ZIP_NAME, buffer);
   console.log(
     `OK: ${ZIP_NAME} v${headerVersion} — ${entries.length} files ` +
-      `(${phpFiles.length} PHP, all \`php -l\` clean), all under ${PLUGIN_FOLDER}`,
+      `(${phpFiles.length} PHP, all \`php -l\` clean), all under ${PLUGIN_FOLDER}, ` +
+      `${srcFilesScanned} src files with no Pro code`,
   );
 }
 

@@ -41,4 +41,8 @@ The ZIP is normally produced by the "Download Plugin (.zip)" button in the app, 
 
 - Generated PHP lives only in the template strings under `src/utils/wpPlugin/*.ts`; never
   hand-edit an extracted or packaged copy of the plugin.
+- The Pro add-on lives only in the private `GoPixel-Web/gopixel-seo-studio-pro` repo. `bun run
+  build:plugin` fails when Pro code markers (`GOPIXEL_PRO_*`, `gopixel_pro_*`,
+  `gopixel-seo-studio-pro`, `class GoPixel_Pro`, Pro module class definitions) appear under
+  `src/`. Naming the Pro class in a `class_exists()` check is allowed.
 - Plugin floor is PHP 7.4 / WordPress 6.0.
