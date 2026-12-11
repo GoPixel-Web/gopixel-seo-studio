@@ -77,7 +77,8 @@ if (!class_exists('GoPixel_Admin')) {
         /**
          * Modules that ran in 4.1.x and now live in the Pro add-on, with the class
          * that has to exist for the module to run. "Smart Interlinking" is here
-         * because it moved to Pro in 4.3.0.
+         * because it moved to Pro in 4.3.0. These names are class_exists()
+         * targets only; no Pro code ships here.
          */
         private static function pro_module_map() {
             return array(
@@ -97,7 +98,11 @@ if (!class_exists('GoPixel_Admin')) {
         }
 
         /**
-         * Modules still switched on whose code is not loaded any more.
+         * Modules still switched on whose code does not run.
+         *
+         * The Pro add-on loads every module class on demand, so class_exists()
+         * finds the class even while Pro is unlicensed and boots nothing. Only
+         * is_pro() tells whether the modules really run.
          */
         private static function missing_pro_modules() {
             if (!class_exists('GoPixel_SEO_Studio_Plugin')) {
@@ -105,9 +110,10 @@ if (!class_exists('GoPixel_Admin')) {
             }
 
             $active = GoPixel_SEO_Studio_Plugin::get_active_modules();
+            $pro_on = GoPixel_SEO_Studio_Plugin::is_pro();
             $missing = array();
             foreach (self::pro_module_map() as $slug => $meta) {
-                if (!empty($active[$slug]) && !class_exists($meta[1])) {
+                if (!empty($active[$slug]) && (!$pro_on || !class_exists($meta[1]))) {
                     $missing[] = $meta[0];
                 }
             }

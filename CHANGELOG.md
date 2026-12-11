@@ -11,6 +11,7 @@ were never published.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 4.3.5 | 2026-12-11 | The Pro checks use `is_pro()` (the `gopixel_seo_is_pro` filter) instead of `class_exists()`, so an unlicensed Pro add-on no longer hides the "needs Pro" notice or restores a `PodcastSeries` feed address. |
 | 4.3.4 | 2026-12-11 | A `PodcastSeries` publishes its `webFeed` only while the Pro Podcast module is switched on, and dismissing the one-time notice leaves a clean URL. |
 | 4.3.3 | 2026-12-11 | Audit fixes: the Get Pro link appears without the add-on, `PodcastSeries` keeps `webFeed` only while the Pro Podcast module runs, the include list drops the twelve Pro files, the `%acf(field)%` hint and leftover token are gone, and a one-time notice lists the modules that now need the Pro add-on. |
 | 4.3.2 | 2026-12-10 | The trial-site link is removed from the plugin screen, the download modal, the readme and the README. |
