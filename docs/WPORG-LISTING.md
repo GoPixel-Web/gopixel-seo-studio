@@ -1,6 +1,6 @@
 # WordPress.org listing — what to send
 
-The ZIP for the listing is `gopixel-seo-studio.zip` v4.3.6. It passed `bun run build:plugin`
+The ZIP for the listing is `gopixel-seo-studio.zip` v4.3.7. It passed `bun run build:plugin`
 and the official Plugin Check (no errors).
 
 ## 1. Before you submit
@@ -24,8 +24,8 @@ and the official Plugin Check (no errors).
 | Requires PHP | 7.4 |
 | License | GPLv2 or later |
 
-If you did not test on WordPress 7.2, lower `Tested up to` to the version you did test. A claim
-that is too high is the one thing a reviewer can check in one minute.
+`Tested up to: 7.2` matches the local test site, which runs WordPress 7.2. Raise the number only
+after a test on the newer version.
 
 ## 3. Text you may need to paste in the form
 
@@ -60,7 +60,7 @@ Files in `assets/wp-org`:
 - `banner-1544x500.png`, `banner-772x250.png`, `icon-128x128.png`, `icon-256x256.png`
 - `screenshot-1.png` — the dashboard module cards
 - `screenshot-2.png` — locked Pro cards
-- `screenshot-3.png` — the XML Sitemap screen
+- `screenshot-3.png` — the XML Sitemap screen on a free-only site (the media maps show as Pro)
 - `screenshot-4.png` — the 404 Monitor
 
 The four screenshots match the four captions in the readme `== Screenshots ==` section. If you

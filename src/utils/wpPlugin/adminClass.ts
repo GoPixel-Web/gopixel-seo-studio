@@ -1003,37 +1003,47 @@ if (!class_exists('GoPixel_Admin')) {
             ));
             ?>
             <div class="wrap gopixel-wrap">
-                <h1><?php esc_html_e('XML Sitemap Engine (Standard, Images & Video)', 'gopixel-seo-studio'); ?></h1>
-                <p><?php esc_html_e('Automatic Google & Bing compliant XML sitemaps with dedicated media schemas.', 'gopixel-seo-studio'); ?></p>
+                <h1><?php esc_html_e('XML Sitemap Engine', 'gopixel-seo-studio'); ?></h1>
+                <p><?php esc_html_e('Automatic Google & Bing compliant XML sitemaps for posts, pages, categories and tags.', 'gopixel-seo-studio'); ?></p>
 
                 <div style="background:#fff;padding:20px;border-radius:12px;border:1px solid #e2e8f0;margin-top:20px;max-width:960px;">
+                    <?php
+                    // The media maps are served by Pro modules only. A free site
+                    // would answer 404 on those addresses, so show them as locked
+                    // cards instead of dead links.
+                    $pro_on     = class_exists('GoPixel_SEO_Studio_Plugin') && GoPixel_SEO_Studio_Plugin::is_pro();
+                    $media_on   = $pro_on && GoPixel_SEO_Studio_Plugin::is_module_active('video_sitemap');
+                    $stories_on = $pro_on && GoPixel_SEO_Studio_Plugin::is_module_active('web_stories');
+                    $maps       = array(
+                        array(__('Primary Index', 'gopixel-seo-studio'), '/sitemap_index.xml', true),
+                        array(__('Image Sitemap', 'gopixel-seo-studio'), '/image-sitemap.xml', $media_on),
+                        array(__('Video Sitemap', 'gopixel-seo-studio'), '/video-sitemap.xml', $media_on),
+                        array(__('Web Stories', 'gopixel-seo-studio'), '/web-story-sitemap.xml', $stories_on),
+                    );
+                    ?>
                     <h3 style="margin-top:0;"><?php esc_html_e('Active XML Sitemaps', 'gopixel-seo-studio'); ?></h3>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:12px;margin-bottom:24px;">
-                        <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
-                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;">Primary Index</div>
-                            <a href="<?php echo esc_url(home_url('/sitemap_index.xml')); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
-                                /sitemap_index.xml &rarr;
-                            </a>
-                        </div>
-                        <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
-                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;">Image Sitemap</div>
-                            <a href="<?php echo esc_url(home_url('/image-sitemap.xml')); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
-                                /image-sitemap.xml &rarr;
-                            </a>
-                        </div>
-                        <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
-                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;">Video Sitemap</div>
-                            <a href="<?php echo esc_url(home_url('/video-sitemap.xml')); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
-                                /video-sitemap.xml &rarr;
-                            </a>
-                        </div>
-                        <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
-                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;">Web Stories</div>
-                            <a href="<?php echo esc_url(home_url('/web-story-sitemap.xml')); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
-                                /web-story-sitemap.xml &rarr;
-                            </a>
-                        </div>
+                        <?php foreach ($maps as $map) : ?>
+                            <div style="background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid #e2e8f0;">
+                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;">
+                                    <?php echo esc_html($map[0]); ?>
+                                    <?php if (!$map[2]) : ?>
+                                        <span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#ede9fe;color:#6d28d9;font-size:10px;"><?php esc_html_e('Pro', 'gopixel-seo-studio'); ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <?php if ($map[2]) : ?>
+                                    <a href="<?php echo esc_url(home_url($map[1])); ?>" target="_blank" style="font-weight:600;font-size:14px;color:#2563eb;text-decoration:none;">
+                                        <?php echo esc_html($map[1]); ?> &rarr;
+                                    </a>
+                                <?php else : ?>
+                                    <span style="font-weight:600;font-size:14px;color:#94a3b8;" title="<?php esc_attr_e('Needs the GoPixel SEO Pro add-on', 'gopixel-seo-studio'); ?>"><?php echo esc_html($map[1]); ?></span>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
+                    <?php if (!$media_on || !$stories_on) : ?>
+                        <p class="description" style="margin-top:-12px;"><?php esc_html_e('The image, video and web story maps come with the GoPixel SEO Pro add-on. Their addresses answer only while the add-on runs the matching module.', 'gopixel-seo-studio'); ?></p>
+                    <?php endif; ?>
 
                     <form method="post" action="">
                         <?php wp_nonce_field('gopixel_sitemap_nonce'); ?>

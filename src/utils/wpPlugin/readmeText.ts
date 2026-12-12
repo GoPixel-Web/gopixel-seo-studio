@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.6
+Stable tag: 4.3.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Modular SEO plugin for WordPress: 48 schema type presets, XML sitemaps, LLMs.txt
 GoPixel SEO Studio 4.3 is engineered by GoPixel (Developer: Kiran Mishra) with a zero-bloat modular architecture. Toggle any module card on or off from the GoPixel SEO Dashboard to dynamically load only the hooks and WordPress Admin submenus you need.
 
 === 15 Modules ===
-* **XML Sitemap**: Full \`/sitemap_index.xml\` with post, page, taxonomy and image sitemaps, plus correct \`lastmod\` values and canonical URLs.
+* **XML Sitemap**: Full \`/sitemap_index.xml\` with post, page and taxonomy maps, plus correct \`lastmod\` values and canonical URLs.
 * **404 Monitor**: Throttled 404 logging with referers, hit counts, and 1-click 301 redirect creation.
 * **Redirections Manager**: 301, 302, 307, 410, and 451 redirects with exact URL matching plus automatic slug-change redirects.
 * **Complete Schema (Structured Data)**: 48 Schema.org JSON-LD type presets (plus a Custom raw JSON-LD option), including Article, BlogPosting, NewsArticle, TechArticle, Product, Service, Offer, FAQPage, HowTo, QAPage, ClaimReview, DiscussionForumPosting, LocalBusiness, Organization, Restaurant, Person, ProfilePage, VideoObject, AudioObject, PodcastSeries, PodcastEpisode, Book, Movie, MusicAlbum, Event, Course, JobPosting, SoftwareApplication, Recipe, Dataset, Review, MedicalWebPage, RealEstateListing, Vehicle, and SpecialAnnouncement. A type whose required fields the site does not hold (FAQPage, HowTo, QAPage, ItemList, Event, JobPosting, Review, Recipe, FactCheck, ImageObject) is published as a valid WebPage entity, so the page stays in the graph without made-up values.
@@ -109,10 +109,16 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 
 1. The dashboard module cards. Each free module has its own toggle, and a disabled module loads no code.
 2. A locked Pro card. The module is listed and marked Pro, and only the GoPixel SEO Pro add-on runs it.
-3. The XML Sitemap screen: the index address, the image and video map addresses, and the per-file URL limit.
+3. The XML Sitemap screen: the free index map, and the image, video and web story maps marked Pro.
 4. The 404 Monitor: logged broken URLs, each with a one-click 301 redirect.
 
 == Changelog ==
+
+= 4.3.7 =
+* Changed: on a site without the Pro add-on, the XML Sitemap screen shows /image-sitemap.xml, /video-sitemap.xml and /web-story-sitemap.xml as Pro cards. Before, it offered them as links that answered 404.
+* Changed: the sitemap page title is "XML Sitemap Engine" again. The free plugin serves the index, post, page and taxonomy maps, not the media maps.
+* Changed: the four sitemap card labels are now translatable.
+* Changed: the XML Sitemap line in this readme no longer lists image sitemaps, which the Pro add-on serves.
 
 = 4.3.6 =
 * Changed: the Screenshots list in this readme now has four entries that match the screenshots of the plugin on WordPress.org. No code and no settings change.
@@ -334,6 +340,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.7 =
+Bug-fix release: the XML Sitemap screen no longer links to the image, video and web story maps on a site without the Pro add-on. No settings change.
 
 = 4.3.6 =
 Documentation only: the readme screenshot list is updated. No code and no settings change.
