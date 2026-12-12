@@ -68,7 +68,7 @@ export const WordPressPluginDownloadModal: React.FC<WordPressPluginDownloadModal
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white">GoPixel SEO Studio — WordPress Plugin Package</h2>
                 <span className="text-xs font-mono text-emerald-400">
-                  v4.3.5 Ready to Install
+                  v4.3.6 Ready to Install
                 </span>
               </div>
               <p className="text-xs text-slate-400">
@@ -133,7 +133,7 @@ export const WordPressPluginDownloadModal: React.FC<WordPressPluginDownloadModal
               <div className="p-6 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="space-y-2 text-center md:text-left">
                   <div className="text-[11px] font-semibold text-indigo-300">
-                    WordPress 6.0–7.2 · v4.3.5 Modular Architecture · {WORDPRESS_PLUGIN_FILES.length} Packaged Files
+                    WordPress 6.0–7.2 · v4.3.6 Modular Architecture · {WORDPRESS_PLUGIN_FILES.length} Packaged Files
                   </div>
                   <h3 className="text-xl font-bold text-white">
                     gopixel-seo-studio.zip

@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.5
+Stable tag: 4.3.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,14 +107,15 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 
 == Screenshots ==
 
-1. The dashboard module cards, grouped by category. Each module has its own toggle, and a disabled module loads no code.
-2. The technical and sitemap modules: 404 Monitor, Redirections, Schema, LLMs.txt, Image SEO, Instant Indexing and the XML Sitemap.
-3. The Modules screen with the twelve locked Pro cards next to the free cards, so the add-on is clear before you buy it.
-4. The block editor sidebar with the GoPixel SEO panel: content score, focus keyword, SEO title, meta description and the Advanced, Schema and Social tabs.
-5. The same SEO fields in the Elementor page settings panel, so the values are edited where the page is built.
-6. The Content AI screen, which writes a title, a meta description or a keyword list from one focus keyword.
+1. The dashboard module cards. Each free module has its own toggle, and a disabled module loads no code.
+2. A locked Pro card. The module is listed and marked Pro, and only the GoPixel SEO Pro add-on runs it.
+3. The XML Sitemap screen: the index address, the image and video map addresses, and the per-file URL limit.
+4. The 404 Monitor: logged broken URLs, each with a one-click 301 redirect.
 
 == Changelog ==
+
+= 4.3.6 =
+* Changed: the Screenshots list in this readme now has four entries that match the screenshots of the plugin on WordPress.org. No code and no settings change.
 
 = 4.3.5 =
 * Changed: the Pro module checks now use is_pro(), which reads the gopixel_seo_is_pro filter, instead of class_exists(). An installed Pro add-on without a license no longer hides the "these modules now need Pro" notice, and a PodcastSeries publishes the plain WebPage that a site without a working feed needs.
@@ -333,6 +334,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.6 =
+Documentation only: the readme screenshot list is updated. No code and no settings change.
 
 = 4.3.5 =
 Bug-fix release: the Pro checks follow the license, so an unlicensed Pro add-on no longer hides the notice or brings back a PodcastSeries feed address. No settings change.
