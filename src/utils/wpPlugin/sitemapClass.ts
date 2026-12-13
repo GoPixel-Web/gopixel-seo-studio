@@ -162,6 +162,29 @@ if (!class_exists('GoPixel_Sitemap')) {
                 }
             }
 
+            /**
+             * Add-on sitemaps (video, news) join the index here. Each item is a
+             * URL, or an array with 'loc' and an optional 'lastmod'.
+             */
+            $extra = apply_filters('gopixel_seo_sitemap_extra_files', array());
+            if (is_array($extra)) {
+                foreach ($extra as $file) {
+                    $loc     = is_array($file) ? (isset($file['loc']) ? (string) $file['loc'] : '') : (string) $file;
+                    $lastmod = (is_array($file) && !empty($file['lastmod'])) ? (string) $file['lastmod'] : '';
+
+                    if ('' === $loc) {
+                        continue;
+                    }
+
+                    echo '  <sitemap>' . "\\n";
+                    echo '    <loc>' . esc_url($loc) . '</loc>' . "\\n";
+                    if ('' !== $lastmod) {
+                        echo '    <lastmod>' . esc_html($lastmod) . '</lastmod>' . "\\n";
+                    }
+                    echo '  </sitemap>' . "\\n";
+                }
+            }
+
             echo '</sitemapindex>';
         }
 

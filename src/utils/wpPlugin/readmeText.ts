@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.7
+Stable tag: 4.3.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 4. The 404 Monitor: logged broken URLs, each with a one-click 301 redirect.
 
 == Changelog ==
+
+= 4.3.8 =
+* Added: the gopixel_seo_sitemap_extra_files filter. The Pro Video Sitemap and News Sitemap modules use it to add /video-sitemap.xml and /news-sitemap.xml to the sitemap index, so a search engine finds them from the index.
 
 = 4.3.7 =
 * Changed: on a site without the Pro add-on, the XML Sitemap screen shows /image-sitemap.xml, /video-sitemap.xml and /web-story-sitemap.xml as Pro cards. Before, it offered them as links that answered 404.
@@ -340,6 +343,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.8 =
+Small release: the sitemap index now lists the Pro video and news sitemaps while those modules run. No settings change.
 
 = 4.3.7 =
 Bug-fix release: the XML Sitemap screen no longer links to the image, video and web story maps on a site without the Pro add-on. No settings change.
