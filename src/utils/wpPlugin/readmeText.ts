@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.10
+Stable tag: 4.3.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,10 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 4. The 404 Monitor: logged broken URLs, each with a one-click 301 redirect.
 
 == Changelog ==
+
+= 4.3.11 =
+* Changed: the Author Box settings screen now has a Select or Upload Image button and a Remove button for the Avatar Image field. Before, the field took a URL only.
+* Changed: the plugin header says thirteen Pro modules, to match this readme.
 
 = 4.3.10 =
 * Fixed: the [gopixel_author_box] shortcode now shows the author's own image before the site-wide Avatar URL setting. Before, the site-wide URL always won, so a per-user profile image never appeared in the box.
@@ -352,6 +356,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.11 =
+Small release: the Author Box settings screen can pick the avatar image from the media library. No settings change.
 
 = 4.3.10 =
 Small release: the author box shows a per-user profile image before the site-wide Avatar URL setting. No settings change.

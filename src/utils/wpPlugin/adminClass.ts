@@ -172,6 +172,11 @@ if (!class_exists('GoPixel_Admin')) {
                     GOPIXEL_SEO_VERSION
                 );
             }
+
+            // The Author Box image field opens the media library.
+            if (strpos($hook, 'gopixel-author-box') !== false) {
+                wp_enqueue_media();
+            }
         }
 
         public static function register_admin_menus() {
@@ -895,8 +900,16 @@ if (!class_exists('GoPixel_Admin')) {
                             <td><textarea name="bio" rows="4" class="large-text"><?php echo esc_textarea($opts['bio']); ?></textarea></td>
                         </tr>
                         <tr>
-                            <th><label><?php esc_html_e('Avatar URL', 'gopixel-seo-studio'); ?></label></th>
-                            <td><input type="url" name="avatar_url" value="<?php echo esc_attr($opts['avatar_url']); ?>" class="large-text" /></td>
+                            <th><label for="gopixel-author-avatar-url"><?php esc_html_e('Avatar Image', 'gopixel-seo-studio'); ?></label></th>
+                            <td>
+                                <input type="url" id="gopixel-author-avatar-url" name="avatar_url" value="<?php echo esc_attr($opts['avatar_url']); ?>" class="large-text" />
+                                <p>
+                                    <button type="button" class="button" id="gopixel-author-avatar-select"><?php esc_html_e('Select or Upload Image', 'gopixel-seo-studio'); ?></button>
+                                    <button type="button" class="button" id="gopixel-author-avatar-remove"><?php esc_html_e('Remove', 'gopixel-seo-studio'); ?></button>
+                                </p>
+                                <p class="description"><?php esc_html_e('The image the box shows when the author has no profile image of their own.', 'gopixel-seo-studio'); ?></p>
+                                <img id="gopixel-author-avatar-preview" src="<?php echo esc_url($opts['avatar_url']); ?>" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:1px solid #dcdcde;<?php echo empty($opts['avatar_url']) ? 'display:none;' : ''; ?>" />
+                            </td>
                         </tr>
                         <tr>
                             <th><label><?php esc_html_e('Website', 'gopixel-seo-studio'); ?></label></th>
@@ -913,6 +926,65 @@ if (!class_exists('GoPixel_Admin')) {
                     </table>
                     <p class="submit"><input type="submit" name="gopixel_save_author_box" class="button button-primary" value="<?php esc_attr_e('Save Author Box Settings', 'gopixel-seo-studio'); ?>" /></p>
                 </form>
+
+                <script>
+                (function () {
+                    var field = document.getElementById('gopixel-author-avatar-url');
+                    var preview = document.getElementById('gopixel-author-avatar-preview');
+                    var select = document.getElementById('gopixel-author-avatar-select');
+                    var remove = document.getElementById('gopixel-author-avatar-remove');
+
+                    if (!field || !preview || !select || !remove) {
+                        return;
+                    }
+
+                    function paint() {
+                        if (field.value) {
+                            preview.src = field.value;
+                            preview.style.display = 'block';
+                        } else {
+                            preview.removeAttribute('src');
+                            preview.style.display = 'none';
+                        }
+                    }
+
+                    var frame = null;
+
+                    select.addEventListener('click', function (event) {
+                        event.preventDefault();
+
+                        if ('undefined' === typeof wp || !wp.media) {
+                            return;
+                        }
+
+                        if (!frame) {
+                            frame = wp.media({
+                                title: '<?php echo esc_js(__('Select the author image', 'gopixel-seo-studio')); ?>',
+                                button: { text: '<?php echo esc_js(__('Use this image', 'gopixel-seo-studio')); ?>' },
+                                library: { type: 'image' },
+                                multiple: false
+                            });
+
+                            frame.on('select', function () {
+                                var picked = frame.state().get('selection').first().toJSON();
+                                field.value = picked.url;
+                                paint();
+                            });
+                        }
+
+                        frame.open();
+                    });
+
+                    remove.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        field.value = '';
+                        paint();
+                    });
+
+                    field.addEventListener('input', paint);
+                    paint();
+                })();
+                </script>
             </div>
             <?php
         }
