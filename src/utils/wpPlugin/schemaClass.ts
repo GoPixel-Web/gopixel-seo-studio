@@ -227,6 +227,13 @@ if (!class_exists('GoPixel_Schema')) {
                 'url'   => get_author_posts_url($post->post_author),
             );
 
+            /**
+             * Filter the author of every entity that carries one. The Pro Author
+             * Profiles module adds the profile image, the job title and the
+             * social links here, so the page keeps one Person node.
+             */
+            $base_author = apply_filters('gopixel_seo_schema_author', $base_author, $post);
+
             switch ($type) {
                 case 'Product':
                     $product = array(

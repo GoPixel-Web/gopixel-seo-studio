@@ -621,6 +621,7 @@ if (!class_exists('GoPixel_Admin')) {
                 array('id' => 'local_seo', 'name' => 'Local SEO', 'cat' => 'Schema', 'page' => 'gopixel-local-seo', 'desc' => 'LocalBusiness Knowledge Graph JSON-LD, hours, and [gopixel_local_seo] shortcode.'),
                 array('id' => 'toc', 'name' => 'Table of Contents', 'cat' => 'Core SEO', 'page' => 'gopixel-toc', 'desc' => 'Automatic H2-H4 jump links and [gopixel_toc] shortcode.'),
                 array('id' => 'author_box', 'name' => 'Author Box & E-E-A-T', 'cat' => 'Core SEO', 'page' => 'gopixel-author-box', 'desc' => 'Author bio card and Person Schema via [gopixel_author_box].'),
+                array('id' => 'author_profile', 'pro' => true, 'name' => 'Author Profiles', 'cat' => 'Core SEO', 'page' => 'gopixel-author-profile', 'desc' => 'Per-user profile image in place of Gravatar, job title and social links in the Person Schema.'),
                 array('id' => 'interlinking', 'pro' => true, 'name' => 'Smart Interlinking', 'cat' => 'Core SEO', 'page' => 'gopixel-interlinking', 'desc' => 'Automated keyword-to-URL linking and [gopixel_related_links] widget.'),
                 array('id' => 'analytics', 'name' => 'Analytics & GSC', 'cat' => 'Technical', 'page' => 'gopixel-analytics', 'desc' => 'Lightweight GA4 gtag.js tracking and instant search engine sitemap ping.'),
                 array('id' => 'webmaster', 'name' => 'Webmaster Tools', 'cat' => 'Technical', 'page' => 'gopixel-webmaster', 'desc' => 'Site verification tags for Google, Bing, Baidu, Yandex, and Pinterest.'),

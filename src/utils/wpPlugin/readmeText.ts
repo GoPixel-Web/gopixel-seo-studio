@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.8
+Stable tag: 4.3.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ Breadcrumbs and the Content AI screen are built in and always on. They have no c
 
 === GoPixel SEO Pro add-on ===
 
-Twelve modules live in the separate GoPixel SEO Pro plugin, which runs on top of this one and needs its own licence:
+Thirteen modules live in the separate GoPixel SEO Pro plugin, which runs on top of this one and needs its own licence:
 * **AI Visibility (GEO)**: AI citation readiness audit plus GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, and Google-Extended robots.txt access controls.
 * **Site-Wide SEO Analyzer**: 14-point technical, basic SEO, performance, security, and AI readiness scanner inside WordPress Admin.
 * **News Sitemap**: Google News compliant \`/news-sitemap.xml\` with a 48-hour sliding window and genres.
@@ -48,6 +48,7 @@ Twelve modules live in the separate GoPixel SEO Pro plugin, which runs on top of
 * **BuddyPress Support**: Member Profile & Group SEO titles, \`ProfilePage\` / \`Person\` Schema, and activity stream noindex controls.
 * **WooCommerce SEO**: Product & Offer JSON-LD with Brand, AggregateRating, and optional noindex for out-of-stock products.
 * **Smart Interlinking**: Automated keyword-to-URL linking and the \`[gopixel_related_links]\` widget.
+* **Author Profiles**: A per-user profile image in place of Gravatar, per-user job title and social links, and a \`Person\` node on author archives. It runs on the schema the free plugin already prints.
 
 The Modules screen shows one card for each Pro module. A Pro card stays locked and shows no toggle until the add-on is installed, licensed and the module is enabled.
 
@@ -100,7 +101,7 @@ No. The robots.txt manager serves a virtual robots.txt through WordPress's robot
 The robots.txt manager can allow or block GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot and Google-Extended, and it leaves the rest of your robots.txt rules alone.
 
 = Does it work with WooCommerce, ACF, AMP, bbPress and BuddyPress? =
-The free plugin ships no code for those five integrations. They are in the GoPixel SEO Pro add-on, together with AI Visibility, the site-wide SEO Analyzer, the news and video sitemaps, Web Stories, Podcast and Smart Interlinking. The free plugin shows a locked card for each one, so you see what the add-on adds.
+The free plugin ships no code for those five integrations. They are in the GoPixel SEO Pro add-on, together with AI Visibility, the site-wide SEO Analyzer, the news and video sitemaps, Web Stories, Podcast, Smart Interlinking and Author Profiles. The free plugin shows a locked card for each one, so you see what the add-on adds.
 
 = Do I need an API key? =
 Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, IndexNow, the content score and every other free module work without any third-party account.
@@ -113,6 +114,10 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 4. The 404 Monitor: logged broken URLs, each with a one-click 301 redirect.
 
 == Changelog ==
+
+= 4.3.9 =
+* Added: the gopixel_seo_schema_author filter. The Pro Author Profiles module uses it to put the author image, job title and social links into the Person node that the post schema already prints, so a page does not carry a second Person.
+* Added: the Author Profiles card on the Modules screen, marked Pro.
 
 = 4.3.8 =
 * Added: the gopixel_seo_sitemap_extra_files filter. The Pro Video Sitemap and News Sitemap modules use it to add /video-sitemap.xml and /news-sitemap.xml to the sitemap index, so a search engine finds them from the index.
@@ -343,6 +348,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.9 =
+Small release: one new filter for the Pro Author Profiles module and its card on the Modules screen. No settings change.
 
 = 4.3.8 =
 Small release: the sitemap index now lists the Pro video and news sitemaps while those modules run. No settings change.
