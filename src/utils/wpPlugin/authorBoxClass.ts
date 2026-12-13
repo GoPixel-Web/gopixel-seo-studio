@@ -78,19 +78,25 @@ if (!class_exists('GoPixel_Author_Box')) {
                 'name'        => !empty($options['author_name']) ? $options['author_name'] : '',
                 'title'       => !empty($options['author_title']) ? $options['author_title'] : '',
                 'bio'         => !empty($options['bio']) ? $options['bio'] : '',
-                'avatar'      => !empty($options['avatar_url']) ? $options['avatar_url'] : '',
+                'avatar'      => '',
                 'website'     => !empty($options['website']) ? $options['website'] : '',
                 'show_social' => 'true',
             ), $atts, 'gopixel_author_box');
 
-            // Fallback to post author if not specified
-            if (empty($atts['name']) && is_singular()) {
+            // The post author, when the shortcode runs on a single entry.
+            $author_id = 0;
+            if (is_singular()) {
                 global $post;
                 if ($post) {
-                    $atts['name'] = get_the_author_meta('display_name', $post->post_author);
-                    if (empty($atts['bio'])) {
-                        $atts['bio'] = get_the_author_meta('description', $post->post_author);
-                    }
+                    $author_id = (int) $post->post_author;
+                }
+            }
+
+            // Fallback to post author if not specified
+            if (empty($atts['name']) && $author_id) {
+                $atts['name'] = get_the_author_meta('display_name', $author_id);
+                if (empty($atts['bio'])) {
+                    $atts['bio'] = get_the_author_meta('description', $author_id);
                 }
             }
 
@@ -99,16 +105,34 @@ if (!class_exists('GoPixel_Author_Box')) {
                 return '';
             }
 
+            // Image order: the shortcode attribute, then the image of this
+            // author (a per-user image answers first), then the site-wide
+            // Avatar URL setting, then Gravatar.
+            $image = !empty($atts['avatar']) ? (string) $atts['avatar'] : '';
+
+            if ('' === $image) {
+                /**
+                 * Filters the author image that the author box shows for the
+                 * post author. It runs before the site-wide Avatar URL
+                 * setting, so a per-user image wins over that setting.
+                 *
+                 * @param string $image     Image URL. Default empty.
+                 * @param int    $author_id Post author user ID, or 0 off a single entry.
+                 */
+                $image = (string) apply_filters('gopixel_author_box_user_avatar', '', $author_id);
+            }
+
+            if ('' === $image && !empty($options['avatar_url'])) {
+                $image = (string) $options['avatar_url'];
+            }
+
             $avatar_html = '';
-            if (!empty($atts['avatar'])) {
-                $avatar_html = '<img src="' . esc_url($atts['avatar']) . '" alt="' . esc_attr($atts['name']) . '" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #e2e8f0;" />';
-            } else if (is_singular()) {
-                global $post;
-                if ($post) {
-                    $avatar_html = get_avatar($post->post_author, 80, '', esc_attr($atts['name']), array(
-                        'extra_attr' => 'style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #e2e8f0;"'
-                    ));
-                }
+            if ('' !== $image) {
+                $avatar_html = '<img src="' . esc_url($image) . '" alt="' . esc_attr($atts['name']) . '" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #e2e8f0;" />';
+            } else if ($author_id) {
+                $avatar_html = get_avatar($author_id, 80, '', esc_attr($atts['name']), array(
+                    'extra_attr' => 'style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #e2e8f0;"'
+                ));
             }
 
             ob_start();

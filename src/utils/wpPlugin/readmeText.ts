@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, llms.txt, redirects
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.3.9
+Stable tag: 4.3.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,10 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 4. The 404 Monitor: logged broken URLs, each with a one-click 301 redirect.
 
 == Changelog ==
+
+= 4.3.10 =
+* Fixed: the [gopixel_author_box] shortcode now shows the author's own image before the site-wide Avatar URL setting. Before, the site-wide URL always won, so a per-user profile image never appeared in the box.
+* Added: the gopixel_author_box_user_avatar filter. The Pro Author Profiles module uses it to put the author's own profile image into the box.
 
 = 4.3.9 =
 * Added: the gopixel_seo_schema_author filter. The Pro Author Profiles module uses it to put the author image, job title and social links into the Person node that the post schema already prints, so a page does not carry a second Person.
@@ -348,6 +352,9 @@ Only for the AI features. Sitemaps, schema, redirects, the robots.txt manager, I
 * **Lead Developer**: Kiran Mishra
 
 == Upgrade Notice ==
+
+= 4.3.10 =
+Small release: the author box shows a per-user profile image before the site-wide Avatar URL setting. No settings change.
 
 = 4.3.9 =
 Small release: one new filter for the Pro Author Profiles module and its card on the Modules screen. No settings change.
